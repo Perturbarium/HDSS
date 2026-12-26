@@ -73,7 +73,7 @@ Core invariants enforced by `hdss lint`:
 
 1. **Subset Disjointness (Invariant 1):** Forbidden cross-subset operators (e.g., `::` or `&` in `.ulm`) trigger `ULM000`/`ULM003`.
 2. **Referential Closure (Invariant 2):** Every UIO ingress event targets a declared ULM event (`XREF001`); every UIO egress payload matches a ULM `[Payload:...]` (`XREF002`); every ULM payload has a UIO `$` schema (`XREF003`); every UIM `on:` binding targets a declared ULM event (`XREF004`); every UIM `bind:` domain exists in $D$ (`XREF005`).
-3. **Case-Normalized Payload Parity (Invariant 3):** For every ULM payload field $f_L$ and UIO schema field set $F_I$, normalized comparison strips underscores and lowercases ($\nu(x) = \text{lower}(x).\text{replace}(\text{"\_"}, \text{""})$), ensuring `PascalCase` constructors satisfy `snake_case` wire schemas while rejecting genuinely absent fields (`XREF008`).
+3. **Case-Normalized Payload Parity (Invariant 3):** For every ULM payload field $f_L$ and UIO schema field set $F_I$, normalized comparison strips underscores and lowercases ($\nu(x) = \text{strip}(\text{lower}(x))$ where `_` is removed), ensuring `PascalCase` constructors satisfy `snake_case` wire schemas while rejecting genuinely absent fields (`XREF008`).
 4. **Circuit Soundness (Invariant 4):** Under `--strict`, proven ULM control-flow defects (`ULM010`–`ULM014`: unreachable code after `exit`, contradictory branch, always-false entry guard, redundant guard, dead fallback) are promoted from warnings to errors.
 5. **Digest Integrity (Invariant 5):** For every packed container with member digests $d_1, \dots, d_m$, verification recomputes each member SHA-256 digest and the aggregate `root_digest`, plus `aio_digest` coupling against any paired `.map`.
 
@@ -214,7 +214,7 @@ HDSS is designed for systems where multiple specialized concerns must stay mutua
 
 **Intuitive Explanation:** Normalizing field identifiers by lowercasing and removing underscores ensures `PascalCase`, `camelCase`, and `snake_case` spellings of the same logical field map to the same canonical key.
 
-**Lemma 6.2 (Normalization Equivalence):** Let $\nu(s) = \text{lower}(s).\text{replace}(\text{"\_"}, \text{""})$. The relation $a \sim b \iff \nu(a) = \nu(b)$ is an equivalence relation on identifier strings.
+**Lemma 6.2 (Normalization Equivalence):** Let $\nu(s)$ denote `s.lower().replace("_", "")`. The relation $a \sim b \iff \nu(a) = \nu(b)$ is an equivalence relation on identifier strings.
 
 **Proof:**
 

@@ -244,9 +244,8 @@ targets a declared ULM event (<code>XREF004</code>); every UIM
 every ULM payload field <span class="math inline">f_L</span> and UIO
 schema field set <span class="math inline">F_I</span>, normalized
 comparison strips underscores and lowercases (<span
-class="math inline">\nu(x) =
-\text{lower}(x).\text{replace}(\text{&quot;\_&quot;},
-\text{&quot;&quot;})</span>), ensuring <code>PascalCase</code>
+class="math inline">\nu(x) = \text{strip}(\text{lower}(x))</span> where
+<code>_</code> is removed), ensuring <code>PascalCase</code>
 constructors satisfy <code>snake_case</code> wire schemas while
 rejecting genuinely absent fields (<code>XREF008</code>).</li>
 <li><strong>Circuit Soundness (Invariant 4):</strong> Under
@@ -778,11 +777,10 @@ by lowercasing and removing underscores ensures <code>PascalCase</code>,
 <code>camelCase</code>, and <code>snake_case</code> spellings of the
 same logical field map to the same canonical key.</p>
 <p><strong>Lemma 6.2 (Normalization Equivalence):</strong> Let <span
-class="math inline">\nu(s) =
-\text{lower}(s).\text{replace}(\text{&quot;\_&quot;},
-\text{&quot;&quot;})</span>. The relation <span class="math inline">a
-\sim b \iff \nu(a) = \nu(b)</span> is an equivalence relation on
-identifier strings.</p>
+class="math inline">\nu(s)</span> denote
+<code>s.lower().replace("_", "")</code>. The relation <span
+class="math inline">a \sim b \iff \nu(a) = \nu(b)</span> is an
+equivalence relation on identifier strings.</p>
 <p><strong>Proof:</strong></p>
 <ol type="1">
 <li><strong>Reflexivity:</strong> <span class="math inline">\nu(a) =
