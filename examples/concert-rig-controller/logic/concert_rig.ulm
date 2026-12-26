@@ -1,0 +1,32 @@
+# Arena Live Audio & DMX Stage Lighting Controller
+<Domain:ConcertRig>
+
+[ServerEvent:OnAmpPeakTelemetry] -> {
+    ? .rack_id != ""
+    ? .db_peak != ""
+} => {
+    ? <Service:DspLimiter>.CheckHeadroom(.rack_id, .db_peak) -> $amp
+
+    $amp.clipping == true {
+        ! <Service:DspLimiter>.EngageBrickwall(.rack_id)
+        ! <IO:RigEgress>.EmitOsc([Payload:RigStatus(RackId: .rack_id, Status: <RigState:LimiterTripped>)])
+        exit
+    }
+
+    ! <IO:RigEgress>.EmitOsc([Payload:RigStatus(RackId: .rack_id, Status: <RigState:ShowReady>)])
+}
+
+[ClientEvent:FireLightingCue] -> {
+    ? .cue_number != ""
+    ? .fade_ms != ""
+} => {
+    ! <Service:DmxConsole>.RecallCue(.cue_number, .fade_ms)
+    ! <IO:RigEgress>.EmitOsc([Payload:DmxCueCmd(CueNumber: .cue_number, FadeMs: .fade_ms)])
+}
+
+[ClientEvent:TriggerHouseLights] -> {
+    ? .rack_id != ""
+} => {
+    ! <Service:DmxConsole>.ForceAllHouseFull()
+    ! <IO:RigEgress>.EmitOsc([Payload:HouseLightsCmd(RackId: .rack_id)])
+}

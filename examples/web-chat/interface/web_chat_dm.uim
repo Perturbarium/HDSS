@@ -1,0 +1,26 @@
+# Direct message conversation
+<Surface:WebChatDM>
+
+@density(comfortable)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:DMShell] > Stack(V, stretch) {
+    [Region:Header] > Cluster {
+        &back      !Link(target: <Surface:WebChatMessenger>) "Back"
+        &peer_name  %Text(heading, emphasis: 2) bind: .peer_display_name
+        &peer_status %Badge bind: .peer_status
+    }
+    |
+    [Region:Messages] > Scroll {
+        &message_log %Body(bind: .messages) "Direct messages"
+    }
+    |
+    [Region:Compose] > Stack(V, stretch) {
+        &compose !Field(bind: <Domain:WebChatSystem>.message_body, label: "Message")
+        &send    !PrimaryAction(on: [ClientEvent:RequestSendMessage]) "Send"
+    }
+}
+
+@breakpoint(narrow) ~ {
+    @density(compact)
+}

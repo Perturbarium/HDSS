@@ -1,0 +1,31 @@
+# Distributed Storage & Consensus (Colossus / Spanner / TrueTime)
+<Domain:DistributedStorage>
+
+[ServerEvent:OnPaxosWriteReceived] -> {
+    ? .shard_id != ""
+    ? .tx_id != ""
+} => {
+    ? <Service:QuorumLedger>.CheckLeader(.shard_id) -> $leader_state
+
+    $leader_state.is_leader == false {
+        ! <IO:StorageEgress>.SendAck(.tx_id, [Payload:WriteCommitAck(TxId: .tx_id, ShardId: .shard_id, Status: <StorageStatus:NotLeader>, CommitTs: 0)])
+        exit
+    }
+
+    ! <Service:TrueTime>.CommitWait(.tx_id) -> $commit_ts
+    ? <Service:QuorumLedger>.AppendAndReplicate(.shard_id, .tx_id, $commit_ts) -> $quorum
+
+    $quorum.committed == true {
+        ! <IO:StorageEgress>.SendAck(.tx_id, [Payload:WriteCommitAck(TxId: .tx_id, ShardId: .shard_id, Status: <StorageStatus:Committed>, CommitTs: $commit_ts)])
+    } ~ {
+        ! <IO:StorageEgress>.SendAck(.tx_id, [Payload:WriteCommitAck(TxId: .tx_id, ShardId: .shard_id, Status: <StorageStatus:QuorumLost>, CommitTs: 0)])
+    }
+}
+
+[ClientEvent:RequestShardRebalance] -> {
+    ? .shard_id != ""
+    ? .target_zone != ""
+} => {
+    ! <Service:PlacementController>.MoveReplica(.shard_id, .target_zone)
+    ! <IO:StorageEgress>.SendControl([Payload:ShardRebalanceCmd(ShardId: .shard_id, TargetZone: .target_zone)])
+}

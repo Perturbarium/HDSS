@@ -1,0 +1,29 @@
+# SRE Console — Edge Security & DDoS WAF
+<Surface:EdgeWafConsole>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:WafShell] > Stack(V, stretch) {
+    [Region:WafHeader] > Cluster(center) {
+        &title %Text(heading, emphasis: 2) "Edge Security, WAF & TLS"
+        &back  !Link(target: <Surface:FleetOverview>) "Fleet"
+    }
+    |
+    [Region:WafRuleForm] > Stack(V, stretch) {
+        &cidr   !Field(bind: <Domain:EdgeSecurity>.cidr_or_asn, label: "CIDR or ASN")
+        &reason !Field(bind: <Domain:EdgeSecurity>.reason, label: "Mitigation Reason")
+        &block  !DestructiveAction(on: [ClientEvent:PushWafBlockRule]) "Push Edge Block Rule"
+    }
+    |
+    [Region:CertForm] > Stack(V, stretch) {
+        &domain !Field(bind: <Domain:EdgeSecurity>.domain_pattern, label: "Domain Pattern")
+        &pops   !Field(bind: <Domain:EdgeSecurity>.pop_group, label: "PoP Group")
+        &rotate !PrimaryAction(on: [ClientEvent:RequestCertRotation]) "Rotate Edge TLS Cert"
+    }
+    |
+    [Region:WafStatus] > Stack(V) {
+        ? .waf_status == <WafStatus:Mitigated>  => &mitigated %Alert(danger) "Critical attack mitigated at edge"
+        ? .waf_status == <WafStatus:Monitoring> => &monitor %Alert(info) "Signature under passive monitoring"
+    }
+}

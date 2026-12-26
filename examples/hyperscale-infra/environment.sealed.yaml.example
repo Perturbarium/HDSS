@@ -1,0 +1,19 @@
+# Emit-time sealed secret references (NOT packed into .aio)
+# Copy to environment.sealed.yaml and bind real secret refs out-of-band.
+sealed_bindings:
+  "<Service:DDoSScrubber>":
+    api_key_ref: "secret://edge/ddos-scrubber-key"
+  "<Service:GslbRouter>":
+    bgp_auth_ref: "secret://edge/gslb-bgp-md5"
+  "<Service:CertAuthority>":
+    acme_eab_ref: "secret://security/acme-eab-token"
+  "<Service:QuorumLedger>":
+    cluster_hmac_ref: "secret://storage/paxos-hmac"
+  "<Service:TrueTime>":
+    ntp_key_ref: "secret://storage/truetime-nts-key"
+  "<Service:IamPolicyEngine>":
+    signing_key_ref: "secret://iam/zanzibar-ed25519"
+  "<Service:KmsHsm>":
+    hsm_pin_ref: "secret://kms/hsm-partition-pin"
+  "<Service:Pager>":
+    webhook_ref: "secret://sre/pager-webhook"

@@ -1,0 +1,170 @@
+<<<HDSS/RECORD>>>
+path: @manifest
+subset: manifest
+encoding: source
+digest: sha256:0e90613f83d263a663eed6d912b4e41243a764c617cc0354fdf962b292de0c6a
+<<<HDSS/BODY>>>
+aio_version: 1
+hdss_spec_version: 0.5.0
+package_id: urn:hdss:example:orbital-thruster-gnc@0.5.0
+created_at: 2026-12-26T19:17:38Z
+root_digest: sha256:a2bdd9d648c9b168c67d35f4d80318ac8d369963f8127be06ff5fe56ba3bd15f
+
+member: logic/orbital_gnc.ulm
+member: io/gnc_link.uio
+member: interface/gnc_mission_control.uim
+member: presentation.yaml
+member: environment.schema.yaml
+
+domain: OrbitalGnc
+surface: GncMissionControl
+io_namespace: GncLink
+entity: Locked
+entity: SafeMode
+digest: logic/orbital_gnc.ulm sha256:0a2ce7e23863bc430b48d2faaec338a78452151c60fc2e768a3c576ccbad351e
+digest: io/gnc_link.uio sha256:a3fa54d2a6f7a34d145cb79728a44124625596c15f08a7463767821cddd59d23
+digest: interface/gnc_mission_control.uim sha256:6d464b1f900cb6ef31069c968039d49557c796e72cff7dc2391acdb8e21ec72b
+digest: presentation.yaml sha256:2ad705ed0f296ba8d6948b4d1d0597b8c548be32fce561a8ac59a1c62af1a7f9
+digest: environment.schema.yaml sha256:07f1eb222ae278072904d500fa9d267cc48738e2d3a1069ebb938e83a4d462e3
+
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: logic/orbital_gnc.ulm
+subset: ulm
+grammar: ulm/1
+encoding: source
+digest: sha256:0a2ce7e23863bc430b48d2faaec338a78452151c60fc2e768a3c576ccbad351e
+<<<HDSS/BODY>>>
+# Spacecraft Attitude GNC & Thruster Control
+<Domain:OrbitalGnc>
+
+[ServerEvent:OnStarTrackerFrame] -> {
+    ? .craft_id != ""
+    ? .attitude_err_deg != ""
+} => {
+    ? <Service:AttitudeEstimator>.CheckLock(.craft_id, .attitude_err_deg) -> $lock
+
+    $lock.lost == true {
+        ! <Service:ReactionWheels>.EnterSafeSpin(.craft_id)
+        ! <IO:GncEgress>.Downlink([Payload:AttitudeTelemetry(CraftId: .craft_id, Status: <GncStatus:SafeMode>)])
+        exit
+    }
+
+    ! <IO:GncEgress>.Downlink([Payload:AttitudeTelemetry(CraftId: .craft_id, Status: <GncStatus:Locked>)])
+}
+
+[ClientEvent:ExecuteDeltaVBurn] -> {
+    ? .craft_id != ""
+    ? .burn_ms != ""
+    ? .axis != ""
+} => {
+    ! <Service:ThrusterValve>.FirePulse(.craft_id, .axis, .burn_ms)
+    ! <IO:GncEgress>.Uplink([Payload:DeltaVBurnCmd(CraftId: .craft_id, Axis: .axis, BurnMs: .burn_ms)])
+}
+
+[ClientEvent:TriggerSafeMode] -> {
+    ? .craft_id != ""
+} => {
+    ! <Service:ReactionWheels>.EnterSafeSpin(.craft_id)
+    ! <IO:GncEgress>.Uplink([Payload:SafeModeCmd(CraftId: .craft_id)])
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: io/gnc_link.uio
+subset: uio
+grammar: uio/1
+encoding: source
+digest: sha256:a3fa54d2a6f7a34d145cb79728a44124625596c15f08a7463767821cddd59d23
+<<<HDSS/BODY>>>
+# Spacecraft GNC Radio Link (CCSDS)
+<IO:GncLink>
+
+@Channel(type: signal)
+@Transport(encoding: $CCSDS, security: aes256_gcm)
+
+::star_frame    $StarTrackerFrame  { craft_id: string, attitude_err_deg: float, sun_angle_deg: float }
+::att_telemetry $AttitudeTelemetry { craft_id: string, status: string }
+::deltav_burn   $DeltaVBurnCmd     { craft_id: string, axis: string, burn_ms: int32 }
+::safe_mode     $SafeModeCmd       { craft_id: string }
+
+[Ingress: RadioDownlink] -> {
+    ::star_frame -> [ServerEvent:OnStarTrackerFrame]
+}
+
+[Egress: RadioUplink] -> {
+    [Payload:AttitudeTelemetry] -> ::att_telemetry
+    [Payload:DeltaVBurnCmd] -> ::deltav_burn
+    [Payload:SafeModeCmd] -> ::safe_mode
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: interface/gnc_mission_control.uim
+subset: uim
+grammar: uim/1
+encoding: source
+digest: sha256:6d464b1f900cb6ef31069c968039d49557c796e72cff7dc2391acdb8e21ec72b
+<<<HDSS/BODY>>>
+# Mission Control — Attitude GNC Console
+<Surface:GncMissionControl>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:GncShell] > Stack(V, stretch) {
+    [Region:GncHeader] > Cluster(center) {
+        &brand %Icon(brand, size: 2)
+        &title %Text(heading, emphasis: 2) "Orbital Thruster GNC"
+    }
+    |
+    [Region:BurnForm] > Stack(V, stretch) {
+        &craft_id !Field(bind: <Domain:OrbitalGnc>.craft_id, label: "Spacecraft ID")
+        &axis     !Field(bind: <Domain:OrbitalGnc>.axis, label: "Thrust Axis (+X/-X/+Y/-Y/+Z/-Z)")
+        &burn_ms  !Field(bind: <Domain:OrbitalGnc>.burn_ms, label: "Burn Duration (ms)")
+        &fire     !PrimaryAction(on: [ClientEvent:ExecuteDeltaVBurn]) "Execute Delta-V Burn"
+        &safe     !DestructiveAction(on: [ClientEvent:TriggerSafeMode]) "Command Safe Mode"
+    }
+    |
+    [Region:GncStatusPanel] > Stack(V) {
+        ? .gnc_status == <GncStatus:SafeMode> => &sm %Alert(danger) "Safe mode — sun-pointing spin"
+        ? .gnc_status == <GncStatus:Locked>   => &lk %Alert(success) "Star tracker locked"
+    }
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: presentation.yaml
+subset: manifest
+grammar: manifest/1
+kind: presentation
+encoding: source
+digest: sha256:2ad705ed0f296ba8d6948b4d1d0597b8c548be32fce561a8ac59a1c62af1a7f9
+<<<HDSS/BODY>>>
+presentation_tokens:
+  density:
+    compact:     { spacing_unit: 4, type_scale: 0.9 }
+    comfortable: { spacing_unit: 8, type_scale: 1.0 }
+  roles:
+    PrimaryAction:     { fill: $accent, emphasis: 2 }
+    DestructiveAction: { fill: $danger, emphasis: 2 }
+    Field:             { border: $surface-border, padding: $spacing-2 }
+  surfaces:
+    GncMissionControl: { background: $surface-primary, max_width: "70%" }
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: environment.schema.yaml
+subset: manifest
+grammar: manifest/1
+kind: environment_schema
+encoding: source
+digest: sha256:07f1eb222ae278072904d500fa9d267cc48738e2d3a1069ebb938e83a4d462e3
+<<<HDSS/BODY>>>
+infrastructure_bindings:
+  - ontology: "<Service:AttitudeEstimator>"
+    provider_kind: star_tracker_kalman
+    required: true
+  - ontology: "<Service:ReactionWheels>"
+    provider_kind: brushless_momentum_wheel
+    required: true
+  - ontology: "<Service:ThrusterValve>"
+    provider_kind: cold_gas_solenoid
+    required: true
+<<<HDSS/END>>>

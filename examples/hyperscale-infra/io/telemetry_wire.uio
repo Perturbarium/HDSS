@@ -1,0 +1,20 @@
+# Observability, SLO & Fleet Control Wire Plane
+<IO:TelemetryPipe>
+
+@Channel(type: network)
+@Transport(encoding: $Proto, security: mTLS)
+
+::telemetry_batch $TelemetryBatch   { service_name: string, region: string, error_rate: float, latency_p99_ms: int32 }
+::slo_alert       $SloAlertEvent    { service_name: string, region: string, severity: string, burn_rate: float }
+::rollout_wave    $RolloutWaveCmd   { release_id: string, target_wave: string }
+::failover_cmd    $FailoverCmd      { from_region: string, to_region: string }
+
+[Ingress: TelemetryStream] -> {
+    ::telemetry_batch -> [ServerEvent:OnTelemetryBatchReceived]
+}
+
+[Egress: TelemetryStream] -> {
+    [Payload:SloAlertEvent] -> ::slo_alert
+    [Payload:RolloutWaveCmd] -> ::rollout_wave
+    [Payload:FailoverCmd] -> ::failover_cmd
+}

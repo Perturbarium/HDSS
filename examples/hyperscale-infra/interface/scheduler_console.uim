@@ -1,0 +1,24 @@
+# SRE Console — Cell Scheduler
+<Surface:SchedulerConsole>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:SchedShell] > Stack(V, stretch) {
+    [Region:SchedHeader] > Cluster(center) {
+        &title %Text(heading, emphasis: 2) "Cell Scheduler & Preemption"
+        &back  !Link(target: <Surface:FleetOverview>) "Fleet"
+    }
+    |
+    [Region:DrainForm] > Stack(V, stretch) {
+        &cell_id !Field(bind: <Domain:ClusterScheduler>.cell_id, label: "Cell ID")
+        &node_id !Field(bind: <Domain:ClusterScheduler>.node_id, label: "Node ID")
+        &cordon  !PrimaryAction(on: [ClientEvent:RequestNodeDrain]) "Cordon & Drain Node"
+    }
+    |
+    [Region:SchedStatus] > Stack(V) {
+        ? .sched_status == <SchedStatus:Queued>            => &queued %Alert(warning) "Alloc queued"
+        ? .sched_status == <SchedStatus:PreemptedAssigned> => &preempt %Alert(warning) "Preempted lower-priority task"
+        ? .sched_status == <SchedStatus:Scheduled>         => &ok %Alert(success) "Task placed"
+    }
+}

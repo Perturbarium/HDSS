@@ -1,0 +1,20 @@
+# Zero-Trust Identity & IAM Wire Plane
+<IO:IamPipe>
+
+@Channel(type: network)
+@Transport(encoding: $Proto, security: mTLS)
+
+::access_req      $AccessRequest     { principal: string, resource: string }
+::access_ack      $AccessDecisionAck { principal: string, status: string }
+::break_glass     $BreakGlassCmd     { principal: string, justification: string }
+::revoke_tokens   $RevokeTokensCmd   { principal: string }
+
+[Ingress: IamStream] -> {
+    ::access_req -> [ServerEvent:OnAccessRequestReceived]
+}
+
+[Egress: IamStream] -> {
+    [Payload:AccessDecisionAck] -> ::access_ack
+    [Payload:BreakGlassCmd] -> ::break_glass
+    [Payload:RevokeTokensCmd] -> ::revoke_tokens
+}

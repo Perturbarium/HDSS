@@ -1,0 +1,7 @@
+infrastructure_bindings:
+  - ontology: "<Service:DspLimiter>"
+    provider_kind: dante_dsp_matrix
+    required: true
+  - ontology: "<Service:DmxConsole>"
+    provider_kind: sacn_artnet_node
+    required: true

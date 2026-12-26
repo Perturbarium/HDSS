@@ -1,0 +1,35 @@
+# Smart ICU Infusion Pump Safety Controller
+<Domain:InfusionPump>
+
+[ServerEvent:OnFlowSensorTick] -> {
+    ? .patient_id != ""
+    ? .pressure_kpa != ""
+} => {
+    ? <Service:OcclusionDetector>.CheckLine(.patient_id, .pressure_kpa) -> $line
+
+    $line.occluded == true {
+        ! <Service:MotorValve>.HaltInfusion(.patient_id)
+        ! <Service:NurseCall>.RaiseAlarm(.patient_id, "occlusion")
+        ! <IO:PumpEgress>.Send([Payload:PumpAlarm(PatientId: .patient_id, Status: <PumpStatus:Occluded>)])
+        exit
+    }
+
+    ! <IO:PumpEgress>.Send([Payload:PumpAlarm(PatientId: .patient_id, Status: <PumpStatus:Infusing>)])
+}
+
+[ClientEvent:ConfirmInfusionStart] -> {
+    ? .patient_id != ""
+    ? .dose_ml_hr != ""
+    ? .clinician_pin != ""
+} => {
+    ! <Service:DrugLibrary>.VerifyLimits(.dose_ml_hr)
+    ! <Service:MotorValve>.StartRate(.patient_id, .dose_ml_hr)
+    ! <IO:PumpEgress>.Send([Payload:StartInfusionCmd(PatientId: .patient_id, DoseMlHr: .dose_ml_hr, ClinicianPin: .clinician_pin)])
+}
+
+[ClientEvent:EmergencyStopPump] -> {
+    ? .patient_id != ""
+} => {
+    ! <Service:MotorValve>.HaltInfusion(.patient_id)
+    ! <IO:PumpEgress>.Send([Payload:StopPumpCmd(PatientId: .patient_id)])
+}

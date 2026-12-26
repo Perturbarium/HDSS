@@ -1,0 +1,25 @@
+# Mission Control — Attitude GNC Console
+<Surface:GncMissionControl>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:GncShell] > Stack(V, stretch) {
+    [Region:GncHeader] > Cluster(center) {
+        &brand %Icon(brand, size: 2)
+        &title %Text(heading, emphasis: 2) "Orbital Thruster GNC"
+    }
+    |
+    [Region:BurnForm] > Stack(V, stretch) {
+        &craft_id !Field(bind: <Domain:OrbitalGnc>.craft_id, label: "Spacecraft ID")
+        &axis     !Field(bind: <Domain:OrbitalGnc>.axis, label: "Thrust Axis (+X/-X/+Y/-Y/+Z/-Z)")
+        &burn_ms  !Field(bind: <Domain:OrbitalGnc>.burn_ms, label: "Burn Duration (ms)")
+        &fire     !PrimaryAction(on: [ClientEvent:ExecuteDeltaVBurn]) "Execute Delta-V Burn"
+        &safe     !DestructiveAction(on: [ClientEvent:TriggerSafeMode]) "Command Safe Mode"
+    }
+    |
+    [Region:GncStatusPanel] > Stack(V) {
+        ? .gnc_status == <GncStatus:SafeMode> => &sm %Alert(danger) "Safe mode — sun-pointing spin"
+        ? .gnc_status == <GncStatus:Locked>   => &lk %Alert(success) "Star tracker locked"
+    }
+}

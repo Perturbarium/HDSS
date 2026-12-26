@@ -1,0 +1,33 @@
+# Observability, SLO Burn Rate & Automated Canary Rollback
+<Domain:ObservabilitySlo>
+
+[ServerEvent:OnTelemetryBatchReceived] -> {
+    ? .service_name != ""
+    ? .region != ""
+} => {
+    ? <Service:SloEngine>.EvaluateBurnRate(.service_name, .region) -> $slo_state
+
+    $slo_state.breached == true {
+        ! <Service:Pager>.PageOnCall(.service_name, .region, $slo_state.severity)
+        ! <IO:TelemetryEgress>.EmitAlert([Payload:SloAlertEvent(ServiceName: .service_name, Region: .region, Severity: $slo_state.severity, BurnRate: $slo_state.burn_rate)])
+        exit
+    }
+
+    ! <Service:TsdbStore>.IngestBatch(.service_name, .region)
+}
+
+[ClientEvent:TriggerFleetRollout] -> {
+    ? .release_id != ""
+    ? .target_wave != ""
+} => {
+    ! <Service:RolloutOrchestrator>.StartWave(.release_id, .target_wave)
+    ! <IO:TelemetryEgress>.EmitControl([Payload:RolloutWaveCmd(ReleaseId: .release_id, TargetWave: .target_wave)])
+}
+
+[ClientEvent:TriggerGlobalFailover] -> {
+    ? .from_region != ""
+    ? .to_region != ""
+} => {
+    ! <Service:GslbRouter>.ShiftTraffic(.from_region, .to_region)
+    ! <IO:TelemetryEgress>.EmitControl([Payload:FailoverCmd(FromRegion: .from_region, ToRegion: .to_region)])
+}

@@ -1,0 +1,20 @@
+# Global Cache, CDN & Pub/Sub Wire Plane
+<IO:CachePipe>
+
+@Channel(type: network)
+@Transport(encoding: $Proto, security: mTLS)
+
+::queue_lag       $QueueLagReq       { topic: string, lag_messages: int64 }
+::queue_lag_ack   $QueueLagAck       { topic: string, status: string }
+::dlq_replay      $DlqReplayCmd      { topic: string, max_batch: int32 }
+::cdn_purge       $CdnPurgeCmd       { url_prefix: string }
+
+[Ingress: CacheStream] -> {
+    ::queue_lag -> [ServerEvent:OnQueueLagReceived]
+}
+
+[Egress: CacheStream] -> {
+    [Payload:QueueLagAck] -> ::queue_lag_ack
+    [Payload:DlqReplayCmd] -> ::dlq_replay
+    [Payload:CdnPurgeCmd] -> ::cdn_purge
+}

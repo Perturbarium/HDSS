@@ -1,0 +1,18 @@
+# Distributed Storage Wire Plane (Paxos / TrueTime with cumulative overload)
+<IO:StoragePipe>
+
+@Channel(type: network)
+@Transport(encoding: $Proto, security: mTLS)
+
+::paxos_write     $PaxosWriteReq    { shard_id: string, tx_id: string } < { payload_hash: string, fencing_token: int64 }
+::write_ack       $WriteCommitAck   { tx_id: string, shard_id: string, status: string, commit_ts: int64 }
+::shard_rebalance $ShardRebalanceCmd { shard_id: string, target_zone: string }
+
+[Ingress: StorageStream] -> {
+    ::paxos_write -> [ServerEvent:OnPaxosWriteReceived]
+}
+
+[Egress: StorageStream] -> {
+    [Payload:WriteCommitAck] -> ::write_ack
+    [Payload:ShardRebalanceCmd] -> ::shard_rebalance
+}

@@ -1,0 +1,33 @@
+# Incident Command & SEV War Room Orchestration
+<Domain:IncidentCommand>
+
+[ServerEvent:OnIncidentPaged] -> {
+    ? .incident_id != ""
+    ? .severity != ""
+} => {
+    ? <Service:IncidentTracker>.OpenWarRoom(.incident_id, .severity) -> $room
+
+    $room.escalated == true {
+        ! <Service:Pager>.PageExecutiveBridge(.incident_id)
+        ! <IO:IncidentEgress>.SendAck([Payload:IncidentStatusAck(IncidentId: .incident_id, Status: <IncidentStatus:Escalated>)])
+        exit
+    }
+
+    ! <IO:IncidentEgress>.SendAck([Payload:IncidentStatusAck(IncidentId: .incident_id, Status: <IncidentStatus:Active>)])
+}
+
+[ClientEvent:DeclareIncident] -> {
+    ? .title != ""
+    ? .severity != ""
+} => {
+    ! <Service:IncidentTracker>.Create(.title, .severity)
+    ! <IO:IncidentEgress>.SendCmd([Payload:DeclareIncidentCmd(Title: .title, Severity: .severity)])
+}
+
+[ClientEvent:ResolveIncident] -> {
+    ? .incident_id != ""
+    ? .summary != ""
+} => {
+    ! <Service:IncidentTracker>.Resolve(.incident_id, .summary)
+    ! <IO:IncidentEgress>.SendCmd([Payload:ResolveIncidentCmd(IncidentId: .incident_id, Summary: .summary)])
+}

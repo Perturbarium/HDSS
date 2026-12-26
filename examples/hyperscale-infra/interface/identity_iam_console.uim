@@ -1,0 +1,24 @@
+# SRE Console — Zero-Trust IAM & Break-Glass
+<Surface:IdentityIamConsole>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:IamShell] > Stack(V, stretch) {
+    [Region:IamHeader] > Cluster(center) {
+        &title %Text(heading, emphasis: 2) "Zero-Trust IAM & Break-Glass"
+        &back  !Link(target: <Surface:FleetOverview>) "Fleet"
+    }
+    |
+    [Region:BreakGlassForm] > Stack(V, stretch) {
+        &principal     !Field(bind: <Domain:IdentityIam>.principal, label: "Principal / Workload ID")
+        &justification !Field(bind: <Domain:IdentityIam>.justification, label: "Incident Justification")
+        &grant         !PrimaryAction(on: [ClientEvent:RequestBreakGlass]) "Grant Temporary Role"
+        &revoke        !DestructiveAction(on: [ClientEvent:RevokePrincipalTokens]) "Revoke All Sessions"
+    }
+    |
+    [Region:IamStatus] > Stack(V) {
+        ? .iam_status == <IamStatus:Denied>  => &denied %Alert(danger) "Policy denied access"
+        ? .iam_status == <IamStatus:Granted> => &granted %Alert(success) "Access granted"
+    }
+}

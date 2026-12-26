@@ -1,0 +1,34 @@
+# Cable-Stayed Bridge Structural Health Monitoring
+<Domain:BridgeShm>
+
+[ServerEvent:OnStrainSampleReceived] -> {
+    ? .span_id != ""
+    ? .microstrain != ""
+} => {
+    ? <Service:ModalAnalyzer>.EvaluateLoad(.span_id, .microstrain, .wind_mps) -> $struct
+
+    $struct.exceeded == true {
+        ! <Service:DamperControl>.EngageTunedMass(.span_id)
+        ! <Service:TrafficInterlock>.DropBarrier(.span_id)
+        ! <IO:BridgeEgress>.Emit([Payload:SpanAlert(SpanId: .span_id, Status: <BridgeStatus:CriticalLoad>)])
+        exit
+    }
+
+    ! <IO:BridgeEgress>.Emit([Payload:SpanAlert(SpanId: .span_id, Status: <BridgeStatus:Safe>)])
+}
+
+[ClientEvent:RequestLaneClosure] -> {
+    ? .span_id != ""
+    ? .reason != ""
+} => {
+    ! <Service:TrafficInterlock>.DropBarrier(.span_id)
+    ! <IO:BridgeEgress>.Emit([Payload:LaneClosureCmd(SpanId: .span_id, Reason: .reason)])
+}
+
+[ClientEvent:EngageWindDamping] -> {
+    ? .span_id != ""
+    ? .damping_pct != ""
+} => {
+    ! <Service:DamperControl>.SetDampingRatio(.span_id, .damping_pct)
+    ! <IO:BridgeEgress>.Emit([Payload:DamperCmd(SpanId: .span_id, DampingPct: .damping_pct)])
+}

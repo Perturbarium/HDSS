@@ -1,0 +1,28 @@
+# Civil Structural Engineering Console
+<Surface:BridgeControlConsole>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:BridgeShell] > Stack(V, stretch) {
+    [Region:BridgeHeader] > Cluster(center) {
+        &brand %Icon(brand, size: 2)
+        &title %Text(heading, emphasis: 2) "Bridge Structural Monitor"
+    }
+    |
+    [Region:ClosureForm] > Stack(V, stretch) {
+        &span_id !Field(bind: <Domain:BridgeShm>.span_id, label: "Span ID (e.g. MAIN-WEST)")
+        &reason  !Field(bind: <Domain:BridgeShm>.reason, label: "Closure Reason")
+        &close   !DestructiveAction(on: [ClientEvent:RequestLaneClosure]) "Close Span & Drop Barriers"
+    }
+    |
+    [Region:DamperForm] > Stack(V, stretch) {
+        &damping_pct !Field(bind: <Domain:BridgeShm>.damping_pct, label: "TMD Damping Ratio (%)")
+        &engage      !PrimaryAction(on: [ClientEvent:EngageWindDamping]) "Engage Tuned Mass Damper"
+    }
+    |
+    [Region:BridgeStatusPanel] > Stack(V) {
+        ? .bridge_status == <BridgeStatus:CriticalLoad> => &crit %Alert(danger) "Critical resonance — barrier closed"
+        ? .bridge_status == <BridgeStatus:Safe>         => &safe %Alert(success) "Modal strain within design envelope"
+    }
+}

@@ -1,0 +1,25 @@
+# Clinical Infusion Pump Bedside Interface
+<Surface:InfusionBedside>
+
+@density(comfortable)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:PumpShell] > Stack(V, stretch) {
+    [Region:PumpHeader] > Cluster(center) {
+        &brand %Icon(brand, size: 2)
+        &title %Text(heading, emphasis: 2) "Smart Infusion Pump"
+    }
+    |
+    [Region:OrderForm] > Stack(V, stretch) {
+        &patient_id    !Field(bind: <Domain:InfusionPump>.patient_id, label: "Patient ID")
+        &dose_ml_hr    !Field(bind: <Domain:InfusionPump>.dose_ml_hr, label: "Dose Rate (mL/hr)")
+        &clinician_pin !Field(bind: <Domain:InfusionPump>.clinician_pin, mask: true, label: "Clinician PIN")
+        &start         !PrimaryAction(on: [ClientEvent:ConfirmInfusionStart]) "Verify & Start Infusion"
+        &stop          !DestructiveAction(on: [ClientEvent:EmergencyStopPump]) "Emergency Stop"
+    }
+    |
+    [Region:PumpStatusPanel] > Stack(V) {
+        ? .pump_status == <PumpStatus:Occluded> => &occ %Alert(danger) "Line occlusion — infusion halted"
+        ? .pump_status == <PumpStatus:Infusing> => &inf %Alert(success) "Infusing within drug-library limits"
+    }
+}

@@ -1,0 +1,31 @@
+# Service Mesh xDS Control, Canary Split & Circuit Breakers
+<Domain:ServiceMesh>
+
+[ServerEvent:OnXdsAckReceived] -> {
+    ? .cluster_name != ""
+    ? .version != ""
+} => {
+    ? <Service:XdsControlPlane>.VerifyConvergence(.cluster_name, .version) -> $mesh_state
+
+    $mesh_state.converged == false {
+        ! <IO:MeshEgress>.SendAck([Payload:XdsStatusAck(ClusterName: .cluster_name, Status: <MeshStatus:Diverged>)])
+        exit
+    }
+
+    ! <IO:MeshEgress>.SendAck([Payload:XdsStatusAck(ClusterName: .cluster_name, Status: <MeshStatus:Synced>)])
+}
+
+[ClientEvent:ApplyTrafficSplit] -> {
+    ? .service_name != ""
+    ? .canary_weight != ""
+} => {
+    ! <Service:XdsControlPlane>.SetCanaryWeight(.service_name, .canary_weight)
+    ! <IO:MeshEgress>.SendCmd([Payload:TrafficSplitCmd(ServiceName: .service_name, CanaryWeight: .canary_weight)])
+}
+
+[ClientEvent:TripCircuitBreaker] -> {
+    ? .service_name != ""
+} => {
+    ! <Service:XdsControlPlane>.OpenCircuitBreaker(.service_name)
+    ! <IO:MeshEgress>.SendCmd([Payload:CircuitBreakerCmd(ServiceName: .service_name)])
+}

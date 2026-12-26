@@ -1,0 +1,10 @@
+infrastructure_bindings:
+  - ontology: "<Service:ModalAnalyzer>"
+    provider_kind: fft_strain_processor
+    required: true
+  - ontology: "<Service:DamperControl>"
+    provider_kind: tuned_mass_actuator
+    required: true
+  - ontology: "<Service:TrafficInterlock>"
+    provider_kind: plc_barrier_relay
+    required: true

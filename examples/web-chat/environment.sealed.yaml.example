@@ -1,0 +1,18 @@
+# Emit-time overlay — NOT part of the agnostic AIO bundle.
+# Copy to environment.sealed.yaml and pass to: hdss emit web-chat/ --env environment.sealed.yaml
+infrastructure_bindings:
+  - ontology: "<Service:Database>"
+    provider: "PostgreSQL"
+    connection_string: "postgres://chat-db.internal:5432/messenger"
+    pool_size: 32
+
+  - ontology: "<Service:Crypto>"
+    library: "Argon2id"
+    parallelism: 4
+    memory_cost_kb: 65536
+    time_cost: 3
+
+  - ontology: "<Service:SessionManager>"
+    mechanism: "JWT"
+    secret_key: "env://WEB_CHAT_SESSION_SECRET_KEY"
+    token_expiry: "7d"

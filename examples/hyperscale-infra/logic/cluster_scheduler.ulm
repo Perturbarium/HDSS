@@ -1,0 +1,33 @@
+# Cell Scheduler (Borg-style placement, preemption, gang scheduling)
+<Domain:ClusterScheduler>
+
+[ServerEvent:OnAllocRequestReceived] -> {
+    ? .job_id != ""
+    ? .cell_id != ""
+    ? .cpu_millicores != ""
+} => {
+    ? <Service:CellState>.FindCandidates(.cell_id, .cpu_millicores, .mem_mb) -> $candidates
+
+    $candidates.found == false {
+        ? <Service:Preemptor>.FindEvictable(.cell_id, .priority) -> $victim_set
+        $victim_set.exists == false {
+            ! <IO:SchedulerEgress>.SendResult(.job_id, [Payload:AllocDecision(JobId: .job_id, Status: <SchedStatus:Queued>, NodeId: "")])
+            exit
+        }
+        ! <Service:Preemptor>.Evict($victim_set.task_ids)
+        ! <Service:CellState>.AssignNode(.job_id, $victim_set.node_id)
+        ! <IO:SchedulerEgress>.SendResult(.job_id, [Payload:AllocDecision(JobId: .job_id, Status: <SchedStatus:PreemptedAssigned>, NodeId: $victim_set.node_id)])
+        exit
+    }
+
+    ! <Service:CellState>.AssignNode(.job_id, $candidates.node_id)
+    ! <IO:SchedulerEgress>.SendResult(.job_id, [Payload:AllocDecision(JobId: .job_id, Status: <SchedStatus:Scheduled>, NodeId: $candidates.node_id)])
+}
+
+[ClientEvent:RequestNodeDrain] -> {
+    ? .node_id != ""
+    ? .cell_id != ""
+} => {
+    ! <Service:CellState>.CordonNode(.cell_id, .node_id)
+    ! <IO:SchedulerEgress>.SendToCell([Payload:NodeDrainCmd(CellId: .cell_id, NodeId: .node_id)])
+}

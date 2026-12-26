@@ -1,0 +1,33 @@
+# Edge Security, Anycast BGP, DDoS Scrubbing & TLS Rotation
+<Domain:EdgeSecurity>
+
+[ServerEvent:OnWafAlertReceived] -> {
+    ? .pop_id != ""
+    ? .signature_id != ""
+} => {
+    ? <Service:WafEngine>.ClassifyAttack(.pop_id, .signature_id) -> $attack
+
+    $attack.severity == "critical" {
+        ! <Service:DDoSScrubber>.PushMitigationRule(.pop_id, .signature_id)
+        ! <IO:SecurityEgress>.SendAck([Payload:WafRuleAck(RuleId: $attack.rule_id, Status: <WafStatus:Mitigated>)])
+        exit
+    }
+
+    ! <IO:SecurityEgress>.SendAck([Payload:WafRuleAck(RuleId: $attack.rule_id, Status: <WafStatus:Monitoring>)])
+}
+
+[ClientEvent:RequestCertRotation] -> {
+    ? .domain_pattern != ""
+    ? .pop_group != ""
+} => {
+    ! <Service:CertAuthority>.RotateEdgeCert(.domain_pattern, .pop_group)
+    ! <IO:SecurityEgress>.SendCmd([Payload:CertRotateCmd(DomainPattern: .domain_pattern, PopGroup: .pop_group)])
+}
+
+[ClientEvent:PushWafBlockRule] -> {
+    ? .cidr_or_asn != ""
+    ? .reason != ""
+} => {
+    ! <Service:WafEngine>.AddBlockRule(.cidr_or_asn, .reason)
+    ! <IO:SecurityEgress>.SendCmd([Payload:WafBlockCmd(CidrOrAsn: .cidr_or_asn, Reason: .reason)])
+}

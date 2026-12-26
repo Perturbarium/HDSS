@@ -1,0 +1,18 @@
+# Secrets & KMS Wire Plane
+<IO:KmsPipe>
+
+@Channel(type: network)
+@Transport(encoding: $Proto, security: mTLS)
+
+::key_audit       $KeyAuditReq       { key_ring: string, hsm_slot: string }
+::kms_audit_ack   $KmsAuditAck       { key_ring: string, status: string }
+::rotate_key      $RotateKeyCmd      { key_ring: string }
+
+[Ingress: KmsStream] -> {
+    ::key_audit -> [ServerEvent:OnKeyAuditReceived]
+}
+
+[Egress: KmsStream] -> {
+    [Payload:KmsAuditAck] -> ::kms_audit_ack
+    [Payload:RotateKeyCmd] -> ::rotate_key
+}

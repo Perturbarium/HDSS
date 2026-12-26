@@ -1,0 +1,28 @@
+# SRE Console — Cache, CDN & Pub/Sub Queues
+<Surface:CacheQueueConsole>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:CacheShell] > Stack(V, stretch) {
+    [Region:CacheHeader] > Cluster(center) {
+        &title %Text(heading, emphasis: 2) "CDN Cache & Pub/Sub Queues"
+        &back  !Link(target: <Surface:FleetOverview>) "Fleet"
+    }
+    |
+    [Region:DlqForm] > Stack(V, stretch) {
+        &topic     !Field(bind: <Domain:CacheQueue>.topic, label: "Pub/Sub Topic")
+        &max_batch !Field(bind: <Domain:CacheQueue>.max_batch, label: "Max Replay Batch")
+        &replay    !PrimaryAction(on: [ClientEvent:ReplayDeadLetters]) "Replay Dead Letters"
+    }
+    |
+    [Region:PurgeForm] > Stack(V, stretch) {
+        &prefix !Field(bind: <Domain:CacheQueue>.url_prefix, label: "CDN URL Prefix")
+        &purge  !DestructiveAction(on: [ClientEvent:PurgeCdnPrefix]) "Purge Global CDN Prefix"
+    }
+    |
+    [Region:QueueStatus] > Stack(V) {
+        ? .queue_status == <QueueStatus:Backpressure> => &bp %Alert(warning) "Consumer lag backpressure active"
+        ? .queue_status == <QueueStatus:Nominal>      => &nom %Alert(success) "Queues nominal"
+    }
+}

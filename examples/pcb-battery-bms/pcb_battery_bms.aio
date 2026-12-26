@@ -1,0 +1,181 @@
+<<<HDSS/RECORD>>>
+path: @manifest
+subset: manifest
+encoding: source
+digest: sha256:7b08b7b853b1462b200f71da82cd2cb308da7dabfe76c3e339859acc7e5fcbd6
+<<<HDSS/BODY>>>
+aio_version: 1
+hdss_spec_version: 0.5.0
+package_id: urn:hdss:example:pcb-battery-bms@0.5.0
+created_at: 2026-12-26T19:17:37Z
+root_digest: sha256:a6adfaba9f67118721f55c0012a10c02f65ef794ac1d49c06da97d42ef3e0f54
+
+member: logic/battery_bms.ulm
+member: io/bms_bus.uio
+member: interface/bms_bench.uim
+member: presentation.yaml
+member: environment.schema.yaml
+
+domain: BatteryBms
+surface: BmsBenchConsole
+io_namespace: BmsBus
+entity: Balancing
+entity: Nominal
+entity: ThermalCutoff
+digest: logic/battery_bms.ulm sha256:f35721054a3c3a1a0ae01c9741d4112ec6140f714d917e62d8950deea4f08fc6
+digest: io/bms_bus.uio sha256:7adb0613d6d92dd2a7ff1fc66d5f55e863d726bb34e9c727785ac035ed5bb604
+digest: interface/bms_bench.uim sha256:dea109538716c46f712b2612cbc4ad3ed0b20e8c874897f74d4e10960f16ebaa
+digest: presentation.yaml sha256:bf9507597f51bb852d1bf5513ee9a5cbb6697f805399e61a132e4849d7cc1121
+digest: environment.schema.yaml sha256:915ad783f82eda61411af48640a0842ac47c9564a0ffe52776d25fb39adb3698
+
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: logic/battery_bms.ulm
+subset: ulm
+grammar: ulm/1
+encoding: source
+digest: sha256:f35721054a3c3a1a0ae01c9741d4112ec6140f714d917e62d8950deea4f08fc6
+<<<HDSS/BODY>>>
+# Battery Management System (BMS) PCB Control Logic
+<Domain:BatteryBms>
+
+[ServerEvent:OnCellTelemetryReceived] -> {
+    ? .pack_id != ""
+    ? .max_temp_c != ""
+} => {
+    ? <Service:ThermalGuard>.CheckLimits(.pack_id, .max_temp_c, .min_cell_mv) -> $safety
+
+    $safety.overtemp == true {
+        ! <Service:MosfetDriver>.OpenMainContactor(.pack_id)
+        ! <IO:BmsEgress>.SendCan([Payload:BmsFaultFrame(PackId: .pack_id, Status: <BmsStatus:ThermalCutoff>, TempC: .max_temp_c)])
+        exit
+    }
+
+    $safety.imbalanced == true {
+        ! <Service:CellBalancer>.EnableBleed(.pack_id, .min_cell_mv)
+        ! <IO:BmsEgress>.SendCan([Payload:BmsFaultFrame(PackId: .pack_id, Status: <BmsStatus:Balancing>, TempC: .max_temp_c)])
+        exit
+    }
+
+    ! <IO:BmsEgress>.SendCan([Payload:BmsFaultFrame(PackId: .pack_id, Status: <BmsStatus:Nominal>, TempC: .max_temp_c)])
+}
+
+[ClientEvent:RequestManualCutoff] -> {
+    ? .pack_id != ""
+    ? .operator_code != ""
+} => {
+    ! <Service:MosfetDriver>.OpenMainContactor(.pack_id)
+    ! <IO:BmsEgress>.SendCan([Payload:ManualCutoffCmd(PackId: .pack_id, OperatorCode: .operator_code)])
+}
+
+[ClientEvent:StartCellBalance] -> {
+    ? .pack_id != ""
+    ? .target_mv != ""
+} => {
+    ! <Service:CellBalancer>.StartCycle(.pack_id, .target_mv)
+    ! <IO:BmsEgress>.SendCan([Payload:BalanceCmd(PackId: .pack_id, TargetMv: .target_mv)])
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: io/bms_bus.uio
+subset: uio
+grammar: uio/1
+encoding: source
+digest: sha256:7adb0613d6d92dd2a7ff1fc66d5f55e863d726bb34e9c727785ac035ed5bb604
+<<<HDSS/BODY>>>
+# BMS PCB Bus — CAN + SPI Cell Monitor Trace
+<IO:BmsBus>
+
+@Channel(type: pcb)
+@Transport(encoding: $CAN, security: crc16)
+
+::cell_telemetry $CellTelemetry { pack_id: string, max_temp_c: int32, min_cell_mv: int32, pack_current_ma: int32 }
+::bms_fault      $BmsFaultFrame { pack_id: string, status: string, temp_c: int32 }
+::manual_cutoff  $ManualCutoffCmd { pack_id: string, operator_code: string }
+::balance_cmd    $BalanceCmd    { pack_id: string, target_mv: int32 }
+
+[Ingress: CanBus] -> {
+    ::cell_telemetry -> [ServerEvent:OnCellTelemetryReceived]
+}
+
+[Egress: CanBus] -> {
+    [Payload:BmsFaultFrame] -> ::bms_fault
+    [Payload:ManualCutoffCmd] -> ::manual_cutoff
+    [Payload:BalanceCmd] -> ::balance_cmd
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: interface/bms_bench.uim
+subset: uim
+grammar: uim/1
+encoding: source
+digest: sha256:dea109538716c46f712b2612cbc4ad3ed0b20e8c874897f74d4e10960f16ebaa
+<<<HDSS/BODY>>>
+# BMS PCB Bench Console
+<Surface:BmsBenchConsole>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:BmsShell] > Stack(V, stretch) {
+    [Region:BmsHeader] > Cluster(center) {
+        &brand %Icon(brand, size: 2)
+        &title %Text(heading, emphasis: 2) "BMS PCB Bench Console"
+    }
+    |
+    [Region:CutoffPanel] > Stack(V, stretch) {
+        &pack_id       !Field(bind: <Domain:BatteryBms>.pack_id, label: "Pack ID (e.g. PACK-01)")
+        &operator_code !Field(bind: <Domain:BatteryBms>.operator_code, mask: true, label: "Operator PIN")
+        &cutoff        !DestructiveAction(on: [ClientEvent:RequestManualCutoff]) "Open Main Contactor"
+    }
+    |
+    [Region:BalancePanel] > Stack(V, stretch) {
+        &target_mv !Field(bind: <Domain:BatteryBms>.target_mv, label: "Target Cell Voltage (mV)")
+        &balance   !PrimaryAction(on: [ClientEvent:StartCellBalance]) "Start Passive Balancing"
+    }
+    |
+    [Region:BmsStatusPanel] > Stack(V) {
+        ? .bms_status == <BmsStatus:ThermalCutoff> => &cut %Alert(danger) "Thermal cutoff — contactor open"
+        ? .bms_status == <BmsStatus:Balancing>     => &bal %Alert(warning) "Cell bleed resistors active"
+        ? .bms_status == <BmsStatus:Nominal>       => &nom %Alert(success) "Pack voltage & temp nominal"
+    }
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: presentation.yaml
+subset: manifest
+grammar: manifest/1
+kind: presentation
+encoding: source
+digest: sha256:bf9507597f51bb852d1bf5513ee9a5cbb6697f805399e61a132e4849d7cc1121
+<<<HDSS/BODY>>>
+presentation_tokens:
+  density:
+    compact:     { spacing_unit: 4, type_scale: 0.9 }
+    comfortable: { spacing_unit: 8, type_scale: 1.0 }
+  roles:
+    PrimaryAction:     { fill: $accent, emphasis: 2 }
+    DestructiveAction: { fill: $danger, emphasis: 2 }
+    Field:             { border: $surface-border, padding: $spacing-2 }
+  surfaces:
+    BmsBenchConsole: { background: $surface-primary, max_width: "70%" }
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: environment.schema.yaml
+subset: manifest
+grammar: manifest/1
+kind: environment_schema
+encoding: source
+digest: sha256:915ad783f82eda61411af48640a0842ac47c9564a0ffe52776d25fb39adb3698
+<<<HDSS/BODY>>>
+infrastructure_bindings:
+  - ontology: "<Service:ThermalGuard>"
+    provider_kind: ntc_adc_monitor
+    required: true
+  - ontology: "<Service:MosfetDriver>"
+    provider_kind: high_side_contactor
+    required: true
+  - ontology: "<Service:CellBalancer>"
+    provider_kind: passive_bleed_array
+    required: true
+<<<HDSS/END>>>

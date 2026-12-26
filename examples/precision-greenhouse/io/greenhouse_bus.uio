@@ -1,0 +1,20 @@
+# Greenhouse LoRaWAN / RS-485 Field Bus
+<IO:GreenhouseBus>
+
+@Channel(type: bus)
+@Transport(encoding: $CBOR, security: aes128)
+
+::zone_sensor  $ZoneSensorReport { zone_id: string, vpd_kpa: float, co2_ppm: int32 }
+::climate_stat $ClimateState     { zone_id: string, status: string }
+::fertigation  $FertigationCmd   { zone_id: string, ec_target: float }
+::shade_cmd    $ShadeCmd         { zone_id: string }
+
+[Ingress: SensorBus] -> {
+    ::zone_sensor -> [ServerEvent:OnZoneSensorReport]
+}
+
+[Egress: SensorBus] -> {
+    [Payload:ClimateState] -> ::climate_stat
+    [Payload:FertigationCmd] -> ::fertigation
+    [Payload:ShadeCmd] -> ::shade_cmd
+}

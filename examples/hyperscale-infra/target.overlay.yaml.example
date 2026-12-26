@@ -1,0 +1,25 @@
+# Emit-time target overlay (NOT packed into .aio)
+# Copy to target.overlay.yaml and customize for your deployment topology.
+target:
+  profile: multi-region-active-active
+  regions:
+    - name: us-central1
+      cells: [cell-a, cell-b, cell-c]
+      role: primary
+    - name: us-east4
+      cells: [cell-a, cell-b]
+      role: primary
+    - name: europe-west4
+      cells: [cell-a, cell-b]
+      role: primary
+    - name: asia-northeast1
+      cells: [cell-a, cell-b]
+      role: primary
+  transport:
+    wire_encoding: protobuf
+    tls_mode: mutual
+    min_tls_version: "1.3"
+  emit_targets:
+    backend: go
+    control_plane_ui: web-html
+    rpc_idl: proto3

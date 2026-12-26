@@ -1,0 +1,29 @@
+# SRE Console — Incident Command & SEV War Room
+<Surface:IncidentCommand>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:IncShell] > Stack(V, stretch) {
+    [Region:IncHeader] > Cluster(center) {
+        &title %Text(heading, emphasis: 2) "Incident Command & SEV Bridge"
+        &back  !Link(target: <Surface:FleetOverview>) "Fleet"
+    }
+    |
+    [Region:DeclareForm] > Stack(V, stretch) {
+        &inc_title !Field(bind: <Domain:IncidentCommand>.title, label: "Incident Title")
+        &severity  !Field(bind: <Domain:IncidentCommand>.severity, label: "Severity (SEV0/SEV1/SEV2)")
+        &declare   !DestructiveAction(on: [ClientEvent:DeclareIncident]) "Declare Incident"
+    }
+    |
+    [Region:ResolveForm] > Stack(V, stretch) {
+        &inc_id  !Field(bind: <Domain:IncidentCommand>.incident_id, label: "Incident ID")
+        &summary !Field(bind: <Domain:IncidentCommand>.summary, label: "Resolution Summary")
+        &resolve !PrimaryAction(on: [ClientEvent:ResolveIncident]) "Resolve Incident"
+    }
+    |
+    [Region:IncStatus] > Stack(V) {
+        ? .incident_status == <IncidentStatus:Escalated> => &esc %Alert(danger) "Escalated to executive bridge"
+        ? .incident_status == <IncidentStatus:Active>    => &act %Alert(warning) "War room active"
+    }
+}

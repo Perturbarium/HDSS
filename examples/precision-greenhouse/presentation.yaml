@@ -1,0 +1,10 @@
+presentation_tokens:
+  density:
+    compact:     { spacing_unit: 4, type_scale: 0.9 }
+    comfortable: { spacing_unit: 8, type_scale: 1.0 }
+  roles:
+    PrimaryAction:     { fill: $accent, emphasis: 2 }
+    DestructiveAction: { fill: $danger, emphasis: 2 }
+    Field:             { border: $surface-border, padding: $spacing-2 }
+  surfaces:
+    GreenhouseConsole: { background: $surface-primary, max_width: "70%" }

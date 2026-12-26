@@ -1,0 +1,20 @@
+# Hermetic Release Pipeline Wire Plane
+<IO:ReleasePipe>
+
+@Channel(type: network)
+@Transport(encoding: $Proto, security: mTLS)
+
+::canary_report   $CanaryReportReq   { release_id: string, error_delta: float }
+::canary_verdict  $CanaryVerdictAck  { release_id: string, status: string }
+::promote_release $PromoteReleaseCmd { release_id: string, target_stage: string }
+::rollback_cmd    $RollbackCmd       { release_id: string, reason: string }
+
+[Ingress: ReleaseStream] -> {
+    ::canary_report -> [ServerEvent:OnCanaryReportReceived]
+}
+
+[Egress: ReleaseStream] -> {
+    [Payload:CanaryVerdictAck] -> ::canary_verdict
+    [Payload:PromoteReleaseCmd] -> ::promote_release
+    [Payload:RollbackCmd] -> ::rollback_cmd
+}

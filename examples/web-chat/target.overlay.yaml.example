@@ -1,0 +1,14 @@
+# Emit-time overlay — NOT part of the agnostic AIO bundle.
+# Copy to target.yaml and pass to: hdss emit web-chat/ --target target.yaml
+target_constraints:
+  client_build:
+    language: "TypeScript"
+    framework: "React"
+    environment: "Browser (SPA)"
+    networking: "WebSocket over TLS"
+
+  server_build:
+    language: "Node"
+    runtime: "Headless Linux Container (Distroless)"
+    concurrency_model: "Async event loop"
+    networking: "WebSocket over HTTP/1.1"

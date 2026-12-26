@@ -1,0 +1,171 @@
+<<<HDSS/RECORD>>>
+path: @manifest
+subset: manifest
+encoding: source
+digest: sha256:13a7c8e57a458bc9d4058b4c6b1c9a438acffaded99a5f7474cc1ec1fe3527d5
+<<<HDSS/BODY>>>
+aio_version: 1
+hdss_spec_version: 0.5.0
+package_id: urn:hdss:example:precision-greenhouse@0.5.0
+created_at: 2026-12-26T19:17:38Z
+root_digest: sha256:cba7c6ac6198fc2d32db692f99530dca0562950d019ee43269a912836a2a3994
+
+member: logic/greenhouse_ctrl.ulm
+member: io/greenhouse_bus.uio
+member: interface/greenhouse_console.uim
+member: presentation.yaml
+member: environment.schema.yaml
+
+domain: GreenhouseCtrl
+surface: GreenhouseConsole
+io_namespace: GreenhouseBus
+entity: Misting
+entity: Optimal
+digest: logic/greenhouse_ctrl.ulm sha256:36b9734459ae8d0beedb6b740018f7f8a04b51b7ee9895adfffe8a274c8333a6
+digest: io/greenhouse_bus.uio sha256:b298267921717f38135f79e06bf5223c571f8b7d0b45be0adc7815b0ef7e8c8d
+digest: interface/greenhouse_console.uim sha256:7e8442e80bf2188d2512530f28c0a85fb182c5460ee7bac383a6631f5d24f6ba
+digest: presentation.yaml sha256:15c649b88b7d8adceaa6174e1caf4c2b964727d29933899879f331a7457b8db3
+digest: environment.schema.yaml sha256:299b920d1edd21872a870be32065e44dc1b7ef16646e26523a5344738f7ad14e
+
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: logic/greenhouse_ctrl.ulm
+subset: ulm
+grammar: ulm/1
+encoding: source
+digest: sha256:36b9734459ae8d0beedb6b740018f7f8a04b51b7ee9895adfffe8a274c8333a6
+<<<HDSS/BODY>>>
+# Controlled-Environment Precision Greenhouse Automation
+<Domain:GreenhouseCtrl>
+
+[ServerEvent:OnZoneSensorReport] -> {
+    ? .zone_id != ""
+    ? .vpd_kpa != ""
+} => {
+    ? <Service:ClimateEngine>.EvaluateVpd(.zone_id, .vpd_kpa, .co2_ppm) -> $climate
+
+    $climate.too_dry == true {
+        ! <Service:FoggerRelay>.MistZone(.zone_id)
+        ! <IO:GreenhouseEgress>.Send([Payload:ClimateState(ZoneId: .zone_id, Status: <GrowStatus:Misting>)])
+        exit
+    }
+
+    ! <IO:GreenhouseEgress>.Send([Payload:ClimateState(ZoneId: .zone_id, Status: <GrowStatus:Optimal>)])
+}
+
+[ClientEvent:RunFertigationPulse] -> {
+    ? .zone_id != ""
+    ? .ec_target != ""
+} => {
+    ! <Service:NutrientDoser>.InjectMix(.zone_id, .ec_target)
+    ! <IO:GreenhouseEgress>.Send([Payload:FertigationCmd(ZoneId: .zone_id, EcTarget: .ec_target)])
+}
+
+[ClientEvent:CloseBlackoutShade] -> {
+    ? .zone_id != ""
+} => {
+    ! <Service:ShadeActuator>.Deploy(.zone_id)
+    ! <IO:GreenhouseEgress>.Send([Payload:ShadeCmd(ZoneId: .zone_id)])
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: io/greenhouse_bus.uio
+subset: uio
+grammar: uio/1
+encoding: source
+digest: sha256:b298267921717f38135f79e06bf5223c571f8b7d0b45be0adc7815b0ef7e8c8d
+<<<HDSS/BODY>>>
+# Greenhouse LoRaWAN / RS-485 Field Bus
+<IO:GreenhouseBus>
+
+@Channel(type: bus)
+@Transport(encoding: $CBOR, security: aes128)
+
+::zone_sensor  $ZoneSensorReport { zone_id: string, vpd_kpa: float, co2_ppm: int32 }
+::climate_stat $ClimateState     { zone_id: string, status: string }
+::fertigation  $FertigationCmd   { zone_id: string, ec_target: float }
+::shade_cmd    $ShadeCmd         { zone_id: string }
+
+[Ingress: SensorBus] -> {
+    ::zone_sensor -> [ServerEvent:OnZoneSensorReport]
+}
+
+[Egress: SensorBus] -> {
+    [Payload:ClimateState] -> ::climate_stat
+    [Payload:FertigationCmd] -> ::fertigation
+    [Payload:ShadeCmd] -> ::shade_cmd
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: interface/greenhouse_console.uim
+subset: uim
+grammar: uim/1
+encoding: source
+digest: sha256:7e8442e80bf2188d2512530f28c0a85fb182c5460ee7bac383a6631f5d24f6ba
+<<<HDSS/BODY>>>
+# Grower Operations Console
+<Surface:GreenhouseConsole>
+
+@density(comfortable)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:GrowShell] > Stack(V, stretch) {
+    [Region:GrowHeader] > Cluster(center) {
+        &brand %Icon(brand, size: 2)
+        &title %Text(heading, emphasis: 2) "Precision Greenhouse"
+    }
+    |
+    [Region:DosingForm] > Stack(V, stretch) {
+        &zone_id   !Field(bind: <Domain:GreenhouseCtrl>.zone_id, label: "Zone ID (e.g. BAY-03)")
+        &ec_target !Field(bind: <Domain:GreenhouseCtrl>.ec_target, label: "Target EC (mS/cm)")
+        &dose      !PrimaryAction(on: [ClientEvent:RunFertigationPulse]) "Run Fertigation Pulse"
+        &shade     !DestructiveAction(on: [ClientEvent:CloseBlackoutShade]) "Deploy Blackout Shade"
+    }
+    |
+    [Region:GrowStatusPanel] > Stack(V) {
+        ? .grow_status == <GrowStatus:Misting> => &mist %Alert(info) "High-pressure fogger active"
+        ? .grow_status == <GrowStatus:Optimal> => &opt %Alert(success) "VPD and CO2 in target band"
+    }
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: presentation.yaml
+subset: manifest
+grammar: manifest/1
+kind: presentation
+encoding: source
+digest: sha256:15c649b88b7d8adceaa6174e1caf4c2b964727d29933899879f331a7457b8db3
+<<<HDSS/BODY>>>
+presentation_tokens:
+  density:
+    compact:     { spacing_unit: 4, type_scale: 0.9 }
+    comfortable: { spacing_unit: 8, type_scale: 1.0 }
+  roles:
+    PrimaryAction:     { fill: $accent, emphasis: 2 }
+    DestructiveAction: { fill: $danger, emphasis: 2 }
+    Field:             { border: $surface-border, padding: $spacing-2 }
+  surfaces:
+    GreenhouseConsole: { background: $surface-primary, max_width: "70%" }
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: environment.schema.yaml
+subset: manifest
+grammar: manifest/1
+kind: environment_schema
+encoding: source
+digest: sha256:299b920d1edd21872a870be32065e44dc1b7ef16646e26523a5344738f7ad14e
+<<<HDSS/BODY>>>
+infrastructure_bindings:
+  - ontology: "<Service:ClimateEngine>"
+    provider_kind: vpd_pid_controller
+    required: true
+  - ontology: "<Service:FoggerRelay>"
+    provider_kind: ssr_solenoid_bank
+    required: true
+  - ontology: "<Service:NutrientDoser>"
+    provider_kind: peristaltic_ec_pump
+    required: true
+  - ontology: "<Service:ShadeActuator>"
+    provider_kind: geared_curtain_motor
+    required: true
+<<<HDSS/END>>>

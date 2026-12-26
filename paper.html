@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>High-Density Semantic Scripting (HDSS): Isolated Multi-Subset Specification, Agnostic Packaging, and Empirical Evaluation</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="custom.css" />
+  <script
+  src="vendor/katex/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <link rel="stylesheet"
+  href="vendor/katex/katex.min.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">High-Density Semantic Scripting (HDSS): Isolated
+Multi-Subset Specification, Agnostic Packaging, and Empirical
+Evaluation</h1>
+</header>
+<p><strong>Authors:</strong> Perturbarium Engineering<br />
+<strong>Date:</strong> December 26, 2026<br />
+<strong>Revision:</strong> Rev 90<br />
+<strong>License:</strong> CC BY 4.0 (text), Apache-2.0 (code)<br />
+<strong>Revision Comment:</strong> HDSS v0.5 release with 8-package
+empirical benchmark suite, negative controls, vendored KaTeX, and
+implementation reference.</p>
+<h2 id="abstract">Abstract</h2>
+<p>High-Density Semantic Scripting (HDSS) is a multi-subset
+specification and deterministic packaging model for AI-assisted and
+cross-domain system synthesis. Rather than overloading a single
+monolithic markup language, HDSS isolates three orthogonal domains:
+logic and state transitions (Universal Logic Markup,
+<strong>ULM</strong>, <code>.ulm</code>), wire/bus/PCB transport
+contracts (Universal IO Markup, <strong>UIO</strong>,
+<code>.uio</code>), and operator/user interface topology (Universal
+Interface Markup, <strong>UIM</strong>, <code>.uim</code>). It composes
+them via cross-markup anchor validation inside a digest-verified bundle
+format (Agnostic Intent Object, <strong>AIO</strong>,
+<code>.aio</code>). A dictionary-encoded minified container
+(<code>.min.aio</code>) paired with an external symbol map
+(<code>.map</code>) supports compact wire transfer without embedding
+deployment secrets.</p>
+<p>This paper formalizes the HDSS v0.5 paradigm, cross-subset isolation
+rules, anchor-resolution semantics, bytecode dictionary encoding, and
+reference Python CLI (<code>megaliths/hdss/tooling/</code>). We evaluate
+the live implementation end-to-end across <strong>8 domain
+packages</strong> spanning web chat, a 12-plane hyperscale
+infrastructure control plane, PCB battery management, bridge structural
+monitoring, clinical infusion pumping, aerospace GNC,
+controlled-environment agriculture, and live audio/DMX stage
+rigging.</p>
+<p>Measured by <code>benchmarks/run_validation.py</code> (seed
+<code>20261226</code>, Python 3.12.3, Linux x86_64): all
+<strong>8/8</strong> example packages pass
+<code>hdss lint --strict</code> with zero diagnostics;
+<strong>8/8</strong> pass <code>verify</code> on <code>.aio</code>,
+<code>.min.aio --map</code>, and <code>unminify</code>-restored
+<code>.aio</code>; and all <strong>3/3</strong> negative-control defect
+injections (<code>XREF008</code>, <code>UIM006</code>,
+<code>ULM010</code>) are detected. Standing alone, <code>.min.aio</code>
+reduces bundle size by <strong>-25.84% to -39.20%</strong> relative to
+<code>.aio</code> (best compression on the 38-member
+<code>hyperscale-infra</code> package:
+<code>53,428 B → 32,485 B</code>). As an explicit negative control,
+shipping <code>.min.aio + .map</code> <strong>together</strong>
+increases size by <strong>+21.68% to +58.49%</strong> over
+<code>.aio</code> across all tested packages, proving that the
+<code>.map</code> must be held out-of-band for net wire savings at these
+scales. In addition, <code>unminify</code> is semantically reversible
+rather than byte-for-byte identical (<strong>0/8</strong> byte-exact due
+to comment/whitespace stripping), and code emission
+(<code>hdss emit</code>) is <strong>not yet implemented</strong> in
+v0.5.</p>
+<p>This document specifies the architecture, measured properties, honest
+limitations, and reference implementation of HDSS v0.5 for static
+specification, validation, packaging, and interactive workbench
+preview.</p>
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#introduction">1. Introduction</a> (<a
+href="#terminology">1.1 Terminology</a>)</li>
+<li><a href="#theoretical-foundation">2. Theoretical Foundation</a></li>
+<li><a href="#methodology">3. Methodology</a></li>
+<li><a href="#applications">4. Applications</a></li>
+<li><a href="#empirical-validation">5. Empirical Validation</a></li>
+<li><a href="#mathematical-proofs">6. Mathematical Proofs</a></li>
+<li><a href="#discussion">7. Discussion</a></li>
+<li><a href="#conclusion">8. Conclusion</a></li>
+<li><a href="#moving-forward">9. Moving Forward</a></li>
+<li><a href="#appendix-a-speculative-extensions">10. Appendix A:
+Speculative Extensions</a></li>
+<li><a href="#algorithm-implementation-reference">11. Algorithm
+Implementation Reference</a></li>
+<li><a href="#references">12. References</a></li>
+</ul>
+<h2 id="introduction">1. Introduction</h2>
+<p>Software and cyber-physical systems routinely fragment their
+behavioral truth across incompatible artifacts: business logic in
+application code, wire schemas in Protobuf/CAN/Modbus tables, UI layouts
+in component trees, and deployment bindings in ad hoc YAML. When humans
+or AI models synthesize changes against only one slice, drift emerges
+immediately: payload fields diverge from handlers, UI actions reference
+undeclared events, and secrets leak into shared specification
+bundles.</p>
+<p>HDSS addresses this drift through <strong>strict subset isolation
+paired with deterministic cross-markup anchoring</strong>. Three
+compact, single-purpose languages carry non-overlapping operator
+lexicons: <code>.ulm</code> specifies events, guards, service
+invocations, and payloads; <code>.uio</code> specifies channel metadata,
+frame IDs, schemas (including cumulative overload extensions), and
+ingress/egress routes; and <code>.uim</code> specifies surface topology,
+layout primitives, affordances, and state guards. Cross-file integrity
+is checked by a package-level linker/linter rather than by merging the
+three grammars into one ambiguous language.</p>
+<h3 id="terminology">1.1 Terminology</h3>
+<ul>
+<li><strong>HDSS (High-Density Semantic Scripting):</strong> The
+overarching manifest package model composing ULM, UIO, UIM,
+<code>presentation.yaml</code>, and
+<code>environment.schema.yaml</code>. It is <strong>not</strong> a
+single monolithic programming language.</li>
+<li><strong>ULM (Universal Logic Markup, <code>.ulm</code>):</strong>
+Subset encoding <code>&lt;Domain:Name&gt;</code>, event handlers
+(<code>[Event:...]</code>, <code>[ClientEvent:...]</code>,
+<code>[ServerEvent:...]</code>), preconditions (<code>?</code>),
+service/IO actions (<code>!</code>), and
+<code>[Payload:Name(...)]</code> constructors.</li>
+<li><strong>UIO (Universal IO Markup, <code>.uio</code>):</strong>
+Subset parsed with Lark PEG specifying <code>&lt;IO:Name&gt;</code>,
+<code>@Channel(...)</code> / <code>@Transport(...)</code> directives,
+frame schemas (<code>::frame_id $Schema { ... }</code>), cumulative
+overload ladders (<code>&lt; { ... }</code>), and
+<code>[Ingress:...]</code> / <code>[Egress:...]</code> route
+blocks.</li>
+<li><strong>UIM (Universal Interface Markup,
+<code>.uim</code>):</strong> Subset parsed by a hand-rolled block parser
+specifying <code>&lt;Surface:Name&gt;</code>, nested
+<code>[Region:Name] &gt; Primitive(...)</code> trees,
+<code>&amp;slot</code> bindings, <code>!Role(...)</code> affordances,
+<code>%Preset(...)</code> presentation tags, and
+<code>@breakpoint(...) ~ { ... }</code> delta patches.</li>
+<li><strong>AIO (Agnostic Intent Object, <code>.aio</code>):</strong>
+Text-framed multi-record bundle
+(<code>&lt;&lt;&lt;HDSS/RECORD&gt;&gt;&gt;</code> /
+<code>&lt;&lt;&lt;HDSS/BODY&gt;&gt;&gt;</code>) carrying
+<code>@manifest</code>, member digests, <code>root_digest</code>, and
+cross-markup anchors with zero emit-time secrets.</li>
+<li><strong>Minified Wire (<code>.min.aio</code>) &amp; Map
+(<code>.map</code>):</strong> A bytecode dictionary-encoded,
+identifier-obfuscated container paired with an external symbol
+restoration table.</li>
+<li><strong>Emit-Time Overlay:</strong> <code>target.overlay.yaml</code>
+and <code>environment.sealed.yaml</code>, which are intentionally
+<strong>excluded</strong> from <code>.aio</code> bundles.</li>
+<li><strong>Library Package:</strong> An HDSS package using only
+<code>[Event:Name]</code> (no wire <code>[ClientEvent:...]</code> or
+<code>[ServerEvent:...]</code> events), documented in
+<code>examples/library-package.md</code>.</li>
+</ul>
+<h2 id="theoretical-foundation">2. Theoretical Foundation</h2>
+<h3 id="core-principles">2.1 Core Principles</h3>
+<p>HDSS is built on two design commitments:</p>
+<ol type="1">
+<li><strong>Grammatical Isolation:</strong> Operators carry meaning
+strictly within their own subset extension. The same punctuation token
+may legally mean different things in <code>.ulm</code>,
+<code>.uio</code>, and <code>.uim</code> without polluting a shared
+parser table. This prevents grammar conflicts and lets each subset adopt
+the simplest reliable parser (Lark PEG for UIO, hand-rolled block parser
+for UIM, regex extraction plus expression AST for ULM).</li>
+<li><strong>Agnostic Packaging:</strong> Everything required to verify
+structural consistency lives inside the <code>.aio</code> bundle
+(<code>logic/*.ulm</code>, <code>io/*.uio</code>,
+<code>interface/*.uim</code>, <code>presentation.yaml</code>,
+<code>environment.schema.yaml</code>). Concrete cloud regions,
+credentials, and target language choices live strictly outside the
+bundle in emit-time overlays.</li>
+</ol>
+<h3 id="formal-package-model">2.2 Formal Package Model</h3>
+<p>Let a package <span class="math inline">P</span> be the tuple</p>
+<p><span class="math display">P = (L, I, U, T, E)</span></p>
+<p>where <span class="math inline">L = \{\ell_1, \dots, \ell_a\}</span>
+is a finite set of <code>.ulm</code> logic modules, <span
+class="math inline">I = \{i_1, \dots, i_b\}</span> is a finite set of
+<code>.uio</code> IO modules, <span class="math inline">U = \{u_1,
+\dots, u_c\}</span> is a finite set of <code>.uim</code> interface
+surfaces, <span class="math inline">T</span> is
+<code>presentation.yaml</code> (optional), and <span
+class="math inline">E</span> is <code>environment.schema.yaml</code>
+(optional).</p>
+<p>The symbol-merging step computes the package index <span
+class="math inline">\mathcal{I}(P) = (\Sigma_L, \Sigma_I, \Sigma_U, D,
+S)</span>, where <span class="math inline">\Sigma_L, \Sigma_I,
+\Sigma_U</span> are the merged symbol tables across <strong>all</strong>
+files in <span class="math inline">L, I, U</span>, <span
+class="math inline">D</span> is the set of declared domains, and <span
+class="math inline">S</span> is the set of
+<code>&lt;Service:...&gt;</code> bindings declared in <span
+class="math inline">E</span>.</p>
+<p>Core invariants enforced by <code>hdss lint</code>:</p>
+<ol type="1">
+<li><strong>Subset Disjointness (Invariant 1):</strong> Forbidden
+cross-subset operators (e.g., <code>::</code> or <code>&amp;</code> in
+<code>.ulm</code>) trigger <code>ULM000</code>/<code>ULM003</code>.</li>
+<li><strong>Referential Closure (Invariant 2):</strong> Every UIO
+ingress event targets a declared ULM event (<code>XREF001</code>); every
+UIO egress payload matches a ULM <code>[Payload:...]</code>
+(<code>XREF002</code>); every ULM payload has a UIO <code>$</code>
+schema (<code>XREF003</code>); every UIM <code>on:</code> binding
+targets a declared ULM event (<code>XREF004</code>); every UIM
+<code>bind:</code> domain exists in <span class="math inline">D</span>
+(<code>XREF005</code>).</li>
+<li><strong>Case-Normalized Payload Parity (Invariant 3):</strong> For
+every ULM payload field <span class="math inline">f_L</span> and UIO
+schema field set <span class="math inline">F_I</span>, normalized
+comparison strips underscores and lowercases (<span
+class="math inline">\nu(x) =
+\text{lower}(x).\text{replace}(\text{&quot;\_&quot;},
+\text{&quot;&quot;})</span>), ensuring <code>PascalCase</code>
+constructors satisfy <code>snake_case</code> wire schemas while
+rejecting genuinely absent fields (<code>XREF008</code>).</li>
+<li><strong>Circuit Soundness (Invariant 4):</strong> Under
+<code>--strict</code>, proven ULM control-flow defects
+(<code>ULM010</code>–<code>ULM014</code>: unreachable code after
+<code>exit</code>, contradictory branch, always-false entry guard,
+redundant guard, dead fallback) are promoted from warnings to
+errors.</li>
+<li><strong>Digest Integrity (Invariant 5):</strong> For every packed
+container with member digests <span class="math inline">d_1, \dots,
+d_m</span>, verification recomputes each member SHA-256 digest and the
+aggregate <code>root_digest</code>, plus <code>aio_digest</code>
+coupling against any paired <code>.map</code>.</li>
+</ol>
+<h3 id="key-definitions">2.3 Key Definitions</h3>
+<ul>
+<li><strong>Normalized field key:</strong> <span
+class="math inline">\nu(x) = \text{lower}(x)</span> with <code>_</code>
+removed.</li>
+<li><strong>Standalone compression ratio:</strong> <span
+class="math inline">R_{\min}(P) = |\text{min.aio}| /
+|\text{aio}|</span>.</li>
+<li><strong>Bundled ratio (with map):</strong> <span
+class="math inline">R_{\text{both}}(P) = (|\text{min.aio}| +
+|\text{map}|) / |\text{aio}|</span>.</li>
+<li><strong>Semantic reversibility:</strong>
+<code>unminify(min.aio, map)</code> yields a container <span
+class="math inline">A&#39;</span> whose records parse cleanly and pass
+<code>verify(A')</code>, even when <span class="math inline">A&#39; \neq
+A</span> byte-for-byte.</li>
+</ul>
+<h2 id="methodology">3. Methodology</h2>
+<p>The HDSS toolchain implements a six-stage pipeline over a package
+directory <span class="math inline">P</span>:</p>
+<ol type="1">
+<li><strong>Discover</strong> (<code>manifest/discover.py</code>):
+Collects <code>logic/*.ulm</code>, <code>io/*.uio</code>,
+<code>interface/*.uim</code>, <code>presentation.yaml</code>, and
+<code>environment.schema.yaml</code>, excluding emit-time overlays
+(<code>target.overlay.yaml*</code>,
+<code>environment.sealed.yaml*</code>).</li>
+<li><strong>Parse &amp; Subset Lint</strong>
+(<code>parse/{ulm,uio,uim}/</code>,
+<code>lint/{ulm,uio,uim,ulm_circuit}.py</code>): Parses each subset
+independently, checks subset-local invariants, and runs ULM circuit
+analysis.</li>
+<li><strong>Merge &amp; Cross-Reference Lint</strong>
+(<code>symbols/merge.py</code>, <code>lint/cross.py</code>): Merges
+symbols across <strong>all</strong> <code>.ulm</code>,
+<code>.uio</code>, and <code>.uim</code> files and evaluates
+<code>XREF001</code>–<code>XREF008</code>.</li>
+<li><strong>Pack &amp; Minify</strong> (<code>aio/pack.py</code>,
+<code>minify/minify.py</code>, <code>minify/dict_codec.py</code>): Emits
+<code>BASENAME.aio</code> (source records + <code>@manifest</code> +
+anchors + SHA-256 digests), then obfuscates identifiers, strips
+formatting, encodes records against a shared JSON token dictionary into
+<code>BASENAME.min.aio</code>, and writes the paired
+<code>BASENAME.map</code>.</li>
+<li><strong>Verify &amp; Unminify</strong> (<code>aio/verify.py</code>,
+<code>minify/restore.py</code>, <code>bundle/unpack.py</code>):
+Recomputes member digests, <code>root_digest</code>, and
+<code>.map</code> coupling (<code>AIO010</code>), and restores semantic
+source records from <code>.min.aio + .map</code>.</li>
+<li><strong>Interactive Workbench Preview</strong>
+(<code>preview/contracts.py</code>, <code>preview/render.py</code>,
+<code>preview/server.py</code>, <code>templates/*.j2</code>): Renders
+all <code>.uim</code> surfaces with <code>presentation.yaml</code>
+tokens, a searchable sidebar rail, X-Ray topology overlays
+(<code>[Region:...]</code>, <code>data-bind</code>,
+<code>data-event</code>), Narrow/Desktop breakpoint toggling, dark
+canvas mode, multi-field guard pickers, <strong>live ULM guard input
+validation</strong>, and an <strong>execution trace console</strong>
+displaying simulated <code>&lt;Service:...&gt;</code> calls and UIO
+<code>::frame_id</code> emissions.</li>
+</ol>
+<h3 id="worked-cross-markup-example-pcb-battery-bms">3.1 Worked
+Cross-Markup Example (<code>pcb-battery-bms</code>)</h3>
+<p>In <code>examples/pcb-battery-bms/</code>, a thermal safety loop
+spans all three subsets:</p>
+<ul>
+<li><strong>UIO</strong> (<code>io/bms_bus.uio</code>): declares
+<code>@Channel(type: pcb)</code>,
+<code>@Transport(encoding: $CAN, security: crc16)</code>, frame
+<code>::cell_telemetry $CellTelemetry</code>, and egress route
+<code>[Payload:BmsFaultFrame] -&gt; ::bms_fault</code>.</li>
+<li><strong>ULM</strong> (<code>logic/battery_bms.ulm</code>): handles
+<code>[ServerEvent:OnCellTelemetryReceived]</code>, checks
+<code>&lt;Service:ThermalGuard&gt;.CheckLimits(...)</code>, opens
+<code>&lt;Service:MosfetDriver&gt;.OpenMainContactor(.pack_id)</code> on
+overtemp, and emits
+<code>[Payload:BmsFaultFrame(PackId: .pack_id, Status: &lt;BmsStatus:ThermalCutoff&gt;, TempC: .max_temp_c)]</code>.</li>
+<li><strong>UIM</strong> (<code>interface/bms_bench.uim</code>): binds
+<code>&amp;pack_id</code> and masked <code>&amp;operator_code</code>,
+wires
+<code>!DestructiveAction(on: [ClientEvent:RequestManualCutoff])</code>,
+and guards status alerts on <code>.bms_status</code>.</li>
+</ul>
+<p>Notice that ULM passes <code>PackId</code> (<code>PascalCase</code>)
+while UIO defines <code>pack_id</code> (<code>snake_case</code>);
+Invariant 3 (<span class="math inline">\nu</span>) reconciles both to
+<code>packid</code> without rejecting valid specs.</p>
+<h3 id="computational-complexity-analysis">3.2 Computational Complexity
+Analysis</h3>
+<p>Let <span class="math inline">N</span> be total source bytes across
+<span class="math inline">m</span> member files and <span
+class="math inline">K</span> total distinct tokens in the
+dictionary.</p>
+<ul>
+<li><strong>Discovery &amp; parsing:</strong> <span
+class="math inline">O(N)</span> linear in input bytes (Lark PEG over
+<code>.uio</code>, single-pass block scan over <code>.uim</code>,
+regex/AST pass over <code>.ulm</code>).</li>
+<li><strong>Symbol merge &amp; cross-ref lint:</strong> <span
+class="math inline">O(|S_L| + |S_I| + |S_U|)</span> hash-set lookups;
+payload parity is <span class="math inline">O(|P| \cdot |F_I|)</span>
+per shared payload name.</li>
+<li><strong>Pack &amp; digest:</strong> <span
+class="math inline">O(N)</span> SHA-256 hashing over member bodies.</li>
+<li><strong>Dictionary minify:</strong> <span class="math inline">O(N +
+K \log K)</span> tokenization and frequency-ordered dictionary
+construction.</li>
+<li><strong>Preview contract extraction:</strong> <span
+class="math inline">O(|L| + |I|)</span> single pass over
+<code>.ulm</code> handler blocks and <code>.uio</code> egress
+junctions.</li>
+</ul>
+<h2 id="applications">4. Applications</h2>
+<p>HDSS is designed for systems where multiple specialized concerns must
+stay mutually consistent under rapid human or AI-assisted iteration.
+Eight complete packages live under <code>megaliths/hdss/examples/</code>
+and are measured directly in Section 5:</p>
+<ul>
+<li><strong>4.1 Cloud &amp; Hyperscale Control Planes
+(<code>hyperscale-infra</code>):</strong> 12 logic domains, 12 wire
+planes (including cumulative overload <code>&lt; { ... }</code> on Paxos
+writes), 12 SRE console surfaces, and 22 agnostic
+<code>&lt;Service:...&gt;</code> bindings covering Anycast GSLB,
+WAF/DDoS, B4 SDN, Envoy xDS mesh, Borg scheduling, Paxos/TrueTime
+storage, CDN/PubSub, zero-trust IAM, KMS/HSM, CI/CD canary, SLO
+burn-rate observability, and incident command.</li>
+<li><strong>4.2 Wire Client/Server Applications
+(<code>web-chat</code>):</strong> Canonical conformance fixture with 6
+UIM surfaces, login/friend/messaging/group workflows, and packed
+<code>.aio</code>/<code>.min.aio</code>/<code>.map</code>
+artifacts.</li>
+<li><strong>4.3 PCB &amp; Embedded Electronics
+(<code>pcb-battery-bms</code>):</strong>
+<code>@Channel(type: pcb)</code> over <code>$CAN</code>
+(<code>crc16</code>), modeling thermal cutoff contactors, passive cell
+balancing, and PIN-gated manual cutoff.</li>
+<li><strong>4.4 Civil &amp; Mechanical Engineering
+(<code>bridge-structural-monitor</code>):</strong>
+<code>@Channel(type: bus)</code> over <code>$Modbus</code>
+(<code>crc16</code>), modeling modal strain evaluation, tuned-mass
+damper actuation, and traffic barrier interlocks.</li>
+<li><strong>4.5 Biomedical &amp; Clinical Devices
+(<code>infusion-pump-controller</code>):</strong>
+<code>@Channel(type: serial)</code> over <code>$HL7</code>
+(<code>mTLS</code>), modeling line occlusion detection, nurse-call
+escalation, drug-library limits, and masked clinician PIN
+confirmation.</li>
+<li><strong>4.6 Aerospace GNC
+(<code>orbital-thruster-gnc</code>):</strong>
+<code>@Channel(type: signal)</code> over <code>$CCSDS</code>
+(<code>aes256_gcm</code>), modeling star-tracker lock checks, axis
+delta-V burns, and sun-pointing safe mode.</li>
+<li><strong>4.7 Controlled-Environment Agriculture
+(<code>precision-greenhouse</code>):</strong>
+<code>@Channel(type: bus)</code> over <code>$CBOR</code>
+(<code>aes128</code>), modeling VPD/CO2 misting, EC fertigation dosing,
+and blackout shade control.</li>
+<li><strong>4.8 Live Audio &amp; DMX Stage Lighting
+(<code>concert-rig-controller</code>):</strong>
+<code>@Channel(type: network)</code> over <code>$OSC</code>
+(<code>vlan_isolated</code>), modeling DSP brickwall limiters, DMX cue
+firing, and emergency house lights.</li>
+</ul>
+<p><em>Note on deployment scope:</em> All eight packages are validated
+specifications with interactive workbench previews; physical hardware
+drivers and production code emission (<code>hdss emit</code>) are
+<strong>not</strong> executed by HDSS v0.5 (<strong>hypothetical
+deployment</strong> beyond specification and lint/pack
+verification).</p>
+<h2 id="empirical-validation">5. Empirical Validation</h2>
+<p><strong>Provenance.</strong> Every measurement in this section was
+produced end-to-end by
+<code>megaliths/hdss/benchmarks/run_validation.py</code> (master RNG
+seed <code>20261226</code>, Python <code>3.12.3</code>, platform
+<code>Linux-7.0.0-56-generic-x86_64-with-glibc2.39</code>), saving raw
+JSON to <code>benchmarks/results/hdss_benchmarks.json</code> and vector
+SVG figures to <code>paper/img/</code>.</p>
+<h3 id="experimental-design">5.1 Experimental Design</h3>
+<ol type="1">
+<li><strong>Corpus:</strong> All 8 example packages in
+<code>megaliths/hdss/examples/</code>.</li>
+<li><strong>Protocol:</strong> Each package is linted under
+<code>--strict</code> across 5 repeated runs (reporting mean wall-clock
+milliseconds), packed into fresh temp files (<code>.aio</code>,
+<code>.min.aio</code>, <code>.map</code>), verified in both source and
+minified modes, and unminified to <code>restored.aio</code> followed by
+digest verification and byte-exact comparison against the original
+<code>.aio</code>.</li>
+<li><strong>Negative Controls:</strong> Three deliberate defect
+injections verify that lint rejects (a) <code>XREF008</code> unmatched
+payload fields, (b) <code>UIM006</code> breakpoint delta violations, and
+(c) <code>ULM010</code> unreachable statements after <code>exit</code>
+under <code>--strict</code>.</li>
+</ol>
+<h3
+id="artifact-sizes-and-compression-positive-result-negative-control">5.2
+Artifact Sizes and Compression (Positive Result &amp; Negative
+Control)</h3>
+<table>
+<colgroup>
+<col style="width: 8%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr>
+<th>Package</th>
+<th style="text-align: right;">Members</th>
+<th style="text-align: right;">Source (B)</th>
+<th style="text-align: right;"><code>.aio</code> (B)</th>
+<th style="text-align: right;"><code>.min.aio</code> (B)</th>
+<th style="text-align: right;"><code>.map</code> (B)</th>
+<th style="text-align: right;"><code>.min+.map</code> (B)</th>
+<th style="text-align: right;">Min vs <code>.aio</code></th>
+<th style="text-align: right;">Combined vs <code>.aio</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>web-chat</code></td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">10,939</td>
+<td style="text-align: right;">15,657</td>
+<td style="text-align: right;"><strong>10,807</strong></td>
+<td style="text-align: right;">10,093</td>
+<td style="text-align: right;">20,900</td>
+<td style="text-align: right;"><strong>-30.98%</strong></td>
+<td style="text-align: right;">+33.49%</td>
+</tr>
+<tr>
+<td><code>hyperscale-infra</code></td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">38,883</td>
+<td style="text-align: right;">53,428</td>
+<td style="text-align: right;"><strong>32,485</strong></td>
+<td style="text-align: right;">32,525</td>
+<td style="text-align: right;">65,010</td>
+<td style="text-align: right;"><strong>-39.20%</strong></td>
+<td style="text-align: right;">+21.68%</td>
+</tr>
+<tr>
+<td><code>pcb-battery-bms</code></td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4,125</td>
+<td style="text-align: right;">6,343</td>
+<td style="text-align: right;"><strong>4,704</strong></td>
+<td style="text-align: right;">4,990</td>
+<td style="text-align: right;">9,694</td>
+<td style="text-align: right;"><strong>-25.84%</strong></td>
+<td style="text-align: right;">+52.83%</td>
+</tr>
+<tr>
+<td><code>bridge-structural-monitor</code></td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3,757</td>
+<td style="text-align: right;">5,991</td>
+<td style="text-align: right;"><strong>4,261</strong></td>
+<td style="text-align: right;">5,066</td>
+<td style="text-align: right;">9,327</td>
+<td style="text-align: right;"><strong>-28.88%</strong></td>
+<td style="text-align: right;">+55.68%</td>
+</tr>
+<tr>
+<td><code>infusion-pump-controller</code></td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3,886</td>
+<td style="text-align: right;">6,128</td>
+<td style="text-align: right;"><strong>4,410</strong></td>
+<td style="text-align: right;">4,957</td>
+<td style="text-align: right;">9,367</td>
+<td style="text-align: right;"><strong>-28.04%</strong></td>
+<td style="text-align: right;">+52.86%</td>
+</tr>
+<tr>
+<td><code>orbital-thruster-gnc</code></td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3,581</td>
+<td style="text-align: right;">5,816</td>
+<td style="text-align: right;"><strong>4,210</strong></td>
+<td style="text-align: right;">5,008</td>
+<td style="text-align: right;">9,218</td>
+<td style="text-align: right;"><strong>-27.61%</strong></td>
+<td style="text-align: right;">+58.49%</td>
+</tr>
+<tr>
+<td><code>precision-greenhouse</code></td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3,513</td>
+<td style="text-align: right;">5,785</td>
+<td style="text-align: right;"><strong>4,086</strong></td>
+<td style="text-align: right;">4,908</td>
+<td style="text-align: right;">8,994</td>
+<td style="text-align: right;"><strong>-29.37%</strong></td>
+<td style="text-align: right;">+55.47%</td>
+</tr>
+<tr>
+<td><code>concert-rig-controller</code></td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3,408</td>
+<td style="text-align: right;">5,654</td>
+<td style="text-align: right;"><strong>3,993</strong></td>
+<td style="text-align: right;">4,827</td>
+<td style="text-align: right;">8,820</td>
+<td style="text-align: right;"><strong>-29.38%</strong></td>
+<td style="text-align: right;">+56.00%</td>
+</tr>
+</tbody>
+</table>
+<p><em>Table 5.1: Exact byte sizes across all 8 HDSS example packages.
+Source: <code>benchmarks/results/hdss_benchmarks.json</code> (seed
+<code>20261226</code>).</em></p>
+<figure>
+<img src="paper/img/fig5_1_size_breakdown.svg"
+alt="HDSS artifact size breakdown across all 8 example packages" />
+<figcaption aria-hidden="true">HDSS artifact size breakdown across all 8
+example packages</figcaption>
+</figure>
+<p><em>Figure 5.1: Raw <code>.aio</code>, standalone
+<code>.min.aio</code>, and combined <code>.min.aio + .map</code> byte
+sizes. Generated by <code>benchmarks/run_validation.py</code>.</em></p>
+<p><strong>Key finding &amp; negative control:</strong> Standalone
+<code>.min.aio</code> consistently compresses <code>.aio</code> by
+<strong>-25.84% to -39.20%</strong>, with the largest relative saving on
+the biggest package (<code>hyperscale-infra</code>, 38 members).
+However, when <code>.min.aio</code> and <code>.map</code> are shipped
+<strong>together</strong>, the combined payload is <strong>+21.68% to
++58.49% larger</strong> than <code>.aio</code> across
+<strong>8/8</strong> packages. Thus, HDSS minification delivers wire
+savings <em>only</em> when the <code>.map</code> is held
+out-of-band.</p>
+<h3 id="pipeline-latency-and-verification-results">5.3 Pipeline Latency
+and Verification Results</h3>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr>
+<th>Package</th>
+<th style="text-align: right;"><code>lint --strict</code> (ms)</th>
+<th style="text-align: right;"><code>pack</code> (ms)</th>
+<th style="text-align: right;"><code>unminify</code> (ms)</th>
+<th style="text-align: right;">Restored <code>.aio</code> (B)</th>
+<th>Verify All 3</th>
+<th>Byte-Exact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>web-chat</code></td>
+<td style="text-align: right;">17.31</td>
+<td style="text-align: right;">23.65</td>
+<td style="text-align: right;">3.17</td>
+<td style="text-align: right;">12,955</td>
+<td><strong>PASS</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>hyperscale-infra</code></td>
+<td style="text-align: right;">47.06</td>
+<td style="text-align: right;">88.89</td>
+<td style="text-align: right;">18.25</td>
+<td style="text-align: right;">44,354</td>
+<td><strong>PASS</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>pcb-battery-bms</code></td>
+<td style="text-align: right;">6.20</td>
+<td style="text-align: right;">10.71</td>
+<td style="text-align: right;">1.21</td>
+<td style="text-align: right;">5,475</td>
+<td><strong>PASS</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>bridge-structural-monitor</code></td>
+<td style="text-align: right;">5.92</td>
+<td style="text-align: right;">10.46</td>
+<td style="text-align: right;">1.13</td>
+<td style="text-align: right;">5,197</td>
+<td><strong>PASS</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>infusion-pump-controller</code></td>
+<td style="text-align: right;">6.42</td>
+<td style="text-align: right;">11.68</td>
+<td style="text-align: right;">1.16</td>
+<td style="text-align: right;">5,327</td>
+<td><strong>PASS</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>orbital-thruster-gnc</code></td>
+<td style="text-align: right;">6.30</td>
+<td style="text-align: right;">10.82</td>
+<td style="text-align: right;">1.16</td>
+<td style="text-align: right;">5,066</td>
+<td><strong>PASS</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>precision-greenhouse</code></td>
+<td style="text-align: right;">6.22</td>
+<td style="text-align: right;">11.83</td>
+<td style="text-align: right;">1.14</td>
+<td style="text-align: right;">5,052</td>
+<td><strong>PASS</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>concert-rig-controller</code></td>
+<td style="text-align: right;">5.66</td>
+<td style="text-align: right;">9.74</td>
+<td style="text-align: right;">1.10</td>
+<td style="text-align: right;">4,863</td>
+<td><strong>PASS</strong></td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p><em>Table 5.2: Pipeline wall-clock latency, restored bundle size,
+digest verification, and byte-exactness. Source:
+<code>benchmarks/results/hdss_benchmarks.json</code> (seed
+<code>20261226</code>).</em></p>
+<figure>
+<img src="paper/img/fig5_2_pipeline_latency.svg"
+alt="HDSS pipeline wall-clock latency across all 8 example packages" />
+<figcaption aria-hidden="true">HDSS pipeline wall-clock latency across
+all 8 example packages</figcaption>
+</figure>
+<p><em>Figure 5.2: Mean <code>lint --strict</code> (5 runs),
+<code>pack</code>, and <code>unminify</code> latency in milliseconds.
+Generated by <code>benchmarks/run_validation.py</code>.</em></p>
+<h3 id="negative-controls">5.4 Negative Controls</h3>
+<ul>
+<li><code>xref008_mismatch_caught</code>:
+<strong><code>true</code></strong> (unmatched <code>UnknownField</code>
+on <code>$Ping(seq)</code> raises <code>XREF008</code>).</li>
+<li><code>uim006_breakpoint_delta_caught</code>:
+<strong><code>true</code></strong> (region redeclaration inside
+<code>@breakpoint(narrow)</code> raises <code>UIM006</code>).</li>
+<li><code>ulm010_unreachable_after_exit_caught</code>:
+<strong><code>true</code></strong> (statement after <code>exit</code>
+raises <code>ULM010</code> under <code>--strict</code>).</li>
+</ul>
+<h3 id="negative-results-summary">5.5 Negative Results Summary</h3>
+<ol type="1">
+<li><strong>Map bundling overhead:</strong> Combined
+<code>.min.aio + .map</code> exceeds <code>.aio</code> on
+<strong>8/8</strong> tested packages (<code>+21.68%</code> to
+<code>+58.49%</code>).</li>
+<li><strong>Non-byte-exact <code>unminify</code>:</strong>
+<strong>0/8</strong> packages round-trip byte-identically because
+minification strips comments and formatting whitespace before digest
+recomputation.</li>
+<li><strong>Unit test suite:</strong> <code>pytest</code> passes
+<strong>73/73</strong> tests
+(<code>megaliths/hdss/tooling/tests/</code>, including
+<code>test_preview_polish.py</code> and
+<code>test_hyperscale_example.py</code>).</li>
+</ol>
+<h2 id="mathematical-proofs">6. Mathematical Proofs</h2>
+<h3 id="subset-isolation-eliminates-cross-grammar-ambiguity">6.1 Subset
+Isolation Eliminates Cross-Grammar Ambiguity</h3>
+<p><strong>Intuitive Explanation:</strong> Because each subset extension
+is parsed by a disjoint grammar, introducing a new operator in
+<code>.uio</code> cannot break parsing of existing <code>.ulm</code> or
+<code>.uim</code> files.</p>
+<p><strong>Lemma 6.1 (Parser Independence):</strong> Let <span
+class="math inline">G_L, G_I, G_U</span> be the parsers for
+<code>.ulm</code>, <code>.uio</code>, and <code>.uim</code>
+respectively, operating on disjoint member partitions <span
+class="math inline">L, I, U</span> of package <span
+class="math inline">P</span>. Any grammar extension to <span
+class="math inline">G_I</span> that preserves its accepted token
+language on previously valid <code>.uio</code> inputs leaves the parse
+results of every file in <span class="math inline">L \cup U</span>
+invariant.</p>
+<p><strong>Proof:</strong></p>
+<ol type="1">
+<li><code>lint_package()</code> dispatches files strictly by
+extension/subdirectory: <code>package.ulm_files</code> to
+<code>parse_ulm_file()</code>, <code>package.uio_files</code> to
+<code>parse_uio_file()</code>, and <code>package.uim_files</code> to
+<code>parse_uim_file()</code>.</li>
+<li>No subset parser imports or consults the token table of another
+subset (<code>parse/uio/grammar.lark</code> is used solely by UIO; UIM
+uses <code>parse/uim/parse.py</code>; ULM uses
+<code>parse/ulm/parse.py</code>).</li>
+<li>Therefore, modifying <span class="math inline">G_I</span> has zero
+effect on the parse trees or syntax diagnostics produced for any <span
+class="math inline">\ell \in L</span> or <span class="math inline">u \in
+U</span>. <em>Q.E.D.</em></li>
+</ol>
+<h3
+id="underscore-normalized-field-parity-is-an-equivalence-relation-on-naming-styles">6.2
+Underscore-Normalized Field Parity is an Equivalence Relation on Naming
+Styles</h3>
+<p><strong>Intuitive Explanation:</strong> Normalizing field identifiers
+by lowercasing and removing underscores ensures <code>PascalCase</code>,
+<code>camelCase</code>, and <code>snake_case</code> spellings of the
+same logical field map to the same canonical key.</p>
+<p><strong>Lemma 6.2 (Normalization Equivalence):</strong> Let <span
+class="math inline">\nu(s) =
+\text{lower}(s).\text{replace}(\text{&quot;\_&quot;},
+\text{&quot;&quot;})</span>. The relation <span class="math inline">a
+\sim b \iff \nu(a) = \nu(b)</span> is an equivalence relation on
+identifier strings.</p>
+<p><strong>Proof:</strong></p>
+<ol type="1">
+<li><strong>Reflexivity:</strong> <span class="math inline">\nu(a) =
+\nu(a)</span> for all <span class="math inline">a</span>.</li>
+<li><strong>Symmetry:</strong> If <span class="math inline">\nu(a) =
+\nu(b)</span>, then <span class="math inline">\nu(b) =
+\nu(a)</span>.</li>
+<li><strong>Transitivity:</strong> If <span class="math inline">\nu(a) =
+\nu(b)</span> and <span class="math inline">\nu(b) = \nu(c)</span>, then
+<span class="math inline">\nu(a) = \nu(c)</span>.</li>
+<li>Hence <code>FriendId</code> <span class="math inline">\sim</span>
+<code>friend_id</code> <span class="math inline">\sim</span>
+<code>friendId</code> (all map to <code>"friendid"</code>), while
+genuinely distinct fields such as <code>UnknownField</code> and
+<code>seq</code> remain separated and trigger <code>XREF008</code>
+(verified in Section 5.4). <em>Q.E.D.</em></li>
+</ol>
+<h3 id="out-of-band-minification-break-even-condition">6.3 Out-of-Band
+Minification Break-Even Condition</h3>
+<p><strong>Intuitive Explanation:</strong> Shipping
+<code>.min.aio</code> saves bandwidth whenever the map is already held
+by the receiver (or amortized across multiple transmissions), whereas
+shipping <code>.min.aio + .map</code> together saves bytes only if map
+overhead is smaller than the saved bytes.</p>
+<p><strong>Theorem 6.3 (Wire Break-Even):</strong> Let <span
+class="math inline">A = |\text{aio}|</span>, <span class="math inline">M
+= |\text{min.aio}|</span>, and <span class="math inline">K =
+|\text{map}|</span>. Sending the same package <span
+class="math inline">t \ge 1</span> times over a link where the receiver
+caches the <code>.map</code> after transmission 1 saves bandwidth
+relative to sending <code>.aio</code> <span class="math inline">t</span>
+times if and only if:</p>
+<p><span class="math display">t \cdot M + K &lt; t \cdot A \iff t &gt;
+\frac{K}{A - M}</span></p>
+<p><strong>Proof:</strong></p>
+<ol type="1">
+<li>Repeated source-bundle transmission costs <span
+class="math inline">t \cdot A</span> bytes.</li>
+<li>Cached-map transmission costs <span class="math inline">K</span>
+bytes once plus <span class="math inline">M</span> bytes per transfer,
+totaling <span class="math inline">t \cdot M + K</span>.</li>
+<li>When <span class="math inline">A &gt; M</span>, <span
+class="math inline">t \cdot M + K &lt; t \cdot A \iff K &lt; t(A - M)
+\iff t &gt; K / (A - M)</span>.</li>
+<li>For <code>hyperscale-infra</code> (<span class="math inline">A =
+53{,}428</span>, <span class="math inline">M = 32{,}485</span>, <span
+class="math inline">K = 32{,}525</span>), <span class="math inline">K /
+(A - M) = 32{,}525 / 20{,}943 \approx 1.55</span>, so net savings begin
+on the <strong>2nd</strong> transmission (<span class="math inline">t
+\ge 2</span>). For <span class="math inline">t = 1</span> (bundled),
+<span class="math inline">M + K = 65{,}010 &gt; A</span>
+(<strong>+21.68%</strong> overhead, matching Table 5.1).
+<em>Q.E.D.</em></li>
+</ol>
+<h3 id="digest-tamper-detection">6.4 Digest Tamper Detection</h3>
+<p><strong>Intuitive Explanation:</strong> Every member body and the
+aggregate manifest commit to SHA-256 digests, so any single-bit
+modification to a member or manifest breaks verification.</p>
+<p><strong>Lemma 6.4 (Collision-Resistant Verification):</strong> Under
+SHA-256 collision resistance, modifying any byte of a member record or
+<code>.map</code> coupling string causes <code>verify_package()</code>
+to emit a digest-mismatch error
+(<code>AIO005</code>/<code>AIO010</code>).</p>
+<p><strong>Proof:</strong></p>
+<ol type="1">
+<li><code>verify_package()</code> recomputes
+<code>member_digest(record.body)</code> for every member and compares
+against the manifest table, then recomputes <code>root_digest</code>
+over the ordered member digest list.</li>
+<li>When <code>--map</code> is provided, it recomputes
+<code>container.aio_digest()</code> and compares against
+<code>hdss_map.aio_digest</code>.</li>
+<li>Any change to a member body, ordering, or <code>.map</code> pairing
+alters the corresponding SHA-256 digest with overwhelming probability.
+<em>Q.E.D.</em></li>
+</ol>
+<h2 id="discussion">7. Discussion</h2>
+<h3 id="limitations">7.1 Limitations</h3>
+<h4 id="scenarios-with-suboptimal-performance">7.1.1 Scenarios with
+Suboptimal Performance</h4>
+<p>When a package is transmitted <strong>only once</strong> alongside
+its <code>.map</code> file, combined <code>.min.aio + .map</code> is
+<strong>+21.68% to +58.49% larger</strong> than source <code>.aio</code>
+across all 8 tested packages (Table 5.1). In one-shot archival scenarios
+where receivers do not cache <code>.map</code> files, plain
+<code>.aio</code> (or standard external compression such as gzip/zstd)
+is strictly smaller.</p>
+<h4 id="implementation-challenges">7.1.2 Implementation Challenges</h4>
+<ul>
+<li><strong><code>hdss emit</code> is unimplemented:</strong> HDSS v0.5
+covers linting, packing, minifying, verifying, unpacking, and
+interactive preview, not code generation into
+Go/Rust/Python/Terraform/C.</li>
+<li><strong>ULM parser breadth:</strong> ULM uses regex symbol
+extraction plus a targeted AST for circuit linting rather than a full
+general-purpose CFG/SSA compiler; deeply nested expressions outside the
+supported grammar are not analyzed.</li>
+<li><strong>Substring fallback in
+<code>_field_satisfies_schema</code>:</strong> While underscore
+normalization resolves <code>PascalCase</code> vs
+<code>snake_case</code>, the substring fallback
+(<code>ulm_norm in schema_norm or schema_norm.startswith(ulm_norm)</code>)
+can accept abbreviated names such as <code>User</code> matching
+<code>username</code>, which may mask typos in stricter schemas.</li>
+</ul>
+<h4 id="performance-trade-offs">7.1.3 Performance Trade-offs</h4>
+<p>Minification strips comments and whitespace for compactness, trading
+away byte-for-byte round-trip fidelity
+(<code>byte_exact_roundtrip == false</code> on 8/8 packages). The
+unminified <code>restored.aio</code> remains fully valid and
+digest-verified with matching <code>@manifest</code> record headers.</p>
+<h4 id="robustness-to-multi-file-packages">7.1.4 Robustness to
+Multi-File Packages</h4>
+<p><code>merge_uim_symbols()</code> merges all <code>.uim</code>
+surfaces in a package so every surface participates in
+<code>XREF004</code>–<code>XREF006</code> and
+<code>presentation.yaml</code> token checks (verified by
+<code>test_lint_package_checks_non_last_uim_file</code>).</p>
+<h3 id="theoretical-practical-implications">7.2 Theoretical &amp;
+Practical Implications</h3>
+<p>HDSS demonstrates that <strong>domain-neutral cross-markup
+anchoring</strong> works cleanly beyond web apps: the exact same CLI
+validated PCB CAN buses, Modbus structural sensors, HL7 infusion pumps,
+CCSDS spacecraft links, CBOR greenhouse buses, OSC stage lighting, and a
+12-plane cloud control plane without changing a single line of the
+parser.</p>
+<h3 id="comparison-with-existing-approaches">7.3 Comparison with
+Existing Approaches</h3>
+<p>Compared qualitatively (not empirically benchmarked against external
+compilers) with Protobuf/OpenAPI (wire-only), Terraform/Bicep
+(infrastructure-only), and Figma/Storybook (UI-only), HDSS trades deep
+single-domain codegen maturity for <strong>unified cross-layer
+referential integrity</strong> inside a single verifiable bundle.</p>
+<h3 id="integration-with-existing-methods">7.4 Integration with Existing
+Methods</h3>
+<p>HDSS packages compose with external toolchains by treating
+<code>target.overlay.yaml</code> and
+<code>environment.sealed.yaml</code> as out-of-band inputs at emit time,
+while keeping <code>.aio</code> strictly environment-agnostic and
+commit-safe.</p>
+<h2 id="conclusion">8. Conclusion</h2>
+<p>HDSS v0.5 provides an isolated three-subset specification model (ULM,
+UIO, UIM), a digest-verified bundle format (AIO), dictionary-encoded
+wire minification, and an interactive workbench preview with live ULM
+guard validation and execution tracing.</p>
+<p>All empirical claims derive from
+<code>megaliths/hdss/benchmarks/run_validation.py</code> (seed
+<code>20261226</code>, saved in
+<code>benchmarks/results/hdss_benchmarks.json</code>):</p>
+<ol type="1">
+<li><strong>Cross-domain validity:</strong> <strong>8/8</strong> example
+packages (spanning cloud, web, PCB, civil engineering, biomedical,
+aerospace, agriculture, and live audio/DMX) pass
+<code>hdss lint --strict</code> with zero diagnostics.</li>
+<li><strong>Wire compression vs. negative control:</strong> Standalone
+<code>.min.aio</code> shrinks bundles by <strong>-25.84% to
+-39.20%</strong> vs <code>.aio</code>, while shipping
+<code>.min.aio + .map</code> together is <strong>+21.68% to +58.49%
+larger</strong>; Theorem 6.3 shows break-even on the 2nd cached transfer
+for <code>hyperscale-infra</code>.</li>
+<li><strong>Defect detection:</strong> All <strong>3/3</strong> negative
+controls (<code>XREF008</code>, <code>UIM006</code>,
+<code>ULM010</code>) are caught accurately.</li>
+<li><strong>Semantic reversibility:</strong> <strong>8/8</strong>
+packages pass <code>verify</code> after <code>unminify</code>, with
+<strong>0/8</strong> byte-exact due to comment/whitespace
+stripping.</li>
+<li><strong>Fast local tooling:</strong> <code>lint --strict</code> runs
+in <strong>5.66–47.06 ms</strong> and <code>pack</code> in
+<strong>9.74–88.89 ms</strong> across the entire corpus; the unit suite
+passes <strong>73/73</strong> tests.</li>
+</ol>
+<p>Taken together with the limitations in Section 7 (most notably that
+<code>hdss emit</code> is not yet implemented), HDSS v0.5 is a verified
+foundation for specification, cross-layer linting, digest-pinned
+packaging, and interactive workbench preview.</p>
+<h2 id="moving-forward">9. Moving Forward</h2>
+<h3 id="future-research-directions">9.1 Future Research Directions</h3>
+<ul>
+<li><strong>Deterministic Emitters (<code>hdss emit</code>):</strong>
+Implement target-overlay-driven emitters producing concrete
+Go/Rust/Python handlers, Protobuf/CAN/Modbus IDL files, and web UI
+scaffolds while enforcing anchor parity.</li>
+<li><strong>Strict Field Matching Mode:</strong> Add a
+<code>--strict-fields</code> flag disabling the substring fallback in
+<code>_field_satisfies_schema()</code> so only exact normalized equality
+(<span class="math inline">\nu(a) = \nu(b)</span>) passes
+<code>XREF008</code>.</li>
+<li><strong>Full ULM Control-Flow Graph:</strong> Extend the regex/AST
+circuit analyzer to full CFG/SSA form covering loops, inter-procedural
+calls, and numeric range invariants.</li>
+</ul>
+<h3 id="potential-extensions-and-applications">9.2 Potential Extensions
+and Applications</h3>
+<ul>
+<li><strong>Lossless Source Format Mode:</strong> Optional
+whitespace/comment sidecar for byte-exact <code>unminify</code>
+archival.</li>
+<li><strong>External Map Compression:</strong> Evaluate zstd/brotli
+compression of <code>.map</code> and <code>.aio</code> side-by-side in
+future benchmark revisions.</li>
+<li><strong>Live Backend Bridge in Preview:</strong> Allow
+<code>hdss preview</code> to proxy validated trigger dispatches to a
+local HTTP/WebSocket mock server rather than pure in-browser
+simulation.</li>
+</ul>
+<h3 id="related-work">9.3 Related Work</h3>
+<p>HDSS builds on classical ideas from interface definition languages
+[1, 2], content-addressed packaging and cryptographic hashing [3],
+parsing expression grammars [4], and dictionary-based compression [5].
+HDSS’s contribution is not any individual parsing or hashing primitive,
+but the <strong>composition of three isolated domain markups with
+cross-layer anchor verification and emit-time overlay
+separation</strong> inside a single agnostic bundle.</p>
+<h2 id="appendix-a-speculative-extensions">10. Appendix A: Speculative
+Extensions</h2>
+<p><strong>Status notice.</strong> Everything in this appendix is
+<strong>speculative and untested</strong>. No accuracy, latency,
+compression, or safety numbers are reported because none have been
+measured. Promotion out of this appendix requires a seeded benchmark
+script, saved JSON results, and an explicit negative control.</p>
+<ul>
+<li><strong>A.1 Hardware-in-the-Loop (HIL) Preview Bridge:</strong>
+Streaming live CAN/Modbus/serial frames into <code>hdss preview</code>
+to visualize real sensor states against <code>.uim</code> guards.
+<em>Screening condition:</em> viable only if frame rates remain bounded
+below browser DOM repaint budgets; high-frequency RF/DSP waveforms would
+require decimation.</li>
+<li><strong>A.2 Formal SMT Verification of ULM Guards:</strong>
+Translating ULM circuit constraints into SMT-LIB (e.g., Z3) to prove
+mutual exclusion of destructive actions and reachability of safe-mode
+states. <em>Screening condition:</em> effective for finite/linear guard
+domains; may fail to terminate cleanly on opaque external service
+predicates.</li>
+<li><strong>A.3 Multi-Model Synthesis Round-Trips:</strong> Measuring
+whether constraining LLM code edits to HDSS subsets reduces cross-layer
+hallucination rates relative to free-form multi-file edits.
+<em>Screening condition:</em> requires a blinded benchmark suite with
+matched token budgets and negative controls.</li>
+</ul>
+<h2 id="algorithm-implementation-reference">11. Algorithm Implementation
+Reference</h2>
+<h3 id="reference-implementation-mapping">Reference Implementation
+Mapping</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Paper Stage / Concept</th>
+<th>Real Repository Path &amp; Symbol</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Package discovery</td>
+<td><code>tooling/hdss/manifest/discover.py</code>:
+<code>discover_package()</code></td>
+</tr>
+<tr>
+<td>ULM parser &amp; symbols</td>
+<td><code>tooling/hdss/parse/ulm/parse.py</code>:
+<code>parse_ulm()</code>, <code>ast.py</code></td>
+</tr>
+<tr>
+<td>UIO parser (Lark PEG)</td>
+<td><code>tooling/hdss/parse/uio/grammar.lark</code>,
+<code>parse.py</code>: <code>parse_uio()</code></td>
+</tr>
+<tr>
+<td>UIM parser (block)</td>
+<td><code>tooling/hdss/parse/uim/parse.py</code>:
+<code>parse_uim()</code></td>
+</tr>
+<tr>
+<td>Multi-file symbol merge</td>
+<td><code>tooling/hdss/symbols/merge.py</code>:
+<code>merge_ulm_symbols()</code>, <code>merge_uio_symbols()</code>,
+<code>merge_uim_symbols()</code></td>
+</tr>
+<tr>
+<td>Cross-markup lint (<code>XREF001</code>–<code>008</code>)</td>
+<td><code>tooling/hdss/lint/cross.py</code>: <code>lint_cross()</code>,
+<code>_field_satisfies_schema()</code></td>
+</tr>
+<tr>
+<td>ULM circuit lint (<code>ULM010</code>–<code>015</code>)</td>
+<td><code>tooling/hdss/lint/ulm_circuit.py</code>,
+<code>analysis/ulm_circuit/analyze.py</code></td>
+</tr>
+<tr>
+<td>AIO pack &amp; verify</td>
+<td><code>tooling/hdss/aio/pack.py</code>: <code>pack_package()</code>,
+<code>verify.py</code>: <code>verify_package()</code></td>
+</tr>
+<tr>
+<td>Bytecode dict codec</td>
+<td><code>tooling/hdss/minify/dict_codec.py</code>,
+<code>minify.py</code>, <code>restore.py</code>:
+<code>unminify_aio()</code></td>
+</tr>
+<tr>
+<td>Preview contracts &amp; workbench</td>
+<td><code>tooling/hdss/preview/contracts.py</code>:
+<code>extract_event_contracts()</code>, <code>server.py</code>,
+<code>templates/*.j2</code></td>
+</tr>
+<tr>
+<td>Benchmark runner</td>
+<td><code>benchmarks/run_validation.py</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="core-lint-cross-reference-pipeline">11.1 Core Lint &amp;
+Cross-Reference Pipeline</h3>
+<pre class="text"><code>// Input: package directory P, flag strict (bool)
+// Output: diagnostics list D
+function lint_package(P, strict):
+    pkg = discover_package(P)                    // excludes emit-time overlays
+    D = []
+    for f in pkg.ulm_files: D += lint_ulm(parse_ulm(f))
+    D += lint_ulm_circuit(pkg, strict=strict)    // promotes ULM010-014 if strict
+    for f in pkg.uio_files: D += lint_uio(parse_uio(f))
+    for f in pkg.uim_files: D += lint_uim(parse_uim(f))
+    if pkg.presentation:
+        D += lint_presentation(pkg.presentation, union_uim_tokens(pkg))
+    idx = PackageIndex(
+        ulm=merge_ulm_symbols(pkg),
+        uio=merge_uio_symbols(pkg),
+        uim=merge_uim_symbols(pkg),              // merges ALL .uim surfaces
+        domains=package_domains(pkg),
+        services=schema_services(pkg),
+    )
+    D += lint_cross(idx)                         // XREF001-XREF008
+    return D</code></pre>
+<h3 id="current-api-parity-notes">11.2 Current API &amp; Parity
+Notes</h3>
+<ul>
+<li><code>record_metadata_for_path("@manifest")</code> returns
+<code>("manifest", None, None)</code>, matching
+<code>build_container_from_members()</code> with no <code>grammar</code>
+header on <code>@manifest</code>.</li>
+<li><code>_field_satisfies_schema(ulm_field, schema_fields)</code>
+normalizes via <code>lower().replace("_", "")</code> before
+equality/substring checks.</li>
+<li><code>hdss preview</code> uses <code>server.serve_forever()</code>
+(multi-request HTTP server) and derives guard validation and execution
+tracing strictly from <code>logic/*.ulm</code> and
+<code>io/*.uio</code>.</li>
+<li><code>hdss emit</code> is <strong>not implemented</strong> in
+v0.5.</li>
+</ul>
+<h2 id="references">12. References</h2>
+<ol type="1">
+<li>Google. <em>Protocol Buffers Language Guide (proto3).</em>
+https://protobuf.dev/ (Classical schema-driven wire serialization
+IDL.)</li>
+<li>OpenAPI Initiative. <em>OpenAPI Specification v3.1.</em>
+https://spec.openapis.org/oas/v3.1.0.html (HTTP/JSON contract
+specification format.)</li>
+<li>National Institute of Standards and Technology (NIST). <em>FIPS PUB
+180-4: Secure Hash Standard (SHS).</em> 2015. (SHA-256 cryptographic
+digest used for AIO member and root integrity.)</li>
+<li>Ford, B. <em>Parsing Expression Grammars: A Recognition-Based
+Syntactic Foundation.</em> ACM POPL, 2004. (Theoretical foundation for
+Lark PEG used in UIO parsing.)</li>
+<li>Ziv, J., and Lempel, A. <em>A Universal Algorithm for Sequential
+Data Compression.</em> IEEE Transactions on Information Theory,
+23(3):337–343, 1977. (Classical dictionary-coding lineage informing
+token-table minification.)</li>
+<li>Shinan, E. <em>Lark: A Modern Parsing Library for Python.</em>
+https://github.com/lark-parser/lark (Runtime PEG parser for
+<code>.uio</code>.)</li>
+</ol>
+<h3 id="notes-on-positioning">Notes on Positioning</h3>
+<ul>
+<li>HDSS claims <strong>no priority</strong> over PEGs, SHA-256 hashing,
+dictionary compression, or interface definition languages; those are
+classical foundations.</li>
+<li>Comparisons with Protobuf, OpenAPI, Terraform, and UI design tools
+in Section 7.3 are <strong>qualitative</strong> only; no external-tool
+benchmark is claimed in Section 5.</li>
+</ul>
+<p><em>Assembled from modular files in
+<code>megaliths/hdss/paper/</code> by
+<code>megaliths/hdss/scripts/genpaper.sh</code>. Numeric benchmarks:
+<code>megaliths/hdss/benchmarks/run_validation.py</code> (seed
+<code>20261226</code>).</em></p>
+</body>
+</html>

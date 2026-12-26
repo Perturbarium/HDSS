@@ -1,0 +1,86 @@
+# Web Chat Service Logic
+<Domain:WebChatSystem>
+
+[ClientEvent:RequestLogin] -> {
+    ? .username != ""
+    ? .password != ""
+} => {
+    ! <Service:Crypto>.HashPassword(.password) -> $hashed_password
+    ! <IO:ClientEgress>.SendToServer([Payload:LoginRequest(User: .username, Pass: $hashed_password)])
+}
+
+[ServerEvent:OnLoginPayloadReceived] -> {
+    ? .packet_type == <IO:Frame.LoginRequest>
+} => {
+    ? <Service:Database>.QueryAccount(.payload.username) -> $account_record
+
+    $account_record.exists == false {
+        ! <IO:ServerEgress>.SendToClient(.client_id, [Payload:LoginResponse(Status: <ChatStatus:InvalidCredentials>)])
+        exit
+    }
+
+    $account_record.password_hash == .payload.password {
+        ! <Service:SessionManager>.GenerateToken(.payload.username) -> $session_token
+        ! <Service:Database>.UpdateLastSeen(.payload.username)
+        ! <IO:ServerEgress>.SendToClient(.client_id, [Payload:LoginResponse(Status: <ChatStatus:Success>, Token: $session_token)])
+    } ~ {
+        ! <IO:ServerEgress>.SendToClient(.client_id, [Payload:LoginResponse(Status: <ChatStatus:InvalidCredentials>)])
+    }
+}
+
+[ClientEvent:RequestAddFriend] -> {
+    ? .friend_query != ""
+    ? .session_token != ""
+} => {
+    ! <IO:ClientEgress>.SendToServer([Payload:AddFriendRequest(Query: .friend_query, Token: .session_token)])
+}
+
+[ServerEvent:OnAddFriendReceived] -> {
+    ? .packet_type == <IO:Frame.AddFriendRequest>
+} => {
+    ? <Service:Database>.ResolveUser(.payload.query) -> $target_user
+
+    $target_user.exists == false {
+        ! <IO:ServerEgress>.SendToClient(.client_id, [Payload:AddFriendResponse(Status: <ChatStatus:UserNotFound>)])
+        exit
+    }
+
+    ! <Service:Database>.AddFriendship(.payload.token, $target_user.id)
+    ! <IO:ServerEgress>.SendToClient(.client_id, [Payload:AddFriendResponse(Status: <ChatStatus:Success>, FriendId: $target_user.id, DisplayName: $target_user.display_name)])
+}
+
+[ClientEvent:RequestSendMessage] -> {
+    ? .thread_id != ""
+    ? .message_body != ""
+    ? .session_token != ""
+} => {
+    ! <IO:ClientEgress>.SendToServer([Payload:SendMessageRequest(ThreadId: .thread_id, Body: .message_body, Token: .session_token)])
+}
+
+[ServerEvent:OnSendMessageReceived] -> {
+    ? .packet_type == <IO:Frame.SendMessageRequest>
+} => {
+    ? <Service:Database>.ValidateThreadAccess(.payload.token, .payload.thread_id) -> $access
+
+    $access.allowed == false {
+        exit
+    }
+
+    ! <Service:Database>.StoreMessage(.payload.thread_id, .payload.body, $access.sender_id) -> $message_id
+    ! <IO:ServerEgress>.BroadcastToThread(.payload.thread_id, [Payload:ChatMessage(MessageId: $message_id, ThreadId: .payload.thread_id, Body: .payload.body, SenderId: $access.sender_id)])
+}
+
+[ClientEvent:RequestCreateGroup] -> {
+    ? .group_name != ""
+    ? .session_token != ""
+} => {
+    ! <IO:ClientEgress>.SendToServer([Payload:CreateGroupRequest(Name: .group_name, Token: .session_token)])
+}
+
+[ServerEvent:OnCreateGroupReceived] -> {
+    ? .packet_type == <IO:Frame.CreateGroupRequest>
+} => {
+    ? <Service:SessionManager>.ValidateToken(.payload.token) -> $user
+    ! <Service:Database>.CreateGroupThread(.payload.name, $user.id) -> $thread_id
+    ! <IO:ServerEgress>.SendToClient(.client_id, [Payload:CreateGroupResponse(Status: <ChatStatus:Success>, ThreadId: $thread_id)])
+}

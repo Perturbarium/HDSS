@@ -1,0 +1,24 @@
+# Web Chat — contacts hub (pick a friend or group to open a chat)
+<Surface:WebChatMessenger>
+
+@density(comfortable)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:MessengerShell] > Stack(V, stretch) {
+    [Region:Header] > Cluster {
+        &title       %Text(heading, emphasis: 2) "Messenger"
+        &add_friend   !Link(target: <Surface:WebChatAddFriend>) "Add friend"
+        &new_group    !Link(target: <Surface:WebChatNewGroup>) "New group chat"
+    }
+    |
+    [Region:BuddyList] > Stack(V, stretch) {
+        &buddy_header %Text(heading, emphasis: 2) "Contacts"
+        &buddy_list   %Body(bind: .friends) "Friends and group threads"
+        &open_dm      !Link(target: <Surface:WebChatDM>) "Open direct message"
+        &open_group   !Link(target: <Surface:WebChatGroupChat>) "Open group chat"
+    }
+}
+
+@breakpoint(narrow) ~ {
+    @density(compact)
+}

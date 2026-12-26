@@ -1,0 +1,448 @@
+<<<HDSS/RECORD>>>
+path: @manifest
+subset: manifest
+encoding: source
+digest: sha256:f69cef637f19c882e119f2f2fccec6f962fb7516549811f0d74da0211a70b47b
+<<<HDSS/BODY>>>
+aio_version: 1
+hdss_spec_version: 0.5.0
+package_id: urn:hdss:example:web-chat@0.5.0
+created_at: 2026-12-26T19:17:37Z
+root_digest: sha256:202e98850cb2f3c4dee9ba56974138697a3a773d86107ea25df15dca932c2a12
+
+member: logic/web_chat.ulm
+member: io/web_chat.uio
+member: interface/web_chat.uim
+member: interface/web_chat_add_friend.uim
+member: interface/web_chat_dm.uim
+member: interface/web_chat_group.uim
+member: interface/web_chat_group_chat.uim
+member: interface/web_chat_messenger.uim
+member: presentation.yaml
+member: environment.schema.yaml
+
+domain: WebChatSystem
+surface: WebChatLogin
+surface: WebChatAddFriend
+surface: WebChatDM
+surface: WebChatNewGroup
+surface: WebChatGroupChat
+surface: WebChatMessenger
+io_namespace: WebChatPipe
+entity: InvalidCredentials
+entity: Success
+entity: UserNotFound
+digest: logic/web_chat.ulm sha256:77a11346cf419f8e42ad15dafe30ddca11c1a15e73e3cd1d3ff8eb9308e4cf75
+digest: io/web_chat.uio sha256:b97c2216a937491569de507141abce9ff2ac858c438460c3dc7c4755699e1604
+digest: interface/web_chat.uim sha256:60ba90d249e152890a62bf22663c4fa874e65ee5aa6dec60bc62f39c15948795
+digest: interface/web_chat_add_friend.uim sha256:49dec392acb327294b47d98feb2cdca3e34e60de0339b7e69e232f06fc56fea0
+digest: interface/web_chat_dm.uim sha256:d703d530407dfbcd19aa349740f6a32f97c9cbeb3091435d54d79cb7f53deb1d
+digest: interface/web_chat_group.uim sha256:24f927e46a19198ef01e533615ea08551f79d38930cd8f3eb81d3036cf062dee
+digest: interface/web_chat_group_chat.uim sha256:d013dc229a38320cc361162a6fae00f63fc638b3c63787cb4e19c695ba73baf9
+digest: interface/web_chat_messenger.uim sha256:b9ee31ec3632519d2d21026ea1fa5dbc46425b14721047ff938873299dce4915
+digest: presentation.yaml sha256:e1f37d8f7b87a72a3df4221e3ed5167318324d64edcf5cbfdd5371833897c03b
+digest: environment.schema.yaml sha256:568d2f98f022ef23cbbc2b54787b0993c0d0a0d4b48bc1d905044056f97fc8bb
+
+anchor: anchor.login.request
+  ulm: [ClientEvent:RequestLogin]
+  uio_frame: ::0x01
+  uio_schema: $LoginRequest
+  uim_slots: password,submit,username
+anchor: anchor.login.response
+  ulm: [Payload:LoginResponse]
+  uio_frame: ::0x02
+  uio_schema: $LoginResponse
+  uim_slots: error,ok
+anchor: anchor.login.ingress
+  ulm: [ServerEvent:OnLoginPayloadReceived]
+  uio_frame: ::0x01
+  uio_junction: [Ingress: Stream]
+anchor: anchor.auth.invalidcredentials
+  ulm: <AuthStatus:InvalidCredentials>
+  uim_slots: error
+anchor: anchor.auth.success
+  ulm: <AuthStatus:Success>
+  uim_slots: ok
+
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: logic/web_chat.ulm
+subset: ulm
+grammar: ulm/1
+encoding: source
+digest: sha256:77a11346cf419f8e42ad15dafe30ddca11c1a15e73e3cd1d3ff8eb9308e4cf75
+<<<HDSS/BODY>>>
+# Web Chat Service Logic
+<Domain:WebChatSystem>
+
+[ClientEvent:RequestLogin] -> {
+    ? .username != ""
+    ? .password != ""
+} => {
+    ! <Service:Crypto>.HashPassword(.password) -> $hashed_password
+    ! <IO:ClientEgress>.SendToServer([Payload:LoginRequest(User: .username, Pass: $hashed_password)])
+}
+
+[ServerEvent:OnLoginPayloadReceived] -> {
+    ? .packet_type == <IO:Frame.LoginRequest>
+} => {
+    ? <Service:Database>.QueryAccount(.payload.username) -> $account_record
+
+    $account_record.exists == false {
+        ! <IO:ServerEgress>.SendToClient(.client_id, [Payload:LoginResponse(Status: <ChatStatus:InvalidCredentials>)])
+        exit
+    }
+
+    $account_record.password_hash == .payload.password {
+        ! <Service:SessionManager>.GenerateToken(.payload.username) -> $session_token
+        ! <Service:Database>.UpdateLastSeen(.payload.username)
+        ! <IO:ServerEgress>.SendToClient(.client_id, [Payload:LoginResponse(Status: <ChatStatus:Success>, Token: $session_token)])
+    } ~ {
+        ! <IO:ServerEgress>.SendToClient(.client_id, [Payload:LoginResponse(Status: <ChatStatus:InvalidCredentials>)])
+    }
+}
+
+[ClientEvent:RequestAddFriend] -> {
+    ? .friend_query != ""
+    ? .session_token != ""
+} => {
+    ! <IO:ClientEgress>.SendToServer([Payload:AddFriendRequest(Query: .friend_query, Token: .session_token)])
+}
+
+[ServerEvent:OnAddFriendReceived] -> {
+    ? .packet_type == <IO:Frame.AddFriendRequest>
+} => {
+    ? <Service:Database>.ResolveUser(.payload.query) -> $target_user
+
+    $target_user.exists == false {
+        ! <IO:ServerEgress>.SendToClient(.client_id, [Payload:AddFriendResponse(Status: <ChatStatus:UserNotFound>)])
+        exit
+    }
+
+    ! <Service:Database>.AddFriendship(.payload.token, $target_user.id)
+    ! <IO:ServerEgress>.SendToClient(.client_id, [Payload:AddFriendResponse(Status: <ChatStatus:Success>, FriendId: $target_user.id, DisplayName: $target_user.display_name)])
+}
+
+[ClientEvent:RequestSendMessage] -> {
+    ? .thread_id != ""
+    ? .message_body != ""
+    ? .session_token != ""
+} => {
+    ! <IO:ClientEgress>.SendToServer([Payload:SendMessageRequest(ThreadId: .thread_id, Body: .message_body, Token: .session_token)])
+}
+
+[ServerEvent:OnSendMessageReceived] -> {
+    ? .packet_type == <IO:Frame.SendMessageRequest>
+} => {
+    ? <Service:Database>.ValidateThreadAccess(.payload.token, .payload.thread_id) -> $access
+
+    $access.allowed == false {
+        exit
+    }
+
+    ! <Service:Database>.StoreMessage(.payload.thread_id, .payload.body, $access.sender_id) -> $message_id
+    ! <IO:ServerEgress>.BroadcastToThread(.payload.thread_id, [Payload:ChatMessage(MessageId: $message_id, ThreadId: .payload.thread_id, Body: .payload.body, SenderId: $access.sender_id)])
+}
+
+[ClientEvent:RequestCreateGroup] -> {
+    ? .group_name != ""
+    ? .session_token != ""
+} => {
+    ! <IO:ClientEgress>.SendToServer([Payload:CreateGroupRequest(Name: .group_name, Token: .session_token)])
+}
+
+[ServerEvent:OnCreateGroupReceived] -> {
+    ? .packet_type == <IO:Frame.CreateGroupRequest>
+} => {
+    ? <Service:SessionManager>.ValidateToken(.payload.token) -> $user
+    ! <Service:Database>.CreateGroupThread(.payload.name, $user.id) -> $thread_id
+    ! <IO:ServerEgress>.SendToClient(.client_id, [Payload:CreateGroupResponse(Status: <ChatStatus:Success>, ThreadId: $thread_id)])
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: io/web_chat.uio
+subset: uio
+grammar: uio/1
+encoding: source
+digest: sha256:b97c2216a937491569de507141abce9ff2ac858c438460c3dc7c4755699e1604
+<<<HDSS/BODY>>>
+# Universal IO Markup for Web Chat
+<IO:WebChatPipe>
+
+@Channel(type: network)
+@Charset(encoding: UTF-8, normalization: NFC)
+@WebSocket(path: /chat, multiplex: true)
+@Transport(encoding: $JSON, security: TLS)
+
+::0x01 $LoginRequest      { username: string, password: string }
+::0x02 $LoginResponse      { status: int32, token: string, reason: string }
+::0x03 $AddFriendRequest   { query: string, token: string }
+::0x04 $AddFriendResponse  { status: int32, friend_id: string, display_name: string }
+::0x05 $SendMessageRequest { thread_id: string, body: string, token: string }
+::0x06 $ChatMessage        { message_id: string, thread_id: string, body: string, sender_id: string }
+::0x07 $CreateGroupRequest { name: string, token: string }
+::0x08 $CreateGroupResponse { status: int32, thread_id: string }
+
+[Ingress: Stream] -> {
+    ::0x01 -> [ServerEvent:OnLoginPayloadReceived]
+    ::0x03 -> [ServerEvent:OnAddFriendReceived]
+    ::0x05 -> [ServerEvent:OnSendMessageReceived]
+    ::0x07 -> [ServerEvent:OnCreateGroupReceived]
+}
+
+[Egress: Stream] -> {
+    [Payload:LoginResponse] -> ::0x02
+    [Payload:AddFriendResponse] -> ::0x04
+    [Payload:ChatMessage] -> ::0x06
+    [Payload:CreateGroupResponse] -> ::0x08
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: interface/web_chat.uim
+subset: uim
+grammar: uim/1
+encoding: source
+digest: sha256:60ba90d249e152890a62bf22663c4fa874e65ee5aa6dec60bc62f39c15948795
+<<<HDSS/BODY>>>
+# Universal Interface Markup for Web Chat — Sign In
+<Surface:WebChatLogin>
+
+@density(comfortable)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:LoginShell] > Stack(V, center, stretch) {
+    [Region:Brand] > Cluster(center) {
+        &logo    %Icon(brand, size: 2)
+        &title   %Text(heading, emphasis: 2) "Messenger"
+    }
+    |
+    [Region:Form] > Stack(V, stretch) {
+        &username  !Field(bind: <Domain:WebChatSystem>.username, label: "Username or email")
+        &password  !Field(bind: <Domain:WebChatSystem>.password, mask: true, label: "Password")
+        &submit    !PrimaryAction(on: [ClientEvent:RequestLogin]) "Sign In"
+        &messenger !Link(target: <Surface:WebChatMessenger>) "Open messenger"
+    }
+    |
+    [Region:Feedback] > Stack(V) {
+        ? .auth_status == <ChatStatus:InvalidCredentials> => &error %Alert(danger) "Invalid credentials"
+        ? .auth_status == <ChatStatus:Success>           => &ok     %Alert(success) "Signed in"
+    }
+}
+
+@breakpoint(narrow) ~ {
+    @density(compact)
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: interface/web_chat_add_friend.uim
+subset: uim
+grammar: uim/1
+encoding: source
+digest: sha256:49dec392acb327294b47d98feb2cdca3e34e60de0339b7e69e232f06fc56fea0
+<<<HDSS/BODY>>>
+# Add friend by email or username
+<Surface:WebChatAddFriend>
+
+@density(comfortable)
+
+[Region:AddFriendShell] > Stack(V, center, stretch) {
+    [Region:Header] > Stack(V) {
+        &title %Text(heading, emphasis: 2) "Add Friend"
+    }
+    |
+    [Region:Form] > Stack(V, stretch) {
+        &friend_query !Field(bind: <Domain:WebChatSystem>.friend_query, label: "Email or username")
+        &submit       !PrimaryAction(on: [ClientEvent:RequestAddFriend]) "Add"
+        &back         !Link(target: <Surface:WebChatMessenger>) "Back to messenger"
+    }
+    |
+    [Region:Feedback] > Stack(V) {
+        ? .friend_status == <ChatStatus:UserNotFound> => &not_found %Alert(danger) "User not found"
+        ? .friend_status == <ChatStatus:Success>      => &added      %Alert(success) "Friend added"
+        ? .friend_status == <ChatStatus:Success>      => &message     !Link(target: <Surface:WebChatDM>) "Send message"
+    }
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: interface/web_chat_dm.uim
+subset: uim
+grammar: uim/1
+encoding: source
+digest: sha256:d703d530407dfbcd19aa349740f6a32f97c9cbeb3091435d54d79cb7f53deb1d
+<<<HDSS/BODY>>>
+# Direct message conversation
+<Surface:WebChatDM>
+
+@density(comfortable)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:DMShell] > Stack(V, stretch) {
+    [Region:Header] > Cluster {
+        &back      !Link(target: <Surface:WebChatMessenger>) "Back"
+        &peer_name  %Text(heading, emphasis: 2) bind: .peer_display_name
+        &peer_status %Badge bind: .peer_status
+    }
+    |
+    [Region:Messages] > Scroll {
+        &message_log %Body(bind: .messages) "Direct messages"
+    }
+    |
+    [Region:Compose] > Stack(V, stretch) {
+        &compose !Field(bind: <Domain:WebChatSystem>.message_body, label: "Message")
+        &send    !PrimaryAction(on: [ClientEvent:RequestSendMessage]) "Send"
+    }
+}
+
+@breakpoint(narrow) ~ {
+    @density(compact)
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: interface/web_chat_group.uim
+subset: uim
+grammar: uim/1
+encoding: source
+digest: sha256:24f927e46a19198ef01e533615ea08551f79d38930cd8f3eb81d3036cf062dee
+<<<HDSS/BODY>>>
+# Create a new group chat
+<Surface:WebChatNewGroup>
+
+@density(comfortable)
+
+[Region:GroupShell] > Stack(V, center, stretch) {
+    [Region:Header] > Stack(V) {
+        &title %Text(heading, emphasis: 2) "New Group Chat"
+    }
+    |
+    [Region:Form] > Stack(V, stretch) {
+        &group_name !Field(bind: <Domain:WebChatSystem>.group_name, label: "Group name")
+        &submit     !PrimaryAction(on: [ClientEvent:RequestCreateGroup]) "Create"
+        &back       !Link(target: <Surface:WebChatMessenger>) "Back to messenger"
+    }
+    |
+    [Region:Feedback] > Stack(V) {
+        ? .group_status == <ChatStatus:Success> => &created   %Alert(success) "Group created"
+        ? .group_status == <ChatStatus:Success> => &open_chat !Link(target: <Surface:WebChatGroupChat>) "Open group chat"
+    }
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: interface/web_chat_group_chat.uim
+subset: uim
+grammar: uim/1
+encoding: source
+digest: sha256:d013dc229a38320cc361162a6fae00f63fc638b3c63787cb4e19c695ba73baf9
+<<<HDSS/BODY>>>
+# Group chat conversation
+<Surface:WebChatGroupChat>
+
+@density(comfortable)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:GroupChatShell] > Stack(V, stretch) {
+    [Region:Header] > Cluster {
+        &back          !Link(target: <Surface:WebChatMessenger>) "Back"
+        &group_name     %Text(heading, emphasis: 2) bind: .group_name
+        &member_count   %Badge bind: .member_count
+    }
+    |
+    [Region:Messages] > Scroll {
+        &message_log %Body(bind: .messages) "Group messages"
+    }
+    |
+    [Region:Compose] > Stack(V, stretch) {
+        &compose !Field(bind: <Domain:WebChatSystem>.message_body, label: "Message")
+        &send    !PrimaryAction(on: [ClientEvent:RequestSendMessage]) "Send"
+    }
+}
+
+@breakpoint(narrow) ~ {
+    @density(compact)
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: interface/web_chat_messenger.uim
+subset: uim
+grammar: uim/1
+encoding: source
+digest: sha256:b9ee31ec3632519d2d21026ea1fa5dbc46425b14721047ff938873299dce4915
+<<<HDSS/BODY>>>
+# Web Chat — contacts hub (pick a friend or group to open a chat)
+<Surface:WebChatMessenger>
+
+@density(comfortable)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:MessengerShell] > Stack(V, stretch) {
+    [Region:Header] > Cluster {
+        &title       %Text(heading, emphasis: 2) "Messenger"
+        &add_friend   !Link(target: <Surface:WebChatAddFriend>) "Add friend"
+        &new_group    !Link(target: <Surface:WebChatNewGroup>) "New group chat"
+    }
+    |
+    [Region:BuddyList] > Stack(V, stretch) {
+        &buddy_header %Text(heading, emphasis: 2) "Contacts"
+        &buddy_list   %Body(bind: .friends) "Friends and group threads"
+        &open_dm      !Link(target: <Surface:WebChatDM>) "Open direct message"
+        &open_group   !Link(target: <Surface:WebChatGroupChat>) "Open group chat"
+    }
+}
+
+@breakpoint(narrow) ~ {
+    @density(compact)
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: presentation.yaml
+subset: manifest
+grammar: manifest/1
+kind: presentation
+encoding: source
+digest: sha256:e1f37d8f7b87a72a3df4221e3ed5167318324d64edcf5cbfdd5371833897c03b
+<<<HDSS/BODY>>>
+presentation_tokens:
+  density:
+    compact:     { spacing_unit: 4, type_scale: 0.9 }
+    comfortable: { spacing_unit: 8, type_scale: 1.0 }
+
+  emphasis:
+    1: body
+    2: heading
+    3: display
+
+  roles:
+    PrimaryAction:     { fill: $accent, emphasis: 2 }
+    DestructiveAction: { fill: $danger, emphasis: 2 }
+    Field:             { border: $surface-border, padding: $spacing-2 }
+
+  surfaces:
+    WebChatLogin:       { background: $surface-primary, max_width: "60%" }
+    WebChatMessenger:   { background: $surface-primary, max_width: "60%" }
+    WebChatDM:          { background: $surface-primary, max_width: "70%" }
+    WebChatGroupChat:   { background: $surface-primary, max_width: "70%" }
+    WebChatAddFriend:   { background: $surface-primary, max_width: "60%" }
+    WebChatNewGroup:    { background: $surface-primary, max_width: "60%" }
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: environment.schema.yaml
+subset: manifest
+grammar: manifest/1
+kind: environment_schema
+encoding: source
+digest: sha256:568d2f98f022ef23cbbc2b54787b0993c0d0a0d4b48bc1d905044056f97fc8bb
+<<<HDSS/BODY>>>
+# Agnostic environment slot declarations — no secrets.
+# Bind concrete values at emit time via environment.sealed.yaml.
+infrastructure_bindings:
+  - ontology: "<Service:Database>"
+    provider_kind: postgres
+    required: true
+
+  - ontology: "<Service:Crypto>"
+    provider_kind: argon2id
+    required: true
+
+  - ontology: "<Service:SessionManager>"
+    provider_kind: jwt
+    required: true
+<<<HDSS/END>>>

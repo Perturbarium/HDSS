@@ -1,0 +1,30 @@
+# Universal IO Markup for Web Chat
+<IO:WebChatPipe>
+
+@Channel(type: network)
+@Charset(encoding: UTF-8, normalization: NFC)
+@WebSocket(path: /chat, multiplex: true)
+@Transport(encoding: $JSON, security: TLS)
+
+::0x01 $LoginRequest      { username: string, password: string }
+::0x02 $LoginResponse      { status: int32, token: string, reason: string }
+::0x03 $AddFriendRequest   { query: string, token: string }
+::0x04 $AddFriendResponse  { status: int32, friend_id: string, display_name: string }
+::0x05 $SendMessageRequest { thread_id: string, body: string, token: string }
+::0x06 $ChatMessage        { message_id: string, thread_id: string, body: string, sender_id: string }
+::0x07 $CreateGroupRequest { name: string, token: string }
+::0x08 $CreateGroupResponse { status: int32, thread_id: string }
+
+[Ingress: Stream] -> {
+    ::0x01 -> [ServerEvent:OnLoginPayloadReceived]
+    ::0x03 -> [ServerEvent:OnAddFriendReceived]
+    ::0x05 -> [ServerEvent:OnSendMessageReceived]
+    ::0x07 -> [ServerEvent:OnCreateGroupReceived]
+}
+
+[Egress: Stream] -> {
+    [Payload:LoginResponse] -> ::0x02
+    [Payload:AddFriendResponse] -> ::0x04
+    [Payload:ChatMessage] -> ::0x06
+    [Payload:CreateGroupResponse] -> ::0x08
+}

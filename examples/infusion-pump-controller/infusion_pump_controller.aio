@@ -1,0 +1,175 @@
+<<<HDSS/RECORD>>>
+path: @manifest
+subset: manifest
+encoding: source
+digest: sha256:710063d54119d2f4d0476114b0fd4a2ecb6a05ab9e089a8b63e2253e728a76f8
+<<<HDSS/BODY>>>
+aio_version: 1
+hdss_spec_version: 0.5.0
+package_id: urn:hdss:example:infusion-pump-controller@0.5.0
+created_at: 2026-12-26T19:17:38Z
+root_digest: sha256:f7a1d8a74222da264c5a1bcad2714a5d149cbca86e3dc7bcc8cbab32fde3da6f
+
+member: logic/infusion_pump.ulm
+member: io/pump_link.uio
+member: interface/infusion_bedside.uim
+member: presentation.yaml
+member: environment.schema.yaml
+
+domain: InfusionPump
+surface: InfusionBedside
+io_namespace: PumpLink
+entity: Infusing
+entity: Occluded
+digest: logic/infusion_pump.ulm sha256:9f4a03f41c6ac56d9bb1a24810bd00a38c45eeee6d8e89c4120302923a11a921
+digest: io/pump_link.uio sha256:62de9403055e5a27105e216cfe0e0c6b1059e295f682acbbcd6608160d3c47f5
+digest: interface/infusion_bedside.uim sha256:8f678e1f7378d923e03a41c865b425e415085375018301bbf46617631e97ae9f
+digest: presentation.yaml sha256:734551757909686d50cc94271490826f9a3057a1b402c3c3f02babd594e15b95
+digest: environment.schema.yaml sha256:b722ea3d950803b4bfb2258d14da2a4e6acf69951ef81e6a5b0cffffa4394e7a
+
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: logic/infusion_pump.ulm
+subset: ulm
+grammar: ulm/1
+encoding: source
+digest: sha256:9f4a03f41c6ac56d9bb1a24810bd00a38c45eeee6d8e89c4120302923a11a921
+<<<HDSS/BODY>>>
+# Smart ICU Infusion Pump Safety Controller
+<Domain:InfusionPump>
+
+[ServerEvent:OnFlowSensorTick] -> {
+    ? .patient_id != ""
+    ? .pressure_kpa != ""
+} => {
+    ? <Service:OcclusionDetector>.CheckLine(.patient_id, .pressure_kpa) -> $line
+
+    $line.occluded == true {
+        ! <Service:MotorValve>.HaltInfusion(.patient_id)
+        ! <Service:NurseCall>.RaiseAlarm(.patient_id, "occlusion")
+        ! <IO:PumpEgress>.Send([Payload:PumpAlarm(PatientId: .patient_id, Status: <PumpStatus:Occluded>)])
+        exit
+    }
+
+    ! <IO:PumpEgress>.Send([Payload:PumpAlarm(PatientId: .patient_id, Status: <PumpStatus:Infusing>)])
+}
+
+[ClientEvent:ConfirmInfusionStart] -> {
+    ? .patient_id != ""
+    ? .dose_ml_hr != ""
+    ? .clinician_pin != ""
+} => {
+    ! <Service:DrugLibrary>.VerifyLimits(.dose_ml_hr)
+    ! <Service:MotorValve>.StartRate(.patient_id, .dose_ml_hr)
+    ! <IO:PumpEgress>.Send([Payload:StartInfusionCmd(PatientId: .patient_id, DoseMlHr: .dose_ml_hr, ClinicianPin: .clinician_pin)])
+}
+
+[ClientEvent:EmergencyStopPump] -> {
+    ? .patient_id != ""
+} => {
+    ! <Service:MotorValve>.HaltInfusion(.patient_id)
+    ! <IO:PumpEgress>.Send([Payload:StopPumpCmd(PatientId: .patient_id)])
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: io/pump_link.uio
+subset: uio
+grammar: uio/1
+encoding: source
+digest: sha256:62de9403055e5a27105e216cfe0e0c6b1059e295f682acbbcd6608160d3c47f5
+<<<HDSS/BODY>>>
+# Clinical Infusion Pump Telemetry Bus
+<IO:PumpLink>
+
+@Channel(type: serial)
+@Transport(encoding: $HL7, security: mTLS)
+
+::flow_tick      $FlowSensorTick   { patient_id: string, pressure_kpa: float, flow_ml_hr: float }
+::pump_alarm     $PumpAlarm        { patient_id: string, status: string }
+::start_infusion $StartInfusionCmd { patient_id: string, dose_ml_hr: float, clinician_pin: string }
+::stop_pump      $StopPumpCmd      { patient_id: string }
+
+[Ingress: PumpSerial] -> {
+    ::flow_tick -> [ServerEvent:OnFlowSensorTick]
+}
+
+[Egress: PumpSerial] -> {
+    [Payload:PumpAlarm] -> ::pump_alarm
+    [Payload:StartInfusionCmd] -> ::start_infusion
+    [Payload:StopPumpCmd] -> ::stop_pump
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: interface/infusion_bedside.uim
+subset: uim
+grammar: uim/1
+encoding: source
+digest: sha256:8f678e1f7378d923e03a41c865b425e415085375018301bbf46617631e97ae9f
+<<<HDSS/BODY>>>
+# Clinical Infusion Pump Bedside Interface
+<Surface:InfusionBedside>
+
+@density(comfortable)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:PumpShell] > Stack(V, stretch) {
+    [Region:PumpHeader] > Cluster(center) {
+        &brand %Icon(brand, size: 2)
+        &title %Text(heading, emphasis: 2) "Smart Infusion Pump"
+    }
+    |
+    [Region:OrderForm] > Stack(V, stretch) {
+        &patient_id    !Field(bind: <Domain:InfusionPump>.patient_id, label: "Patient ID")
+        &dose_ml_hr    !Field(bind: <Domain:InfusionPump>.dose_ml_hr, label: "Dose Rate (mL/hr)")
+        &clinician_pin !Field(bind: <Domain:InfusionPump>.clinician_pin, mask: true, label: "Clinician PIN")
+        &start         !PrimaryAction(on: [ClientEvent:ConfirmInfusionStart]) "Verify & Start Infusion"
+        &stop          !DestructiveAction(on: [ClientEvent:EmergencyStopPump]) "Emergency Stop"
+    }
+    |
+    [Region:PumpStatusPanel] > Stack(V) {
+        ? .pump_status == <PumpStatus:Occluded> => &occ %Alert(danger) "Line occlusion — infusion halted"
+        ? .pump_status == <PumpStatus:Infusing> => &inf %Alert(success) "Infusing within drug-library limits"
+    }
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: presentation.yaml
+subset: manifest
+grammar: manifest/1
+kind: presentation
+encoding: source
+digest: sha256:734551757909686d50cc94271490826f9a3057a1b402c3c3f02babd594e15b95
+<<<HDSS/BODY>>>
+presentation_tokens:
+  density:
+    compact:     { spacing_unit: 4, type_scale: 0.9 }
+    comfortable: { spacing_unit: 8, type_scale: 1.0 }
+  roles:
+    PrimaryAction:     { fill: $accent, emphasis: 2 }
+    DestructiveAction: { fill: $danger, emphasis: 2 }
+    Field:             { border: $surface-border, padding: $spacing-2 }
+  surfaces:
+    InfusionBedside: { background: $surface-primary, max_width: "65%" }
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: environment.schema.yaml
+subset: manifest
+grammar: manifest/1
+kind: environment_schema
+encoding: source
+digest: sha256:b722ea3d950803b4bfb2258d14da2a4e6acf69951ef81e6a5b0cffffa4394e7a
+<<<HDSS/BODY>>>
+infrastructure_bindings:
+  - ontology: "<Service:OcclusionDetector>"
+    provider_kind: piezoresistive_pressure
+    required: true
+  - ontology: "<Service:MotorValve>"
+    provider_kind: stepper_peristaltic
+    required: true
+  - ontology: "<Service:NurseCall>"
+    provider_kind: hl7_alarm_gateway
+    required: true
+  - ontology: "<Service:DrugLibrary>"
+    provider_kind: hospital_formulary_db
+    required: true
+<<<HDSS/END>>>

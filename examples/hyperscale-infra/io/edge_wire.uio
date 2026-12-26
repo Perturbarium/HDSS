@@ -1,0 +1,21 @@
+# Global Edge Wire Plane (Anycast GSLB + DDoS)
+<IO:GlobalEdgePipe>
+
+@Channel(type: network)
+@Charset(encoding: UTF-8, normalization: NFC)
+@Transport(encoding: $Proto, security: mTLS)
+
+::edge_req        $EdgeRequest      { region: string, client_ip: string, pop_id: string, service_name: string, trace_id: string, conn_id: string }
+::edge_route_ack  $EdgeRouteAck     { cell_id: string, trace_id: string, pop_id: string }
+::edge_reject     $EdgeReject       { reason: string, retry_after_ms: int32 }
+::region_drain    $RegionDrainCmd   { region: string, reason: string }
+
+[Ingress: EdgeStream] -> {
+    ::edge_req -> [ServerEvent:OnEdgeRequestReceived]
+}
+
+[Egress: EdgeStream] -> {
+    [Payload:EdgeRouteAck] -> ::edge_route_ack
+    [Payload:EdgeReject] -> ::edge_reject
+    [Payload:RegionDrainCmd] -> ::region_drain
+}

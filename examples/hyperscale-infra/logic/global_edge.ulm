@@ -1,0 +1,33 @@
+# Global Edge, Anycast GSLB, DDoS Scrubbing & Regional Load Shedding
+<Domain:GlobalEdge>
+
+[ServerEvent:OnEdgeRequestReceived] -> {
+    ? .region != ""
+    ? .client_ip != ""
+} => {
+    ? <Service:DDoSScrubber>.ScoreTraffic(.client_ip, .pop_id) -> $threat_score
+
+    $threat_score.blocked == true {
+        ! <IO:EdgeEgress>.SendToClient(.conn_id, [Payload:EdgeReject(Reason: <EdgeStatus:Blocked>, RetryAfterMs: 60000)])
+        exit
+    }
+
+    ? <Service:GslbRouter>.SelectHealthyCell(.region, .service_name) -> $route_target
+
+    $route_target.available == false {
+        ! <Service:LoadShedder>.EvaluateFallback(.region, .priority) -> $fallback
+        ! <IO:EdgeEgress>.SendToClient(.conn_id, [Payload:EdgeReject(Reason: <EdgeStatus:ShedLoad>, RetryAfterMs: 500)])
+        exit
+    }
+
+    ! <Service:MeshProxy>.Forward(.route_target.cell_id, .trace_id)
+    ! <IO:EdgeEgress>.SendToClient(.conn_id, [Payload:EdgeRouteAck(CellId: $route_target.cell_id, TraceId: .trace_id, PopId: .pop_id)])
+}
+
+[ClientEvent:RequestRegionalDrain] -> {
+    ? .region != ""
+    ? .reason != ""
+} => {
+    ! <Service:GslbRouter>.MarkRegionDraining(.region, .reason)
+    ! <IO:EdgeEgress>.SendToControl([Payload:RegionDrainCmd(Region: .region, Reason: .reason)])
+}

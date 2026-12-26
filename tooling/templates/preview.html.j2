@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HDSS Preview — {{ surface }}</title>
+  <style>
+    :root {
+      {% for key, value in css_vars.items() %}
+      --{{ key }}: {{ value }};
+      {% endfor %}
+      --spacing: var(--spacing-unit, 8px);
+      --sidebar-w: 248px;
+      --rail-bg: #0f172a;
+      --rail-border: #1e293b;
+      --rail-text: #cbd5e1;
+      --rail-muted: #64748b;
+      --rail-hover: rgba(148, 163, 184, 0.12);
+      --rail-active: rgba(59, 130, 246, 0.18);
+      --canvas-bg: #f1f5f9;
+      --canvas-dot: rgba(15, 23, 42, 0.08);
+      --bar-bg: rgba(255, 255, 255, 0.88);
+      --bar-border: #e2e8f0;
+      --card: #ffffff;
+      --card-subtle: #f8fafc;
+      --card-border: #e2e8f0;
+      --ink: #0f172a;
+      --ink-muted: #64748b;
+      --ring: rgba(59, 130, 246, 0.28);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+    }
+    body.is-dark {
+      --canvas-bg: #090d16;
+      --canvas-dot: rgba(148, 163, 184, 0.12);
+      --bar-bg: rgba(15, 23, 42, 0.86);
+      --bar-border: #1e293b;
+      --card: #111827;
+      --card-subtle: #0f172a;
+      --card-border: #1f2937;
+      --ink: #f1f5f9;
+      --ink-muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: var(--canvas-bg);
+      color: var(--ink);
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Sidebar Workbench Rail */
+    .sidebar {
+      background: var(--rail-bg);
+      border-right: 1px solid var(--rail-border);
+      color: var(--rail-text);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      overflow: hidden;
+    }
+    .sidebar-brand {
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid var(--rail-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #f8fafc;
+      text-decoration: none;
+    }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.6);
+    }
+    .index-pill {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      text-decoration: none;
+      padding: 3px 7px;
+      border: 1px solid #334155;
+      border-radius: 5px;
+      transition: all 0.15s ease;
+    }
+    .index-pill:hover { color: #f8fafc; border-color: #64748b; }
+    .sidebar-search {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--rail-border);
+    }
+    .sidebar-search input {
+      width: 100%;
+      padding: 6px 10px;
+      font: inherit;
+      font-size: 0.8rem;
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid #334155;
+      border-radius: 6px;
+      outline: none;
+    }
+    .sidebar-search input::placeholder { color: #64748b; }
+    .sidebar-search input:focus { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25); }
+    .surface-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .nav-label {
+      padding: 6px 10px 4px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--rail-muted);
+    }
+    .surface-nav a {
+      color: var(--rail-text);
+      text-decoration: none;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .surface-nav a:hover { background: var(--rail-hover); color: #f8fafc; }
+    .surface-nav a:focus-visible { outline: 2px solid #3b82f6; outline-offset: -2px; }
+    .surface-nav a.is-current {
+      background: var(--rail-active);
+      color: #93c5fd;
+      font-weight: 600;
+      box-shadow: inset 2px 0 0 #3b82f6;
+    }
+    .sidebar-footer {
+      padding: 10px 14px;
+      border-top: 1px solid var(--rail-border);
+      font-size: 0.72rem;
+      color: var(--rail-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 100vh;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 10px 20px;
+      background: var(--bar-bg);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--bar-border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .surface-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .surface-title {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .surface-badge {
+      font-size: 0.7rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--ink-muted);
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: var(--card-subtle);
+    }
+    .toolbar-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+    .toolbar-tools label {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      font-weight: 500;
+      background: var(--card-subtle);
+      border: 1px solid var(--card-border);
+      padding: 3px 6px 3px 9px;
+      border-radius: 7px;
+    }
+    .toolbar-tools select,
+    .tool-btn,
+    .viewport-btn {
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 5px 10px;
+      border: 1px solid var(--card-border);
+      border-radius: 7px;
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .toolbar-tools select {
+      border: none;
+      background: transparent;
+      padding: 2px 4px;
+      font-weight: 600;
+      outline: none;
+    }
+    .tool-btn:hover,
+    .viewport-btn:hover { border-color: #94a3b8; }
+    .tool-btn[aria-pressed="true"],
+    .viewport-btn[aria-pressed="true"] {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+
+    /* Drafting Dot-Grid Canvas */
+    .canvas-stage {
+      flex: 1;
+      padding: 32px 24px 64px;
+      background-image: radial-gradient(var(--canvas-dot) 1px, transparent 1px);
+      background-size: 18px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    #preview-root {
+      width: min(var(--surface-max-width, 640px), 100%);
+      transition: width 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    #preview-root.is-narrow {
+      width: min(390px, 100%);
+      --spacing: 5px;
+    }
+    .viewport-meta {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.72rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--ink-muted);
+    }
+
+    /* Rendered Surface */
+    .surface {
+      width: 100%;
+      padding: calc(var(--spacing) * 3.5);
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      box-shadow:
+        0 1px 2px rgba(15, 23, 42, 0.04),
+        0 12px 32px rgba(15, 23, 42, 0.07);
+    }
+    .layout-stack, .layout-cluster {
+      display: flex;
+      gap: calc(var(--spacing) * 1.5);
+      width: 100%;
+    }
+    .layout-stack { flex-direction: column; }
+    .layout-stack.align-stretch { align-items: stretch; }
+    .layout-stack.align-center { align-items: center; }
+    .layout-stack.align-start { align-items: flex-start; }
+    .layout-stack.align-end { align-items: flex-end; }
+    .layout-stack.justify-stretch { justify-content: stretch; }
+    .layout-stack.justify-center { justify-content: center; }
+    .layout-stack.justify-start { justify-content: flex-start; }
+    .layout-stack.justify-end { justify-content: flex-end; }
+    .layout-cluster {
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      flex-direction: row;
+      gap: 8px;
+    }
+    .region {
+      width: 100%;
+      position: relative;
+      border-radius: 10px;
+    }
+    .surface > .region > .region {
+      padding: 16px;
+      background: var(--card-subtle);
+      border: 1px solid var(--card-border);
+    }
+    .surface > .region > .region:first-child {
+      background: transparent;
+      border: none;
+      padding: 4px 2px 10px;
+    }
+    .text-heading {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .icon {
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9px;
+      font-size: 1rem;
+      background: linear-gradient(135deg, var(--accent, #3b82f6), #6366f1);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      width: 100%;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .field input {
+      width: 100%;
+      font: inherit;
+      font-weight: 400;
+      font-size: 0.9rem;
+      padding: 9px 12px;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--ink);
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .field input::placeholder { color: #94a3b8; }
+    .field input:focus {
+      outline: none;
+      border-color: var(--accent, #3b82f6);
+      box-shadow: 0 0 0 3px var(--ring);
+    }
+    .field input.is-invalid {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
+    }
+    .field-error {
+      font-size: 0.74rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #dc2626;
+      min-height: 0;
+    }
+    .field-req {
+      color: #ef4444;
+      margin-left: 3px;
+    }
+    /* Execution Console */
+    .console-panel {
+      width: min(var(--surface-max-width, 640px), 100%);
+      margin-top: 18px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+      transition: width 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .console-panel.is-narrow { width: min(390px, 100%); }
+    .console-head {
+      padding: 8px 14px;
+      background: #111827;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #94a3b8;
+    }
+    .console-clear {
+      background: transparent;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      border-radius: 5px;
+      padding: 2px 8px;
+      font: inherit;
+      font-size: 0.7rem;
+      cursor: pointer;
+    }
+    .console-clear:hover { color: #fff; border-color: #64748b; }
+    .console-log {
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 10px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .console-empty { color: #64748b; font-style: italic; }
+    .trace-entry {
+      border: 1px solid #1e293b;
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .trace-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .trace-badge {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .trace-ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .trace-blocked { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .trace-unwired { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .trace-meta { color: #64748b; font-size: 0.7rem; margin-left: auto; }
+    .trace-line { color: #cbd5e1; word-break: break-word; }
+    .trace-line strong { color: #93c5fd; font-weight: 600; }
+    .trace-err { color: #fca5a5; }
+    .primary-action,
+    .destructive-action {
+      width: 100%;
+      font: inherit;
+      font-size: 0.88rem;
+      padding: 10px 16px;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14);
+      transition: filter 0.14s ease, transform 0.06s ease, box-shadow 0.14s ease;
+    }
+    .primary-action {
+      background: linear-gradient(180deg, var(--accent, #3b82f6), color-mix(in srgb, var(--accent, #3b82f6) 86%, #000));
+    }
+    .destructive-action {
+      background: linear-gradient(180deg, var(--danger, #ef4444), color-mix(in srgb, var(--danger, #ef4444) 86%, #000));
+    }
+    .primary-action:hover,
+    .destructive-action:hover { filter: brightness(1.04); box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18); }
+    .primary-action:active,
+    .destructive-action:active { transform: translateY(1px); }
+    .primary-action:focus-visible,
+    .destructive-action:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .surface-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--ink);
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 500;
+      transition: all 0.14s ease;
+    }
+    .surface-link:hover {
+      border-color: var(--accent, #3b82f6);
+      color: var(--accent, #3b82f6);
+      background: var(--card-subtle);
+    }
+    .surface-link-missing { color: #94a3b8; border-style: dashed; cursor: not-allowed; }
+    .alert {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+    .alert-info { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
+    .alert-danger { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+    .alert-warning { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+    .alert-success { background: #f0fdf4; border-color: #86efac; color: #166534; }
+
+    /* X-Ray Topology Inspection Mode */
+    body.is-xray .region {
+      outline: 1px dashed rgba(59, 130, 246, 0.55);
+      outline-offset: 2px;
+      padding-top: 22px !important;
+    }
+    body.is-xray .region::before {
+      content: "[Region:" attr(data-region) "]";
+      position: absolute;
+      top: 3px;
+      left: 6px;
+      font-size: 0.65rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 600;
+      color: #2563eb;
+      background: rgba(59, 130, 246, 0.1);
+      padding: 1px 5px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    body.is-xray [data-bind]::after {
+      content: attr(data-bind);
+      display: block;
+      margin-top: 2px;
+      font-size: 0.66rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #6366f1;
+    }
+    body.is-xray [data-event]::after {
+      content: "  " attr(data-event);
+      font-size: 0.68rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      opacity: 0.85;
+    }
+
+    /* Event Dispatch Toast */
+    #event-toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      max-width: min(440px, 90vw);
+      padding: 10px 14px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.35);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    #event-toast.is-visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 820px) {
+      body { grid-template-columns: 1fr; }
+      .sidebar { height: auto; position: static; }
+      .surface-nav { flex-direction: row; flex-wrap: wrap; max-height: 140px; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar" aria-label="Surface directory">
+    <div class="sidebar-brand">
+      <a class="brand-mark" href="index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>HDSS Studio</span>
+      </a>
+      <a class="index-pill" href="index.html">Index</a>
+    </div>
+    <div class="sidebar-search">
+      <input type="search" id="nav-filter" placeholder="Filter surfaces..." aria-label="Filter surfaces" />
+    </div>
+    <nav class="surface-nav" aria-label="Surfaces">
+      <div class="nav-label">Surfaces ({{ nav_surfaces | length }})</div>
+      {% for item in nav_surfaces %}
+      {% if item.uim_source %}
+      <a href="{{ item.html_name }}" data-name="{{ item.name | lower }}"{% if item.html_name == current_html %} class="is-current" aria-current="page"{% endif %}>
+        <span>{{ item.name }}</span>
+      </a>
+      {% endif %}
+      {% endfor %}
+    </nav>
+    <div class="sidebar-footer">
+      <span>preview</span>
+      <span>max {{ css_vars.get('surface-max-width', 'auto') }}</span>
+    </div>
+  </aside>
+
+  <div class="workspace">
+    <header class="toolbar">
+      <div class="surface-title-group">
+        <h1 class="surface-title">{{ surface }}</h1>
+        <span class="surface-badge">&lt;Surface:{{ surface }}&gt;</span>
+      </div>
+      <div class="toolbar-tools">
+        {% for spec in guard_specs %}
+        <label>{{ spec.field }}
+          <select class="state-picker" data-guard-field="{{ spec.field }}">
+            <option value="">(hidden)</option>
+            {% for entity in spec.entities %}
+            <option value="{{ entity }}">{{ entity }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        {% endfor %}
+        <button type="button" class="tool-btn" id="xray-toggle" aria-pressed="false" title="Show HDSS regions, binds, and events">
+          X-Ray
+        </button>
+        <button type="button" class="viewport-btn" id="viewport-toggle" aria-pressed="false" title="Toggle narrow breakpoint preview">
+          Narrow
+        </button>
+        <button type="button" class="tool-btn" id="theme-toggle" aria-pressed="false" title="Toggle dark canvas">
+          Dark
+        </button>
+      </div>
+    </header>
+
+    <div class="canvas-stage">
+      <main id="preview-root">
+        <div class="viewport-meta">
+          <span id="viewport-label">desktop · {{ css_vars.get('surface-max-width', 'fluid') }}</span>
+          <span id="event-counter">0 events dispatched</span>
+        </div>
+        {{ body | safe }}
+      </main>
+      <section class="console-panel" id="console-panel" aria-label="Trigger Execution Console">
+        <div class="console-head">
+          <span>execution trace · ULM guards &amp; UIO dispatch</span>
+          <button type="button" class="console-clear" id="console-clear">Clear</button>
+        </div>
+        <div class="console-log" id="console-log">
+          <div class="console-empty">Fill fields and click any action button to validate ULM guards and simulate dispatch.</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="event-toast" role="status" aria-live="polite"></div>
+  <script>
+    const eventContracts = {{ event_contracts_json | safe }};
+    const initialState = {{ state_json | safe }};
+    const pickers = Array.from(document.querySelectorAll('.state-picker'));
+
+    function applyGuardStates() {
+      const state = {};
+      pickers.forEach(p => { state[p.dataset.guardField] = p.value; });
+      document.querySelectorAll('[data-guard]').forEach(el => {
+        const field = el.dataset.guardField;
+        const value = field ? state[field] : (pickers[0] ? pickers[0].value : '');
+        el.style.display = (value && el.dataset.guard === value) ? '' : 'none';
+      });
+    }
+
+    pickers.forEach(picker => {
+      const f = picker.dataset.guardField;
+      if (initialState[f]) picker.value = initialState[f];
+      picker.addEventListener('change', applyGuardStates);
+    });
+    if (pickers.length) applyGuardStates();
+
+    const navFilter = document.getElementById('nav-filter');
+    navFilter.addEventListener('input', () => {
+      const q = navFilter.value.trim().toLowerCase();
+      document.querySelectorAll('.surface-nav a').forEach(a => {
+        a.style.display = (!q || a.dataset.name.includes(q)) ? '' : 'none';
+      });
+    });
+
+    const xrayBtn = document.getElementById('xray-toggle');
+    xrayBtn.addEventListener('click', () => {
+      const on = document.body.classList.toggle('is-xray');
+      xrayBtn.setAttribute('aria-pressed', String(on));
+    });
+
+    const themeBtn = document.getElementById('theme-toggle');
+    themeBtn.addEventListener('click', () => {
+      const dark = document.body.classList.toggle('is-dark');
+      themeBtn.setAttribute('aria-pressed', String(dark));
+      themeBtn.textContent = dark ? 'Light' : 'Dark';
+    });
+
+    const viewportBtn = document.getElementById('viewport-toggle');
+    const previewRoot = document.getElementById('preview-root');
+    const consolePanel = document.getElementById('console-panel');
+    const viewportLabel = document.getElementById('viewport-label');
+    const baseMax = {{ css_vars.get('surface-max-width', 'fluid') | tojson }};
+    viewportBtn.addEventListener('click', () => {
+      const narrow = previewRoot.classList.toggle('is-narrow');
+      consolePanel.classList.toggle('is-narrow', narrow);
+      viewportBtn.setAttribute('aria-pressed', String(narrow));
+      viewportBtn.textContent = narrow ? 'Desktop' : 'Narrow';
+      viewportLabel.textContent = narrow ? 'narrow · 390px (@breakpoint)' : `desktop · ${baseMax}`;
+    });
+
+    function fieldKeyFromInput(input) {
+      const bind = input.dataset.bind || '';
+      if (bind.includes('.')) return bind.split('.').pop();
+      return input.name || '';
+    }
+
+    function ensureErrorEl(input) {
+      const label = input.closest('.field');
+      if (!label) return null;
+      let err = label.querySelector('.field-error');
+      if (!err) {
+        err = document.createElement('span');
+        err.className = 'field-error';
+        label.appendChild(err);
+      }
+      return err;
+    }
+
+    function clearFieldError(input) {
+      input.classList.remove('is-invalid');
+      const label = input.closest('.field');
+      const err = label && label.querySelector('.field-error');
+      if (err) err.textContent = '';
+    }
+
+    function findInputsForField(field) {
+      const all = Array.from(document.querySelectorAll('#preview-root .field input'));
+      const exactBind = all.filter(inp => fieldKeyFromInput(inp) === field);
+      if (exactBind.length) return exactBind;
+      return all.filter(inp => (inp.name || '') === field);
+    }
+
+    // Mark required fields referenced by active surface event guards
+    const requiredFields = new Set();
+    document.querySelectorAll('[data-event]').forEach(btn => {
+      const contract = eventContracts[btn.dataset.event];
+      if (!contract) return;
+      (contract.guards || []).forEach(g => {
+        if (g.op === '!=' && g.value === '') requiredFields.add(g.field);
+      });
+    });
+    document.querySelectorAll('#preview-root .field input').forEach(inp => {
+      const key = fieldKeyFromInput(inp);
+      if (requiredFields.has(key) || requiredFields.has(inp.name)) {
+        const span = inp.closest('.field')?.querySelector('span');
+        if (span && !span.querySelector('.field-req')) {
+          const star = document.createElement('span');
+          star.className = 'field-req';
+          star.textContent = '*';
+          star.title = `Required by ULM guard (? .${key} != "")`;
+          span.appendChild(star);
+        }
+      }
+      inp.addEventListener('input', () => clearFieldError(inp));
+    });
+
+    const toast = document.getElementById('event-toast');
+    const eventCounter = document.getElementById('event-counter');
+    const consoleLog = document.getElementById('console-log');
+    const clearBtn = document.getElementById('console-clear');
+    let eventCount = 0;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('is-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2600);
+    }
+
+    function appendTrace(status, eventRef, contract, lines) {
+      const empty = consoleLog.querySelector('.console-empty');
+      if (empty) empty.remove();
+      const entry = document.createElement('div');
+      entry.className = 'trace-entry';
+      const head = document.createElement('div');
+      head.className = 'trace-head';
+      const badge = document.createElement('span');
+      badge.className = `trace-badge trace-${status}`;
+      badge.textContent = status === 'ok' ? 'PASS' : (status === 'blocked' ? 'BLOCKED' : 'UNWIRED');
+      const title = document.createElement('span');
+      title.textContent = eventRef;
+      const meta = document.createElement('span');
+      meta.className = 'trace-meta';
+      const ts = new Date().toLocaleTimeString();
+      meta.textContent = contract ? `${contract.source} · ${ts}` : ts;
+      head.append(badge, title, meta);
+      entry.appendChild(head);
+      lines.forEach(item => {
+        const div = document.createElement('div');
+        div.className = item.cls || 'trace-line';
+        div.innerHTML = item.html;
+        entry.appendChild(div);
+      });
+      consoleLog.prepend(entry);
+    }
+
+    function escHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    clearBtn.addEventListener('click', () => {
+      consoleLog.innerHTML = '<div class="console-empty">Log cleared. Click any action button to validate guards and dispatch.</div>';
+    });
+
+    document.querySelectorAll('[data-event]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const eventRef = btn.dataset.event;
+        const contract = eventContracts[eventRef];
+        const allInputs = Array.from(document.querySelectorAll('#preview-root .field input'));
+        allInputs.forEach(clearFieldError);
+
+        if (!contract) {
+          eventCount += 1;
+          eventCounter.textContent = `${eventCount} event${eventCount === 1 ? '' : 's'} dispatched`;
+          appendTrace('unwired', eventRef, null, [
+            { html: 'No matching ULM handler found in logic/*.ulm.' }
+          ]);
+          showToast(`unwired ${eventRef}`);
+          return;
+        }
+
+        const values = {};
+        allInputs.forEach(inp => {
+          const key = fieldKeyFromInput(inp);
+          if (key) values[key] = inp.value.trim();
+        });
+
+        const failures = [];
+        (contract.guards || []).forEach(g => {
+          const inputs = findInputsForField(g.field);
+          const val = values[g.field] ?? (inputs[0] ? inputs[0].value.trim() : '');
+          const failed = (g.op === '!=' && val === g.value) || (g.op === '==' && val !== g.value);
+          if (failed) {
+            failures.push(g);
+            inputs.forEach(inp => {
+              inp.classList.add('is-invalid');
+              const err = ensureErrorEl(inp);
+              if (err) err.textContent = `Guard failed: ${g.raw}`;
+            });
+          }
+        });
+
+        if (failures.length) {
+          appendTrace('blocked', eventRef, contract, failures.map(g => ({
+            cls: 'trace-line trace-err',
+            html: `blocked by guard <strong>${escHtml(g.raw)}</strong>`
+          })));
+          showToast(`blocked ${eventRef} (${failures.length} guard${failures.length === 1 ? '' : 's'})`);
+          return;
+        }
+
+        eventCount += 1;
+        eventCounter.textContent = `${eventCount} event${eventCount === 1 ? '' : 's'} dispatched`;
+
+        const lines = [];
+        const captured = Object.entries(values).filter(([, v]) => v !== '');
+        if (captured.length) {
+          lines.push({ html: `<strong>input</strong> { ${captured.map(([k, v]) => `${escHtml(k)}: "${escHtml(v)}"`).join(', ')} }` });
+        }
+        (contract.services || []).forEach(s => {
+          lines.push({ html: `<strong>call</strong> ${escHtml(s)}` });
+        });
+        (contract.payloads || []).forEach((p, idx) => {
+          const frame = (contract.frames && contract.frames[idx]) ? ` → ${escHtml(contract.frames[idx])}` : '';
+          lines.push({ html: `<strong>emit</strong> [Payload:${escHtml(p)}]${frame}` });
+        });
+        if (!lines.length) {
+          lines.push({ html: 'All guards passed (no service calls or payloads declared).' });
+        }
+        appendTrace('ok', eventRef, contract, lines);
+        showToast(`→ ${eventRef}`);
+      });
+    });
+  </script>
+</body>
+</html>

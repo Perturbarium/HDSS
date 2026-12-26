@@ -1,0 +1,20 @@
+# Service Mesh xDS Wire Plane
+<IO:MeshPipe>
+
+@Channel(type: network)
+@Transport(encoding: $Proto, security: mTLS)
+
+::xds_ack         $XdsAckReq         { cluster_name: string, version: string }
+::xds_status_ack  $XdsStatusAck      { cluster_name: string, status: string }
+::traffic_split   $TrafficSplitCmd   { service_name: string, canary_weight: int32 }
+::circuit_breaker $CircuitBreakerCmd { service_name: string }
+
+[Ingress: MeshStream] -> {
+    ::xds_ack -> [ServerEvent:OnXdsAckReceived]
+}
+
+[Egress: MeshStream] -> {
+    [Payload:XdsStatusAck] -> ::xds_status_ack
+    [Payload:TrafficSplitCmd] -> ::traffic_split
+    [Payload:CircuitBreakerCmd] -> ::circuit_breaker
+}

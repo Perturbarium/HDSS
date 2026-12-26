@@ -1,0 +1,23 @@
+# SRE Console — B4 SDN Backbone
+<Surface:NetworkBackbone>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:NetShell] > Stack(V, stretch) {
+    [Region:NetHeader] > Cluster(center) {
+        &title %Text(heading, emphasis: 2) "B4 SDN Backbone & Traffic Eng"
+        &back  !Link(target: <Surface:FleetOverview>) "Fleet"
+    }
+    |
+    [Region:LinkDrainForm] > Stack(V, stretch) {
+        &link_id   !Field(bind: <Domain:NetworkBackbone>.link_id, label: "Backbone Link ID")
+        &ticket_id !Field(bind: <Domain:NetworkBackbone>.ticket_id, label: "Maintenance Ticket")
+        &drain     !DestructiveAction(on: [ClientEvent:RequestLinkDrain]) "Drain Subsea / Fiber Link"
+    }
+    |
+    [Region:NetStatus] > Stack(V) {
+        ? .net_status == <NetStatus:Rerouted> => &rerouted %Alert(warning) "TE paths recomputed around congestion"
+        ? .net_status == <NetStatus:Healthy>  => &healthy %Alert(success) "Backbone links nominal"
+    }
+}

@@ -1,0 +1,22 @@
+# Add friend by email or username
+<Surface:WebChatAddFriend>
+
+@density(comfortable)
+
+[Region:AddFriendShell] > Stack(V, center, stretch) {
+    [Region:Header] > Stack(V) {
+        &title %Text(heading, emphasis: 2) "Add Friend"
+    }
+    |
+    [Region:Form] > Stack(V, stretch) {
+        &friend_query !Field(bind: <Domain:WebChatSystem>.friend_query, label: "Email or username")
+        &submit       !PrimaryAction(on: [ClientEvent:RequestAddFriend]) "Add"
+        &back         !Link(target: <Surface:WebChatMessenger>) "Back to messenger"
+    }
+    |
+    [Region:Feedback] > Stack(V) {
+        ? .friend_status == <ChatStatus:UserNotFound> => &not_found %Alert(danger) "User not found"
+        ? .friend_status == <ChatStatus:Success>      => &added      %Alert(success) "Friend added"
+        ? .friend_status == <ChatStatus:Success>      => &message     !Link(target: <Surface:WebChatDM>) "Send message"
+    }
+}

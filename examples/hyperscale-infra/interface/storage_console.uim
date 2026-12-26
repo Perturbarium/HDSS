@@ -1,0 +1,24 @@
+# SRE Console — Distributed Storage
+<Surface:StorageConsole>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:StorageShell] > Stack(V, stretch) {
+    [Region:StorageHeader] > Cluster(center) {
+        &title %Text(heading, emphasis: 2) "Storage Quorum & Rebalance"
+        &back  !Link(target: <Surface:FleetOverview>) "Fleet"
+    }
+    |
+    [Region:RebalanceForm] > Stack(V, stretch) {
+        &shard_id    !Field(bind: <Domain:DistributedStorage>.shard_id, label: "Shard ID")
+        &target_zone !Field(bind: <Domain:DistributedStorage>.target_zone, label: "Target Zone")
+        &move        !PrimaryAction(on: [ClientEvent:RequestShardRebalance]) "Move Replica"
+    }
+    |
+    [Region:QuorumStatus] > Stack(V) {
+        ? .storage_status == <StorageStatus:Committed>  => &committed %Alert(success) "Quorum committed"
+        ? .storage_status == <StorageStatus:QuorumLost> => &lost %Alert(danger) "Quorum lost"
+        ? .storage_status == <StorageStatus:NotLeader>  => &notleader %Alert(warning) "Redirected to leader"
+    }
+}

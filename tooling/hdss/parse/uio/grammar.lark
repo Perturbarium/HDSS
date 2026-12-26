@@ -1,0 +1,54 @@
+%import common.WS
+%import common.NEWLINE
+%ignore WS
+%ignore COMMENT
+
+COMMENT: /#[^\n]*/
+
+?start: item*
+
+?item: io_decl
+     | directive
+     | frame_schema
+     | junction
+
+io_decl: "<IO:" NAME ">"
+
+directive: "@" IDENT "(" arg_list? ")"
+
+frame_schema: frame_id schema_name schema_body?
+frame_id: "::" FRAME_ID
+FRAME_ID: /[A-Za-z0-9_]+/
+schema_name: "$" NAME
+schema_body: base_body overload_add*
+base_body: "{" schema_fields "}" -> base_body_plain
+         | "{" directive schema_fields "}" -> base_body_directive
+overload_add: "<" "{" schema_fields "}"
+schema_fields: schema_field ("," schema_field)*
+schema_field: NAME ":" TYPE
+TYPE: /[a-z0-9_]+/
+
+junction: junction_header route_block
+junction_header: "[" JUNCTION_TYPE ":" NAME "]" "->"
+JUNCTION_TYPE: "Ingress" | "Egress"
+route_block: "{" route* "}"
+route: ingress_route | egress_route
+ingress_route: frame_id "->" logic_event_ref
+egress_route: payload_ref "->" frame_id
+event_ref: payload_ref | server_event | client_event | logic_event
+logic_event_ref: server_event | client_event | logic_event
+logic_event: "[Event:" NAME "]"
+payload_ref: "[Payload:" NAME "]"
+server_event: "[ServerEvent:" NAME "]"
+client_event: "[ClientEvent:" NAME "]"
+
+arg_list: arg ("," arg)*
+?arg: arg_value -> positional_arg
+    | IDENT ":" arg_value -> named_arg
+arg_value: STRING | BARE_VALUE | schema_ref | ONTOLOGY
+BARE_VALUE: /[^,)]+/
+schema_ref: "$" NAME
+ONTOLOGY: "<" /[^>]+/ ">"
+STRING: /"[^"]*"/
+IDENT: /[A-Za-z_][A-Za-z0-9_]*/
+NAME: /[A-Za-z_][A-Za-z0-9_]*/

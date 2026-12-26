@@ -1,0 +1,21 @@
+# Create a new group chat
+<Surface:WebChatNewGroup>
+
+@density(comfortable)
+
+[Region:GroupShell] > Stack(V, center, stretch) {
+    [Region:Header] > Stack(V) {
+        &title %Text(heading, emphasis: 2) "New Group Chat"
+    }
+    |
+    [Region:Form] > Stack(V, stretch) {
+        &group_name !Field(bind: <Domain:WebChatSystem>.group_name, label: "Group name")
+        &submit     !PrimaryAction(on: [ClientEvent:RequestCreateGroup]) "Create"
+        &back       !Link(target: <Surface:WebChatMessenger>) "Back to messenger"
+    }
+    |
+    [Region:Feedback] > Stack(V) {
+        ? .group_status == <ChatStatus:Success> => &created   %Alert(success) "Group created"
+        ? .group_status == <ChatStatus:Success> => &open_chat !Link(target: <Surface:WebChatGroupChat>) "Open group chat"
+    }
+}

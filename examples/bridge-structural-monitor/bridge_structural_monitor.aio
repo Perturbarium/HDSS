@@ -1,0 +1,174 @@
+<<<HDSS/RECORD>>>
+path: @manifest
+subset: manifest
+encoding: source
+digest: sha256:3719d9c320b11fce5bdcb3962173f38f20d83ee8e09d70650de69e02dc700e6d
+<<<HDSS/BODY>>>
+aio_version: 1
+hdss_spec_version: 0.5.0
+package_id: urn:hdss:example:bridge-structural-monitor@0.5.0
+created_at: 2026-12-26T19:17:38Z
+root_digest: sha256:0c83b2e42582161a10d18d24e2733d4577e163a23d755e4ea7cae40433fbf30b
+
+member: logic/bridge_shm.ulm
+member: io/bridge_bus.uio
+member: interface/bridge_console.uim
+member: presentation.yaml
+member: environment.schema.yaml
+
+domain: BridgeShm
+surface: BridgeControlConsole
+io_namespace: BridgeBus
+entity: CriticalLoad
+entity: Safe
+digest: logic/bridge_shm.ulm sha256:a4a26bba453fd4bdfaed8e852b0bb4591145221c833dfd5479a67e25278cd2e2
+digest: io/bridge_bus.uio sha256:d3a76bb136215c2a4b13fa22e052dae660536ea2aef25bff47a0858614218b57
+digest: interface/bridge_console.uim sha256:3c8ab03bcfd0c8a721730c4be228d9acf717b71d7c8cb1fd8955b36c1427ac07
+digest: presentation.yaml sha256:e75165c619899b5b21f9fdb107eabe705bd3f53aa668941346f38e638a3ebeca
+digest: environment.schema.yaml sha256:60820958b4d544c858ef11b66bf351e9b25c7bb8cad03a6fc07827eac5167340
+
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: logic/bridge_shm.ulm
+subset: ulm
+grammar: ulm/1
+encoding: source
+digest: sha256:a4a26bba453fd4bdfaed8e852b0bb4591145221c833dfd5479a67e25278cd2e2
+<<<HDSS/BODY>>>
+# Cable-Stayed Bridge Structural Health Monitoring
+<Domain:BridgeShm>
+
+[ServerEvent:OnStrainSampleReceived] -> {
+    ? .span_id != ""
+    ? .microstrain != ""
+} => {
+    ? <Service:ModalAnalyzer>.EvaluateLoad(.span_id, .microstrain, .wind_mps) -> $struct
+
+    $struct.exceeded == true {
+        ! <Service:DamperControl>.EngageTunedMass(.span_id)
+        ! <Service:TrafficInterlock>.DropBarrier(.span_id)
+        ! <IO:BridgeEgress>.Emit([Payload:SpanAlert(SpanId: .span_id, Status: <BridgeStatus:CriticalLoad>)])
+        exit
+    }
+
+    ! <IO:BridgeEgress>.Emit([Payload:SpanAlert(SpanId: .span_id, Status: <BridgeStatus:Safe>)])
+}
+
+[ClientEvent:RequestLaneClosure] -> {
+    ? .span_id != ""
+    ? .reason != ""
+} => {
+    ! <Service:TrafficInterlock>.DropBarrier(.span_id)
+    ! <IO:BridgeEgress>.Emit([Payload:LaneClosureCmd(SpanId: .span_id, Reason: .reason)])
+}
+
+[ClientEvent:EngageWindDamping] -> {
+    ? .span_id != ""
+    ? .damping_pct != ""
+} => {
+    ! <Service:DamperControl>.SetDampingRatio(.span_id, .damping_pct)
+    ! <IO:BridgeEgress>.Emit([Payload:DamperCmd(SpanId: .span_id, DampingPct: .damping_pct)])
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: io/bridge_bus.uio
+subset: uio
+grammar: uio/1
+encoding: source
+digest: sha256:d3a76bb136215c2a4b13fa22e052dae660536ea2aef25bff47a0858614218b57
+<<<HDSS/BODY>>>
+# Bridge Structural Sensor Fieldbus
+<IO:BridgeBus>
+
+@Channel(type: bus)
+@Transport(encoding: $Modbus, security: crc16)
+
+::strain_sample $StrainSample   { span_id: string, microstrain: float, wind_mps: float }
+::span_alert    $SpanAlert      { span_id: string, status: string }
+::lane_closure  $LaneClosureCmd { span_id: string, reason: string }
+::damper_cmd    $DamperCmd      { span_id: string, damping_pct: int32 }
+
+[Ingress: FieldBus] -> {
+    ::strain_sample -> [ServerEvent:OnStrainSampleReceived]
+}
+
+[Egress: FieldBus] -> {
+    [Payload:SpanAlert] -> ::span_alert
+    [Payload:LaneClosureCmd] -> ::lane_closure
+    [Payload:DamperCmd] -> ::damper_cmd
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: interface/bridge_console.uim
+subset: uim
+grammar: uim/1
+encoding: source
+digest: sha256:3c8ab03bcfd0c8a721730c4be228d9acf717b71d7c8cb1fd8955b36c1427ac07
+<<<HDSS/BODY>>>
+# Civil Structural Engineering Console
+<Surface:BridgeControlConsole>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:BridgeShell] > Stack(V, stretch) {
+    [Region:BridgeHeader] > Cluster(center) {
+        &brand %Icon(brand, size: 2)
+        &title %Text(heading, emphasis: 2) "Bridge Structural Monitor"
+    }
+    |
+    [Region:ClosureForm] > Stack(V, stretch) {
+        &span_id !Field(bind: <Domain:BridgeShm>.span_id, label: "Span ID (e.g. MAIN-WEST)")
+        &reason  !Field(bind: <Domain:BridgeShm>.reason, label: "Closure Reason")
+        &close   !DestructiveAction(on: [ClientEvent:RequestLaneClosure]) "Close Span & Drop Barriers"
+    }
+    |
+    [Region:DamperForm] > Stack(V, stretch) {
+        &damping_pct !Field(bind: <Domain:BridgeShm>.damping_pct, label: "TMD Damping Ratio (%)")
+        &engage      !PrimaryAction(on: [ClientEvent:EngageWindDamping]) "Engage Tuned Mass Damper"
+    }
+    |
+    [Region:BridgeStatusPanel] > Stack(V) {
+        ? .bridge_status == <BridgeStatus:CriticalLoad> => &crit %Alert(danger) "Critical resonance — barrier closed"
+        ? .bridge_status == <BridgeStatus:Safe>         => &safe %Alert(success) "Modal strain within design envelope"
+    }
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: presentation.yaml
+subset: manifest
+grammar: manifest/1
+kind: presentation
+encoding: source
+digest: sha256:e75165c619899b5b21f9fdb107eabe705bd3f53aa668941346f38e638a3ebeca
+<<<HDSS/BODY>>>
+presentation_tokens:
+  density:
+    compact:     { spacing_unit: 4, type_scale: 0.9 }
+    comfortable: { spacing_unit: 8, type_scale: 1.0 }
+  roles:
+    PrimaryAction:     { fill: $accent, emphasis: 2 }
+    DestructiveAction: { fill: $danger, emphasis: 2 }
+    Field:             { border: $surface-border, padding: $spacing-2 }
+  surfaces:
+    BridgeControlConsole: { background: $surface-primary, max_width: "70%" }
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: environment.schema.yaml
+subset: manifest
+grammar: manifest/1
+kind: environment_schema
+encoding: source
+digest: sha256:60820958b4d544c858ef11b66bf351e9b25c7bb8cad03a6fc07827eac5167340
+<<<HDSS/BODY>>>
+infrastructure_bindings:
+  - ontology: "<Service:ModalAnalyzer>"
+    provider_kind: fft_strain_processor
+    required: true
+  - ontology: "<Service:DamperControl>"
+    provider_kind: tuned_mass_actuator
+    required: true
+  - ontology: "<Service:TrafficInterlock>"
+    provider_kind: plc_barrier_relay
+    required: true
+<<<HDSS/END>>>

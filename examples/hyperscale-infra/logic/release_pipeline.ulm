@@ -1,0 +1,33 @@
+# Hermetic CI/CD Release Pipeline & Canary Rollback
+<Domain:ReleasePipeline>
+
+[ServerEvent:OnCanaryReportReceived] -> {
+    ? .release_id != ""
+    ? .error_delta != ""
+} => {
+    ? <Service:RolloutOrchestrator>.EvaluateCanary(.release_id, .error_delta) -> $canary
+
+    $canary.regressed == true {
+        ! <Service:RolloutOrchestrator>.Rollback(.release_id)
+        ! <IO:ReleaseEgress>.SendAck([Payload:CanaryVerdictAck(ReleaseId: .release_id, Status: <ReleaseStatus:RolledBack>)])
+        exit
+    }
+
+    ! <IO:ReleaseEgress>.SendAck([Payload:CanaryVerdictAck(ReleaseId: .release_id, Status: <ReleaseStatus:Approved>)])
+}
+
+[ClientEvent:PromoteRelease] -> {
+    ? .release_id != ""
+    ? .target_stage != ""
+} => {
+    ! <Service:RolloutOrchestrator>.Promote(.release_id, .target_stage)
+    ! <IO:ReleaseEgress>.SendCmd([Payload:PromoteReleaseCmd(ReleaseId: .release_id, TargetStage: .target_stage)])
+}
+
+[ClientEvent:AbortAndRollback] -> {
+    ? .release_id != ""
+    ? .reason != ""
+} => {
+    ! <Service:RolloutOrchestrator>.Rollback(.release_id)
+    ! <IO:ReleaseEgress>.SendCmd([Payload:RollbackCmd(ReleaseId: .release_id, Reason: .reason)])
+}

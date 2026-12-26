@@ -1,0 +1,31 @@
+# Zero-Trust Identity, Workload IAM & Break-Glass Elevation
+<Domain:IdentityIam>
+
+[ServerEvent:OnAccessRequestReceived] -> {
+    ? .principal != ""
+    ? .resource != ""
+} => {
+    ? <Service:IamPolicyEngine>.Evaluate(.principal, .resource) -> $decision
+
+    $decision.allowed == false {
+        ! <IO:IamEgress>.SendAck([Payload:AccessDecisionAck(Principal: .principal, Status: <IamStatus:Denied>)])
+        exit
+    }
+
+    ! <IO:IamEgress>.SendAck([Payload:AccessDecisionAck(Principal: .principal, Status: <IamStatus:Granted>)])
+}
+
+[ClientEvent:RequestBreakGlass] -> {
+    ? .principal != ""
+    ? .justification != ""
+} => {
+    ! <Service:IamPolicyEngine>.GrantTemporaryRole(.principal, .justification)
+    ! <IO:IamEgress>.SendCmd([Payload:BreakGlassCmd(Principal: .principal, Justification: .justification)])
+}
+
+[ClientEvent:RevokePrincipalTokens] -> {
+    ? .principal != ""
+} => {
+    ! <Service:IamPolicyEngine>.RevokeAllSessions(.principal)
+    ! <IO:IamEgress>.SendCmd([Payload:RevokeTokensCmd(Principal: .principal)])
+}

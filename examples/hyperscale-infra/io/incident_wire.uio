@@ -1,0 +1,20 @@
+# Incident Command Wire Plane
+<IO:IncidentPipe>
+
+@Channel(type: network)
+@Transport(encoding: $Proto, security: mTLS)
+
+::incident_page   $IncidentPageReq    { incident_id: string, severity: string }
+::incident_ack    $IncidentStatusAck  { incident_id: string, status: string }
+::declare_inc     $DeclareIncidentCmd { title: string, severity: string }
+::resolve_inc     $ResolveIncidentCmd { incident_id: string, summary: string }
+
+[Ingress: IncidentStream] -> {
+    ::incident_page -> [ServerEvent:OnIncidentPaged]
+}
+
+[Egress: IncidentStream] -> {
+    [Payload:IncidentStatusAck] -> ::incident_ack
+    [Payload:DeclareIncidentCmd] -> ::declare_inc
+    [Payload:ResolveIncidentCmd] -> ::resolve_inc
+}

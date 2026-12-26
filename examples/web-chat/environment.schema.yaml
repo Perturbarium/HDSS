@@ -1,0 +1,14 @@
+# Agnostic environment slot declarations — no secrets.
+# Bind concrete values at emit time via environment.sealed.yaml.
+infrastructure_bindings:
+  - ontology: "<Service:Database>"
+    provider_kind: postgres
+    required: true
+
+  - ontology: "<Service:Crypto>"
+    provider_kind: argon2id
+    required: true
+
+  - ontology: "<Service:SessionManager>"
+    provider_kind: jwt
+    required: true

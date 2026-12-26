@@ -1,0 +1,10 @@
+infrastructure_bindings:
+  - ontology: "<Service:ThermalGuard>"
+    provider_kind: ntc_adc_monitor
+    required: true
+  - ontology: "<Service:MosfetDriver>"
+    provider_kind: high_side_contactor
+    required: true
+  - ontology: "<Service:CellBalancer>"
+    provider_kind: passive_bleed_array
+    required: true

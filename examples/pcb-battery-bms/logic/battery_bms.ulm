@@ -1,0 +1,39 @@
+# Battery Management System (BMS) PCB Control Logic
+<Domain:BatteryBms>
+
+[ServerEvent:OnCellTelemetryReceived] -> {
+    ? .pack_id != ""
+    ? .max_temp_c != ""
+} => {
+    ? <Service:ThermalGuard>.CheckLimits(.pack_id, .max_temp_c, .min_cell_mv) -> $safety
+
+    $safety.overtemp == true {
+        ! <Service:MosfetDriver>.OpenMainContactor(.pack_id)
+        ! <IO:BmsEgress>.SendCan([Payload:BmsFaultFrame(PackId: .pack_id, Status: <BmsStatus:ThermalCutoff>, TempC: .max_temp_c)])
+        exit
+    }
+
+    $safety.imbalanced == true {
+        ! <Service:CellBalancer>.EnableBleed(.pack_id, .min_cell_mv)
+        ! <IO:BmsEgress>.SendCan([Payload:BmsFaultFrame(PackId: .pack_id, Status: <BmsStatus:Balancing>, TempC: .max_temp_c)])
+        exit
+    }
+
+    ! <IO:BmsEgress>.SendCan([Payload:BmsFaultFrame(PackId: .pack_id, Status: <BmsStatus:Nominal>, TempC: .max_temp_c)])
+}
+
+[ClientEvent:RequestManualCutoff] -> {
+    ? .pack_id != ""
+    ? .operator_code != ""
+} => {
+    ! <Service:MosfetDriver>.OpenMainContactor(.pack_id)
+    ! <IO:BmsEgress>.SendCan([Payload:ManualCutoffCmd(PackId: .pack_id, OperatorCode: .operator_code)])
+}
+
+[ClientEvent:StartCellBalance] -> {
+    ? .pack_id != ""
+    ? .target_mv != ""
+} => {
+    ! <Service:CellBalancer>.StartCycle(.pack_id, .target_mv)
+    ! <IO:BmsEgress>.SendCan([Payload:BalanceCmd(PackId: .pack_id, TargetMv: .target_mv)])
+}

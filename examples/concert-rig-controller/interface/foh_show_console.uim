@@ -1,0 +1,28 @@
+# Front-of-House Show Control Surface
+<Surface:FohShowConsole>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:FohShell] > Stack(V, stretch) {
+    [Region:FohHeader] > Cluster(center) {
+        &brand %Icon(brand, size: 2)
+        &title %Text(heading, emphasis: 2) "FOH Audio & Lighting Rig"
+    }
+    |
+    [Region:CuePanel] > Stack(V, stretch) {
+        &cue_number !Field(bind: <Domain:ConcertRig>.cue_number, label: "DMX Cue Number")
+        &fade_ms    !Field(bind: <Domain:ConcertRig>.fade_ms, label: "Fade Time (ms)")
+        &fire       !PrimaryAction(on: [ClientEvent:FireLightingCue]) "Fire Lighting Cue"
+    }
+    |
+    [Region:SafetyPanel] > Stack(V, stretch) {
+        &rack_id !Field(bind: <Domain:ConcertRig>.rack_id, label: "Amp Rack ID")
+        &house   !DestructiveAction(on: [ClientEvent:TriggerHouseLights]) "Emergency House Lights Full"
+    }
+    |
+    [Region:RigStatusPanel] > Stack(V) {
+        ? .rig_state == <RigState:LimiterTripped> => &lim %Alert(danger) "DSP brickwall limiter engaged"
+        ? .rig_state == <RigState:ShowReady>      => &ok %Alert(success) "Racks nominal — show ready"
+    }
+}

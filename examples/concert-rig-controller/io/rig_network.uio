@@ -1,0 +1,20 @@
+# Arena Show Network — sACN DMX / OSC Audio Control
+<IO:RigNetwork>
+
+@Channel(type: network)
+@Transport(encoding: $OSC, security: vlan_isolated)
+
+::amp_peak     $AmpPeakTelemetry { rack_id: string, db_peak: float, temp_c: float }
+::rig_status   $RigStatus        { rack_id: string, status: string }
+::dmx_cue      $DmxCueCmd        { cue_number: string, fade_ms: int32 }
+::house_lights $HouseLightsCmd   { rack_id: string }
+
+[Ingress: ShowNet] -> {
+    ::amp_peak -> [ServerEvent:OnAmpPeakTelemetry]
+}
+
+[Egress: ShowNet] -> {
+    [Payload:RigStatus] -> ::rig_status
+    [Payload:DmxCueCmd] -> ::dmx_cue
+    [Payload:HouseLightsCmd] -> ::house_lights
+}

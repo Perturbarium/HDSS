@@ -1,0 +1,18 @@
+# B4 Backbone SDN Wire Plane
+<IO:BackbonePipe>
+
+@Channel(type: network)
+@Transport(encoding: $Proto, security: mTLS)
+
+::link_telemetry $LinkTelemetryReq { link_id: string, utilization_pct: float }
+::te_path_ack    $TePathAck        { link_id: string, status: string }
+::link_drain     $LinkDrainCmd     { link_id: string, ticket_id: string }
+
+[Ingress: BackboneStream] -> {
+    ::link_telemetry -> [ServerEvent:OnLinkTelemetryReceived]
+}
+
+[Egress: BackboneStream] -> {
+    [Payload:TePathAck] -> ::te_path_ack
+    [Payload:LinkDrainCmd] -> ::link_drain
+}

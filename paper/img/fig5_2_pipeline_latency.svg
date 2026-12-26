@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="380" viewBox="0 0 860 380" font-family="system-ui, -apple-system, sans-serif">
+<rect width="860" height="380" fill="#ffffff"/>
+<text x="70" y="26" font-size="15" font-weight="700" fill="#0f172a">HDSS Pipeline Wall-Clock Latency (Milliseconds)</text>
+<text x="16" y="170.0" font-size="11" fill="#475569" transform="rotate(-90 16 170.0)" text-anchor="middle">Milliseconds</text>
+<line x1="70" y1="288.0" x2="836" y2="288.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="62" y="292.0" font-size="10" fill="#64748b" text-anchor="end">0</text>
+<line x1="70" y1="229.0" x2="836" y2="229.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="62" y="233.0" font-size="10" fill="#64748b" text-anchor="end">24</text>
+<line x1="70" y1="170.0" x2="836" y2="170.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="62" y="174.0" font-size="10" fill="#64748b" text-anchor="end">48</text>
+<line x1="70" y1="111.0" x2="836" y2="111.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="62" y="115.0" font-size="10" fill="#64748b" text-anchor="end">73</text>
+<line x1="70" y1="52.0" x2="836" y2="52.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="62" y="56.0" font-size="10" fill="#64748b" text-anchor="end">97</text>
+<rect x="762.0" y="15" width="10" height="10" rx="2" fill="#10b981"/>
+<text x="776.0" y="24" font-size="11" fill="#334155">unminify</text>
+<rect x="714.0" y="15" width="10" height="10" rx="2" fill="#6366f1"/>
+<text x="728.0" y="24" font-size="11" fill="#334155">pack</text>
+<rect x="562.0" y="15" width="10" height="10" rx="2" fill="#0ea5e9"/>
+<text x="576.0" y="24" font-size="11" fill="#334155">lint --strict (mean)</text>
+<rect x="81.9" y="248.4" width="22.0" height="39.6" rx="2" fill="#0ea5e9"/>
+<rect x="105.9" y="233.5" width="22.0" height="54.5" rx="2" fill="#6366f1"/>
+<rect x="129.9" y="280.4" width="22.0" height="7.6" rx="2" fill="#10b981"/>
+<text x="117.9" y="302.0" font-size="10" fill="#334155" text-anchor="end" transform="rotate(-28 117.9 302.0)">web-chat</text>
+<rect x="177.6" y="177.2" width="22.0" height="110.8" rx="2" fill="#0ea5e9"/>
+<rect x="201.6" y="77.3" width="22.0" height="210.7" rx="2" fill="#6366f1"/>
+<rect x="225.6" y="244.9" width="22.0" height="43.1" rx="2" fill="#10b981"/>
+<text x="213.6" y="302.0" font-size="10" fill="#334155" text-anchor="end" transform="rotate(-28 213.6 302.0)">hyperscale-infra</text>
+<rect x="273.4" y="273.4" width="22.0" height="14.6" rx="2" fill="#0ea5e9"/>
+<rect x="297.4" y="262.2" width="22.0" height="25.8" rx="2" fill="#6366f1"/>
+<rect x="321.4" y="285.1" width="22.0" height="2.9" rx="2" fill="#10b981"/>
+<text x="309.4" y="302.0" font-size="10" fill="#334155" text-anchor="end" transform="rotate(-28 309.4 302.0)">pcb-battery-bms</text>
+<rect x="369.1" y="273.8" width="22.0" height="14.2" rx="2" fill="#0ea5e9"/>
+<rect x="393.1" y="263.1" width="22.0" height="24.9" rx="2" fill="#6366f1"/>
+<rect x="417.1" y="285.3" width="22.0" height="2.7" rx="2" fill="#10b981"/>
+<text x="405.1" y="302.0" font-size="10" fill="#334155" text-anchor="end" transform="rotate(-28 405.1 302.0)">bridge-structural-monitor</text>
+<rect x="464.9" y="273.1" width="22.0" height="14.9" rx="2" fill="#0ea5e9"/>
+<rect x="488.9" y="262.3" width="22.0" height="25.7" rx="2" fill="#6366f1"/>
+<rect x="512.9" y="285.2" width="22.0" height="2.8" rx="2" fill="#10b981"/>
+<text x="500.9" y="302.0" font-size="10" fill="#334155" text-anchor="end" transform="rotate(-28 500.9 302.0)">infusion-pump-controller</text>
+<rect x="560.6" y="273.8" width="22.0" height="14.2" rx="2" fill="#0ea5e9"/>
+<rect x="584.6" y="263.2" width="22.0" height="24.8" rx="2" fill="#6366f1"/>
+<rect x="608.6" y="285.3" width="22.0" height="2.7" rx="2" fill="#10b981"/>
+<text x="596.6" y="302.0" font-size="10" fill="#334155" text-anchor="end" transform="rotate(-28 596.6 302.0)">orbital-thruster-gnc</text>
+<rect x="656.4" y="273.3" width="22.0" height="14.7" rx="2" fill="#0ea5e9"/>
+<rect x="680.4" y="262.4" width="22.0" height="25.6" rx="2" fill="#6366f1"/>
+<rect x="704.4" y="285.3" width="22.0" height="2.7" rx="2" fill="#10b981"/>
+<text x="692.4" y="302.0" font-size="10" fill="#334155" text-anchor="end" transform="rotate(-28 692.4 302.0)">precision-greenhouse</text>
+<rect x="752.1" y="274.6" width="22.0" height="13.4" rx="2" fill="#0ea5e9"/>
+<rect x="776.1" y="265.1" width="22.0" height="22.9" rx="2" fill="#6366f1"/>
+<rect x="800.1" y="285.3" width="22.0" height="2.7" rx="2" fill="#10b981"/>
+<text x="788.1" y="302.0" font-size="10" fill="#334155" text-anchor="end" transform="rotate(-28 788.1 302.0)">concert-rig-controller</text>
+<line x1="70" y1="288" x2="836" y2="288" stroke="#94a3b8" stroke-width="1"/>
+</svg>

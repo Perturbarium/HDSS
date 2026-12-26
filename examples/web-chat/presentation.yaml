@@ -1,0 +1,22 @@
+presentation_tokens:
+  density:
+    compact:     { spacing_unit: 4, type_scale: 0.9 }
+    comfortable: { spacing_unit: 8, type_scale: 1.0 }
+
+  emphasis:
+    1: body
+    2: heading
+    3: display
+
+  roles:
+    PrimaryAction:     { fill: $accent, emphasis: 2 }
+    DestructiveAction: { fill: $danger, emphasis: 2 }
+    Field:             { border: $surface-border, padding: $spacing-2 }
+
+  surfaces:
+    WebChatLogin:       { background: $surface-primary, max_width: "60%" }
+    WebChatMessenger:   { background: $surface-primary, max_width: "60%" }
+    WebChatDM:          { background: $surface-primary, max_width: "70%" }
+    WebChatGroupChat:   { background: $surface-primary, max_width: "70%" }
+    WebChatAddFriend:   { background: $surface-primary, max_width: "60%" }
+    WebChatNewGroup:    { background: $surface-primary, max_width: "60%" }

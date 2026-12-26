@@ -1,0 +1,13 @@
+infrastructure_bindings:
+  - ontology: "<Service:OcclusionDetector>"
+    provider_kind: piezoresistive_pressure
+    required: true
+  - ontology: "<Service:MotorValve>"
+    provider_kind: stepper_peristaltic
+    required: true
+  - ontology: "<Service:NurseCall>"
+    provider_kind: hl7_alarm_gateway
+    required: true
+  - ontology: "<Service:DrugLibrary>"
+    provider_kind: hospital_formulary_db
+    required: true

@@ -1,0 +1,24 @@
+# Grower Operations Console
+<Surface:GreenhouseConsole>
+
+@density(comfortable)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:GrowShell] > Stack(V, stretch) {
+    [Region:GrowHeader] > Cluster(center) {
+        &brand %Icon(brand, size: 2)
+        &title %Text(heading, emphasis: 2) "Precision Greenhouse"
+    }
+    |
+    [Region:DosingForm] > Stack(V, stretch) {
+        &zone_id   !Field(bind: <Domain:GreenhouseCtrl>.zone_id, label: "Zone ID (e.g. BAY-03)")
+        &ec_target !Field(bind: <Domain:GreenhouseCtrl>.ec_target, label: "Target EC (mS/cm)")
+        &dose      !PrimaryAction(on: [ClientEvent:RunFertigationPulse]) "Run Fertigation Pulse"
+        &shade     !DestructiveAction(on: [ClientEvent:CloseBlackoutShade]) "Deploy Blackout Shade"
+    }
+    |
+    [Region:GrowStatusPanel] > Stack(V) {
+        ? .grow_status == <GrowStatus:Misting> => &mist %Alert(info) "High-pressure fogger active"
+        ? .grow_status == <GrowStatus:Optimal> => &opt %Alert(success) "VPD and CO2 in target band"
+    }
+}

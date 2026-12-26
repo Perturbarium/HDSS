@@ -1,0 +1,29 @@
+# BMS PCB Bench Console
+<Surface:BmsBenchConsole>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:BmsShell] > Stack(V, stretch) {
+    [Region:BmsHeader] > Cluster(center) {
+        &brand %Icon(brand, size: 2)
+        &title %Text(heading, emphasis: 2) "BMS PCB Bench Console"
+    }
+    |
+    [Region:CutoffPanel] > Stack(V, stretch) {
+        &pack_id       !Field(bind: <Domain:BatteryBms>.pack_id, label: "Pack ID (e.g. PACK-01)")
+        &operator_code !Field(bind: <Domain:BatteryBms>.operator_code, mask: true, label: "Operator PIN")
+        &cutoff        !DestructiveAction(on: [ClientEvent:RequestManualCutoff]) "Open Main Contactor"
+    }
+    |
+    [Region:BalancePanel] > Stack(V, stretch) {
+        &target_mv !Field(bind: <Domain:BatteryBms>.target_mv, label: "Target Cell Voltage (mV)")
+        &balance   !PrimaryAction(on: [ClientEvent:StartCellBalance]) "Start Passive Balancing"
+    }
+    |
+    [Region:BmsStatusPanel] > Stack(V) {
+        ? .bms_status == <BmsStatus:ThermalCutoff> => &cut %Alert(danger) "Thermal cutoff — contactor open"
+        ? .bms_status == <BmsStatus:Balancing>     => &bal %Alert(warning) "Cell bleed resistors active"
+        ? .bms_status == <BmsStatus:Nominal>       => &nom %Alert(success) "Pack voltage & temp nominal"
+    }
+}

@@ -1,0 +1,20 @@
+# Bridge Structural Sensor Fieldbus
+<IO:BridgeBus>
+
+@Channel(type: bus)
+@Transport(encoding: $Modbus, security: crc16)
+
+::strain_sample $StrainSample   { span_id: string, microstrain: float, wind_mps: float }
+::span_alert    $SpanAlert      { span_id: string, status: string }
+::lane_closure  $LaneClosureCmd { span_id: string, reason: string }
+::damper_cmd    $DamperCmd      { span_id: string, damping_pct: int32 }
+
+[Ingress: FieldBus] -> {
+    ::strain_sample -> [ServerEvent:OnStrainSampleReceived]
+}
+
+[Egress: FieldBus] -> {
+    [Payload:SpanAlert] -> ::span_alert
+    [Payload:LaneClosureCmd] -> ::lane_closure
+    [Payload:DamperCmd] -> ::damper_cmd
+}

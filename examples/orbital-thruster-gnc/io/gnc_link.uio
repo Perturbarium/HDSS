@@ -1,0 +1,20 @@
+# Spacecraft GNC Radio Link (CCSDS)
+<IO:GncLink>
+
+@Channel(type: signal)
+@Transport(encoding: $CCSDS, security: aes256_gcm)
+
+::star_frame    $StarTrackerFrame  { craft_id: string, attitude_err_deg: float, sun_angle_deg: float }
+::att_telemetry $AttitudeTelemetry { craft_id: string, status: string }
+::deltav_burn   $DeltaVBurnCmd     { craft_id: string, axis: string, burn_ms: int32 }
+::safe_mode     $SafeModeCmd       { craft_id: string }
+
+[Ingress: RadioDownlink] -> {
+    ::star_frame -> [ServerEvent:OnStarTrackerFrame]
+}
+
+[Egress: RadioUplink] -> {
+    [Payload:AttitudeTelemetry] -> ::att_telemetry
+    [Payload:DeltaVBurnCmd] -> ::deltav_burn
+    [Payload:SafeModeCmd] -> ::safe_mode
+}

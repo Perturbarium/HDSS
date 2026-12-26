@@ -1,0 +1,31 @@
+# Global Cache, CDN Invalidation & Pub/Sub Dead-Letter Replay
+<Domain:CacheQueue>
+
+[ServerEvent:OnQueueLagReceived] -> {
+    ? .topic != ""
+    ? .lag_messages != ""
+} => {
+    ? <Service:QueueBroker>.CheckBackpressure(.topic, .lag_messages) -> $qstate
+
+    $qstate.overloaded == true {
+        ! <IO:CacheEgress>.SendAck([Payload:QueueLagAck(Topic: .topic, Status: <QueueStatus:Backpressure>)])
+        exit
+    }
+
+    ! <IO:CacheEgress>.SendAck([Payload:QueueLagAck(Topic: .topic, Status: <QueueStatus:Nominal>)])
+}
+
+[ClientEvent:ReplayDeadLetters] -> {
+    ? .topic != ""
+    ? .max_batch != ""
+} => {
+    ! <Service:QueueBroker>.ReplayDlq(.topic, .max_batch)
+    ! <IO:CacheEgress>.SendCmd([Payload:DlqReplayCmd(Topic: .topic, MaxBatch: .max_batch)])
+}
+
+[ClientEvent:PurgeCdnPrefix] -> {
+    ? .url_prefix != ""
+} => {
+    ! <Service:EdgeCache>.InvalidatePrefix(.url_prefix)
+    ! <IO:CacheEgress>.SendCmd([Payload:CdnPurgeCmd(UrlPrefix: .url_prefix)])
+}

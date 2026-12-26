@@ -1,0 +1,18 @@
+# Cell Scheduler Wire Plane (Borg-style RPC)
+<IO:SchedulerPipe>
+
+@Channel(type: network)
+@Transport(encoding: $Proto, security: mTLS)
+
+::sched_alloc     $AllocRequest     { job_id: string, cell_id: string, cpu_millicores: int32, mem_mb: int32, priority: int32 }
+::sched_decision  $AllocDecision    { job_id: string, status: string, node_id: string }
+::node_drain      $NodeDrainCmd     { cell_id: string, node_id: string }
+
+[Ingress: SchedStream] -> {
+    ::sched_alloc -> [ServerEvent:OnAllocRequestReceived]
+}
+
+[Egress: SchedStream] -> {
+    [Payload:AllocDecision] -> ::sched_decision
+    [Payload:NodeDrainCmd] -> ::node_drain
+}

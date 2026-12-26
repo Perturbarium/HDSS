@@ -1,0 +1,33 @@
+# Spacecraft Attitude GNC & Thruster Control
+<Domain:OrbitalGnc>
+
+[ServerEvent:OnStarTrackerFrame] -> {
+    ? .craft_id != ""
+    ? .attitude_err_deg != ""
+} => {
+    ? <Service:AttitudeEstimator>.CheckLock(.craft_id, .attitude_err_deg) -> $lock
+
+    $lock.lost == true {
+        ! <Service:ReactionWheels>.EnterSafeSpin(.craft_id)
+        ! <IO:GncEgress>.Downlink([Payload:AttitudeTelemetry(CraftId: .craft_id, Status: <GncStatus:SafeMode>)])
+        exit
+    }
+
+    ! <IO:GncEgress>.Downlink([Payload:AttitudeTelemetry(CraftId: .craft_id, Status: <GncStatus:Locked>)])
+}
+
+[ClientEvent:ExecuteDeltaVBurn] -> {
+    ? .craft_id != ""
+    ? .burn_ms != ""
+    ? .axis != ""
+} => {
+    ! <Service:ThrusterValve>.FirePulse(.craft_id, .axis, .burn_ms)
+    ! <IO:GncEgress>.Uplink([Payload:DeltaVBurnCmd(CraftId: .craft_id, Axis: .axis, BurnMs: .burn_ms)])
+}
+
+[ClientEvent:TriggerSafeMode] -> {
+    ? .craft_id != ""
+} => {
+    ! <Service:ReactionWheels>.EnterSafeSpin(.craft_id)
+    ! <IO:GncEgress>.Uplink([Payload:SafeModeCmd(CraftId: .craft_id)])
+}

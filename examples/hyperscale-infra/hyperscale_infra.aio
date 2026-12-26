@@ -1,0 +1,1467 @@
+<<<HDSS/RECORD>>>
+path: @manifest
+subset: manifest
+encoding: source
+digest: sha256:d5a3b494f92526698431b5d434631820473da2c393b3ed6f82c9cb8245a46302
+<<<HDSS/BODY>>>
+aio_version: 1
+hdss_spec_version: 0.5.0
+package_id: urn:hdss:example:hyperscale-infra@0.5.0
+created_at: 2026-12-26T19:17:37Z
+root_digest: sha256:edb2054ba37fbc667ea7c5fdb9143af5d3cbc1a978b06291900746c6a1348618
+
+member: logic/cache_queue.ulm
+member: logic/cluster_scheduler.ulm
+member: logic/distributed_storage.ulm
+member: logic/edge_security.ulm
+member: logic/global_edge.ulm
+member: logic/identity_iam.ulm
+member: logic/incident_command.ulm
+member: logic/network_backbone.ulm
+member: logic/observability_slo.ulm
+member: logic/release_pipeline.ulm
+member: logic/secrets_kms.ulm
+member: logic/service_mesh.ulm
+member: io/backbone_wire.uio
+member: io/cache_wire.uio
+member: io/edge_security_wire.uio
+member: io/edge_wire.uio
+member: io/iam_wire.uio
+member: io/incident_wire.uio
+member: io/kms_wire.uio
+member: io/mesh_wire.uio
+member: io/release_wire.uio
+member: io/scheduler_wire.uio
+member: io/storage_wire.uio
+member: io/telemetry_wire.uio
+member: interface/cache_queue_console.uim
+member: interface/edge_waf_console.uim
+member: interface/fleet_overview.uim
+member: interface/identity_iam_console.uim
+member: interface/incident_command.uim
+member: interface/network_backbone.uim
+member: interface/observability_console.uim
+member: interface/release_console.uim
+member: interface/scheduler_console.uim
+member: interface/secrets_kms_console.uim
+member: interface/service_mesh_console.uim
+member: interface/storage_console.uim
+member: presentation.yaml
+member: environment.schema.yaml
+
+domain: CacheQueue
+domain: ClusterScheduler
+domain: DistributedStorage
+domain: EdgeSecurity
+domain: GlobalEdge
+domain: IdentityIam
+domain: IncidentCommand
+domain: NetworkBackbone
+domain: ObservabilitySlo
+domain: ReleasePipeline
+domain: SecretsKms
+domain: ServiceMesh
+surface: CacheQueueConsole
+surface: EdgeWafConsole
+surface: FleetOverview
+surface: IdentityIamConsole
+surface: IncidentCommand
+surface: NetworkBackbone
+surface: ObservabilityConsole
+surface: CiCdReleaseConsole
+surface: SchedulerConsole
+surface: SecretsKmsConsole
+surface: ServiceMeshConsole
+surface: StorageConsole
+io_namespace: BackbonePipe
+entity: Active
+entity: Approved
+entity: AttestationFailed
+entity: Attested
+entity: Backpressure
+entity: Blocked
+entity: Committed
+entity: Denied
+entity: Diverged
+entity: Escalated
+entity: Granted
+entity: Healthy
+entity: Mitigated
+entity: Monitoring
+entity: Nominal
+entity: NotLeader
+entity: PreemptedAssigned
+entity: Queued
+entity: QuorumLost
+entity: Rerouted
+entity: RolledBack
+entity: Scheduled
+entity: ShedLoad
+entity: Synced
+digest: logic/cache_queue.ulm sha256:5ea34030dfc1c95c368683935e8744ea181522d71c5186cfa9f65105d418b34c
+digest: logic/cluster_scheduler.ulm sha256:0c66c67bb59ed1984bccf2c5c19e1ece9bf246e40e4446415f91c0e7cd7b227d
+digest: logic/distributed_storage.ulm sha256:70053ed347ac67f9a2b66cd9752f575eea2b1bf18ab3c74aa6e0c7f0f79b5544
+digest: logic/edge_security.ulm sha256:9e1fe86c9079a4a79ca6956dab60f01e9de38176f5fdf2586dc78e848bd0acc9
+digest: logic/global_edge.ulm sha256:687fa831bec7019a66de99dd77a226dbe81fba72c70956f35e516dff9ceb23a8
+digest: logic/identity_iam.ulm sha256:304dad71471f46919ee7a3369a00acf34bbb7b1b80ef579d624364b5cbc4bf00
+digest: logic/incident_command.ulm sha256:4d0f9492f769cfe4c79902b8db9192d768dc60a26a67d6d5fe9dfda8e9ffb42b
+digest: logic/network_backbone.ulm sha256:198c91603beb87c45430e6fbb9571c805b65bac3452728c52d5f00905016b27d
+digest: logic/observability_slo.ulm sha256:55d4aee94df60b6f0e591f49468015fdd2c78bf3298616c118cc8af229e5fdc5
+digest: logic/release_pipeline.ulm sha256:e0f6cc6b1c2a9dbb5e4edf65f511bd09758399474ad62feef4b002c9324dcb99
+digest: logic/secrets_kms.ulm sha256:d8b9f81a7c5a5bd9d2cab2a4885034caa85ea301ff3bc6ee662516f5a03fe855
+digest: logic/service_mesh.ulm sha256:6f5a70047a349e638f0e649b44aaed94a032e4994b829fbeae9ccbdce89feb3b
+digest: io/backbone_wire.uio sha256:dd90b6d1f365f7ad9baa1a4189c995e6ae6da0086ef2e1079c955238807662a4
+digest: io/cache_wire.uio sha256:b3ef14addd7a4fdeb71c78a726d33bb2642f98ed5e963edd962fdbd9f9ad1bdb
+digest: io/edge_security_wire.uio sha256:f3ea11e84c5b1f52307cec6bb9c4546832e87e75dce5b611ae7c9dfe8b0be8f9
+digest: io/edge_wire.uio sha256:83491304b6c63105ed44e1c90f5ecff17aeb00f99b97d462ada6717a697d4804
+digest: io/iam_wire.uio sha256:8b24a740bf0a9596aa7c8be168bae0b58384d72ea83d4b27e16e0fa40be1a71c
+digest: io/incident_wire.uio sha256:874ccfed964196cd6873c5476ea328dc68004ed112787d091878c451f9624953
+digest: io/kms_wire.uio sha256:944b68b6254ec06c9222e03fcfa5f596375bdcd66fa899a7768c5c876cc0946f
+digest: io/mesh_wire.uio sha256:4c64e8f4dd4f038a3e69265fb4c9f8f8520d179ab1d699472cb2aa1dde80cb17
+digest: io/release_wire.uio sha256:bce5e4069dd80111385865416bbbaa62536af2f63500482cb3d418f5bd28fddb
+digest: io/scheduler_wire.uio sha256:5a6139472c221a72fc9c7e17ee1508920b2471dfb9e76a5325f25c9c8dc6c1fd
+digest: io/storage_wire.uio sha256:10d7a144e5ad7b51f6e94410e3df6e9540a66bbafb0760244ce81147b57c23a0
+digest: io/telemetry_wire.uio sha256:7bbdc21a83ed03c78c5cc5bd8152bf6375684b0ffd2d85402c0e6ea685a176ae
+digest: interface/cache_queue_console.uim sha256:4b60f752e5aeab3e24f9b9b983d6c543782916edd353451287eaec4e436e6b0c
+digest: interface/edge_waf_console.uim sha256:51bd68e39de81ac866712c2929965ce21dd02a69e81c034fa849f290c5cc9c5f
+digest: interface/fleet_overview.uim sha256:d47c428a9e00fe23cb630d511391490e86566d09f2dc15c27ab2d2de12d13659
+digest: interface/identity_iam_console.uim sha256:6ded0e241cf90e41d63bb4101e4a6a963709aeffb650ea0312affccd3a73c882
+digest: interface/incident_command.uim sha256:7f5735dcf0361be88a112a1fdebe34b6e5a3f0ee7ac55b2ebb12adaeaca0de0e
+digest: interface/network_backbone.uim sha256:a2259ddb2a6117777279dcaf8e7eba5737c5866bacaccdded367ac7482b976b8
+digest: interface/observability_console.uim sha256:d17330b81bf8523e9922bb1631a3f889a1b56906be97352d4df2a53d84f71859
+digest: interface/release_console.uim sha256:dd55dc599cc93cb457bd98474047676eb0d3a3008e927c0b99fdb762d16f8908
+digest: interface/scheduler_console.uim sha256:c4f6fe47c7795f8e4c9da56ba14f7970ef914ae8b9b9d6ee11668a70ec38bc7c
+digest: interface/secrets_kms_console.uim sha256:af30f6980c03c9dff057980ea502e7f317336864e57b43b4f3d91b57f3ba68b4
+digest: interface/service_mesh_console.uim sha256:54139406d77962ab24093ea672d935305866588a128538f21e7bdcc301389705
+digest: interface/storage_console.uim sha256:4b84d0ee9bfaab748710276828fe706fdf0242d4a8d96f4594829ffa1b480564
+digest: presentation.yaml sha256:196a8e96ddfa376e3e0b2f0d2364d114d46a8fb6b965eef038217098b761a8d8
+digest: environment.schema.yaml sha256:c5abb470523b236d5c3551133e6cb25f89533e503e6f465f8c0207996cab3b2b
+
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: logic/cache_queue.ulm
+subset: ulm
+grammar: ulm/1
+encoding: source
+digest: sha256:5ea34030dfc1c95c368683935e8744ea181522d71c5186cfa9f65105d418b34c
+<<<HDSS/BODY>>>
+# Global Cache, CDN Invalidation & Pub/Sub Dead-Letter Replay
+<Domain:CacheQueue>
+
+[ServerEvent:OnQueueLagReceived] -> {
+    ? .topic != ""
+    ? .lag_messages != ""
+} => {
+    ? <Service:QueueBroker>.CheckBackpressure(.topic, .lag_messages) -> $qstate
+
+    $qstate.overloaded == true {
+        ! <IO:CacheEgress>.SendAck([Payload:QueueLagAck(Topic: .topic, Status: <QueueStatus:Backpressure>)])
+        exit
+    }
+
+    ! <IO:CacheEgress>.SendAck([Payload:QueueLagAck(Topic: .topic, Status: <QueueStatus:Nominal>)])
+}
+
+[ClientEvent:ReplayDeadLetters] -> {
+    ? .topic != ""
+    ? .max_batch != ""
+} => {
+    ! <Service:QueueBroker>.ReplayDlq(.topic, .max_batch)
+    ! <IO:CacheEgress>.SendCmd([Payload:DlqReplayCmd(Topic: .topic, MaxBatch: .max_batch)])
+}
+
+[ClientEvent:PurgeCdnPrefix] -> {
+    ? .url_prefix != ""
+} => {
+    ! <Service:EdgeCache>.InvalidatePrefix(.url_prefix)
+    ! <IO:CacheEgress>.SendCmd([Payload:CdnPurgeCmd(UrlPrefix: .url_prefix)])
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: logic/cluster_scheduler.ulm
+subset: ulm
+grammar: ulm/1
+encoding: source
+digest: sha256:0c66c67bb59ed1984bccf2c5c19e1ece9bf246e40e4446415f91c0e7cd7b227d
+<<<HDSS/BODY>>>
+# Cell Scheduler (Borg-style placement, preemption, gang scheduling)
+<Domain:ClusterScheduler>
+
+[ServerEvent:OnAllocRequestReceived] -> {
+    ? .job_id != ""
+    ? .cell_id != ""
+    ? .cpu_millicores != ""
+} => {
+    ? <Service:CellState>.FindCandidates(.cell_id, .cpu_millicores, .mem_mb) -> $candidates
+
+    $candidates.found == false {
+        ? <Service:Preemptor>.FindEvictable(.cell_id, .priority) -> $victim_set
+        $victim_set.exists == false {
+            ! <IO:SchedulerEgress>.SendResult(.job_id, [Payload:AllocDecision(JobId: .job_id, Status: <SchedStatus:Queued>, NodeId: "")])
+            exit
+        }
+        ! <Service:Preemptor>.Evict($victim_set.task_ids)
+        ! <Service:CellState>.AssignNode(.job_id, $victim_set.node_id)
+        ! <IO:SchedulerEgress>.SendResult(.job_id, [Payload:AllocDecision(JobId: .job_id, Status: <SchedStatus:PreemptedAssigned>, NodeId: $victim_set.node_id)])
+        exit
+    }
+
+    ! <Service:CellState>.AssignNode(.job_id, $candidates.node_id)
+    ! <IO:SchedulerEgress>.SendResult(.job_id, [Payload:AllocDecision(JobId: .job_id, Status: <SchedStatus:Scheduled>, NodeId: $candidates.node_id)])
+}
+
+[ClientEvent:RequestNodeDrain] -> {
+    ? .node_id != ""
+    ? .cell_id != ""
+} => {
+    ! <Service:CellState>.CordonNode(.cell_id, .node_id)
+    ! <IO:SchedulerEgress>.SendToCell([Payload:NodeDrainCmd(CellId: .cell_id, NodeId: .node_id)])
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: logic/distributed_storage.ulm
+subset: ulm
+grammar: ulm/1
+encoding: source
+digest: sha256:70053ed347ac67f9a2b66cd9752f575eea2b1bf18ab3c74aa6e0c7f0f79b5544
+<<<HDSS/BODY>>>
+# Distributed Storage & Consensus (Colossus / Spanner / TrueTime)
+<Domain:DistributedStorage>
+
+[ServerEvent:OnPaxosWriteReceived] -> {
+    ? .shard_id != ""
+    ? .tx_id != ""
+} => {
+    ? <Service:QuorumLedger>.CheckLeader(.shard_id) -> $leader_state
+
+    $leader_state.is_leader == false {
+        ! <IO:StorageEgress>.SendAck(.tx_id, [Payload:WriteCommitAck(TxId: .tx_id, ShardId: .shard_id, Status: <StorageStatus:NotLeader>, CommitTs: 0)])
+        exit
+    }
+
+    ! <Service:TrueTime>.CommitWait(.tx_id) -> $commit_ts
+    ? <Service:QuorumLedger>.AppendAndReplicate(.shard_id, .tx_id, $commit_ts) -> $quorum
+
+    $quorum.committed == true {
+        ! <IO:StorageEgress>.SendAck(.tx_id, [Payload:WriteCommitAck(TxId: .tx_id, ShardId: .shard_id, Status: <StorageStatus:Committed>, CommitTs: $commit_ts)])
+    } ~ {
+        ! <IO:StorageEgress>.SendAck(.tx_id, [Payload:WriteCommitAck(TxId: .tx_id, ShardId: .shard_id, Status: <StorageStatus:QuorumLost>, CommitTs: 0)])
+    }
+}
+
+[ClientEvent:RequestShardRebalance] -> {
+    ? .shard_id != ""
+    ? .target_zone != ""
+} => {
+    ! <Service:PlacementController>.MoveReplica(.shard_id, .target_zone)
+    ! <IO:StorageEgress>.SendControl([Payload:ShardRebalanceCmd(ShardId: .shard_id, TargetZone: .target_zone)])
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: logic/edge_security.ulm
+subset: ulm
+grammar: ulm/1
+encoding: source
+digest: sha256:9e1fe86c9079a4a79ca6956dab60f01e9de38176f5fdf2586dc78e848bd0acc9
+<<<HDSS/BODY>>>
+# Edge Security, Anycast BGP, DDoS Scrubbing & TLS Rotation
+<Domain:EdgeSecurity>
+
+[ServerEvent:OnWafAlertReceived] -> {
+    ? .pop_id != ""
+    ? .signature_id != ""
+} => {
+    ? <Service:WafEngine>.ClassifyAttack(.pop_id, .signature_id) -> $attack
+
+    $attack.severity == "critical" {
+        ! <Service:DDoSScrubber>.PushMitigationRule(.pop_id, .signature_id)
+        ! <IO:SecurityEgress>.SendAck([Payload:WafRuleAck(RuleId: $attack.rule_id, Status: <WafStatus:Mitigated>)])
+        exit
+    }
+
+    ! <IO:SecurityEgress>.SendAck([Payload:WafRuleAck(RuleId: $attack.rule_id, Status: <WafStatus:Monitoring>)])
+}
+
+[ClientEvent:RequestCertRotation] -> {
+    ? .domain_pattern != ""
+    ? .pop_group != ""
+} => {
+    ! <Service:CertAuthority>.RotateEdgeCert(.domain_pattern, .pop_group)
+    ! <IO:SecurityEgress>.SendCmd([Payload:CertRotateCmd(DomainPattern: .domain_pattern, PopGroup: .pop_group)])
+}
+
+[ClientEvent:PushWafBlockRule] -> {
+    ? .cidr_or_asn != ""
+    ? .reason != ""
+} => {
+    ! <Service:WafEngine>.AddBlockRule(.cidr_or_asn, .reason)
+    ! <IO:SecurityEgress>.SendCmd([Payload:WafBlockCmd(CidrOrAsn: .cidr_or_asn, Reason: .reason)])
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: logic/global_edge.ulm
+subset: ulm
+grammar: ulm/1
+encoding: source
+digest: sha256:687fa831bec7019a66de99dd77a226dbe81fba72c70956f35e516dff9ceb23a8
+<<<HDSS/BODY>>>
+# Global Edge, Anycast GSLB, DDoS Scrubbing & Regional Load Shedding
+<Domain:GlobalEdge>
+
+[ServerEvent:OnEdgeRequestReceived] -> {
+    ? .region != ""
+    ? .client_ip != ""
+} => {
+    ? <Service:DDoSScrubber>.ScoreTraffic(.client_ip, .pop_id) -> $threat_score
+
+    $threat_score.blocked == true {
+        ! <IO:EdgeEgress>.SendToClient(.conn_id, [Payload:EdgeReject(Reason: <EdgeStatus:Blocked>, RetryAfterMs: 60000)])
+        exit
+    }
+
+    ? <Service:GslbRouter>.SelectHealthyCell(.region, .service_name) -> $route_target
+
+    $route_target.available == false {
+        ! <Service:LoadShedder>.EvaluateFallback(.region, .priority) -> $fallback
+        ! <IO:EdgeEgress>.SendToClient(.conn_id, [Payload:EdgeReject(Reason: <EdgeStatus:ShedLoad>, RetryAfterMs: 500)])
+        exit
+    }
+
+    ! <Service:MeshProxy>.Forward(.route_target.cell_id, .trace_id)
+    ! <IO:EdgeEgress>.SendToClient(.conn_id, [Payload:EdgeRouteAck(CellId: $route_target.cell_id, TraceId: .trace_id, PopId: .pop_id)])
+}
+
+[ClientEvent:RequestRegionalDrain] -> {
+    ? .region != ""
+    ? .reason != ""
+} => {
+    ! <Service:GslbRouter>.MarkRegionDraining(.region, .reason)
+    ! <IO:EdgeEgress>.SendToControl([Payload:RegionDrainCmd(Region: .region, Reason: .reason)])
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: logic/identity_iam.ulm
+subset: ulm
+grammar: ulm/1
+encoding: source
+digest: sha256:304dad71471f46919ee7a3369a00acf34bbb7b1b80ef579d624364b5cbc4bf00
+<<<HDSS/BODY>>>
+# Zero-Trust Identity, Workload IAM & Break-Glass Elevation
+<Domain:IdentityIam>
+
+[ServerEvent:OnAccessRequestReceived] -> {
+    ? .principal != ""
+    ? .resource != ""
+} => {
+    ? <Service:IamPolicyEngine>.Evaluate(.principal, .resource) -> $decision
+
+    $decision.allowed == false {
+        ! <IO:IamEgress>.SendAck([Payload:AccessDecisionAck(Principal: .principal, Status: <IamStatus:Denied>)])
+        exit
+    }
+
+    ! <IO:IamEgress>.SendAck([Payload:AccessDecisionAck(Principal: .principal, Status: <IamStatus:Granted>)])
+}
+
+[ClientEvent:RequestBreakGlass] -> {
+    ? .principal != ""
+    ? .justification != ""
+} => {
+    ! <Service:IamPolicyEngine>.GrantTemporaryRole(.principal, .justification)
+    ! <IO:IamEgress>.SendCmd([Payload:BreakGlassCmd(Principal: .principal, Justification: .justification)])
+}
+
+[ClientEvent:RevokePrincipalTokens] -> {
+    ? .principal != ""
+} => {
+    ! <Service:IamPolicyEngine>.RevokeAllSessions(.principal)
+    ! <IO:IamEgress>.SendCmd([Payload:RevokeTokensCmd(Principal: .principal)])
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: logic/incident_command.ulm
+subset: ulm
+grammar: ulm/1
+encoding: source
+digest: sha256:4d0f9492f769cfe4c79902b8db9192d768dc60a26a67d6d5fe9dfda8e9ffb42b
+<<<HDSS/BODY>>>
+# Incident Command & SEV War Room Orchestration
+<Domain:IncidentCommand>
+
+[ServerEvent:OnIncidentPaged] -> {
+    ? .incident_id != ""
+    ? .severity != ""
+} => {
+    ? <Service:IncidentTracker>.OpenWarRoom(.incident_id, .severity) -> $room
+
+    $room.escalated == true {
+        ! <Service:Pager>.PageExecutiveBridge(.incident_id)
+        ! <IO:IncidentEgress>.SendAck([Payload:IncidentStatusAck(IncidentId: .incident_id, Status: <IncidentStatus:Escalated>)])
+        exit
+    }
+
+    ! <IO:IncidentEgress>.SendAck([Payload:IncidentStatusAck(IncidentId: .incident_id, Status: <IncidentStatus:Active>)])
+}
+
+[ClientEvent:DeclareIncident] -> {
+    ? .title != ""
+    ? .severity != ""
+} => {
+    ! <Service:IncidentTracker>.Create(.title, .severity)
+    ! <IO:IncidentEgress>.SendCmd([Payload:DeclareIncidentCmd(Title: .title, Severity: .severity)])
+}
+
+[ClientEvent:ResolveIncident] -> {
+    ? .incident_id != ""
+    ? .summary != ""
+} => {
+    ! <Service:IncidentTracker>.Resolve(.incident_id, .summary)
+    ! <IO:IncidentEgress>.SendCmd([Payload:ResolveIncidentCmd(IncidentId: .incident_id, Summary: .summary)])
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: logic/network_backbone.ulm
+subset: ulm
+grammar: ulm/1
+encoding: source
+digest: sha256:198c91603beb87c45430e6fbb9571c805b65bac3452728c52d5f00905016b27d
+<<<HDSS/BODY>>>
+# B4 SDN Backbone & Traffic Engineering
+<Domain:NetworkBackbone>
+
+[ServerEvent:OnLinkTelemetryReceived] -> {
+    ? .link_id != ""
+    ? .utilization_pct != ""
+} => {
+    ? <Service:SdnController>.CheckCongestion(.link_id, .utilization_pct) -> $link_state
+
+    $link_state.congested == true {
+        ! <Service:SdnController>.RecomputeTePaths(.link_id)
+        ! <IO:BackboneEgress>.SendAck([Payload:TePathAck(LinkId: .link_id, Status: <NetStatus:Rerouted>)])
+        exit
+    }
+
+    ! <IO:BackboneEgress>.SendAck([Payload:TePathAck(LinkId: .link_id, Status: <NetStatus:Healthy>)])
+}
+
+[ClientEvent:RequestLinkDrain] -> {
+    ? .link_id != ""
+    ? .ticket_id != ""
+} => {
+    ! <Service:SdnController>.DrainLink(.link_id, .ticket_id)
+    ! <IO:BackboneEgress>.SendCmd([Payload:LinkDrainCmd(LinkId: .link_id, TicketId: .ticket_id)])
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: logic/observability_slo.ulm
+subset: ulm
+grammar: ulm/1
+encoding: source
+digest: sha256:55d4aee94df60b6f0e591f49468015fdd2c78bf3298616c118cc8af229e5fdc5
+<<<HDSS/BODY>>>
+# Observability, SLO Burn Rate & Automated Canary Rollback
+<Domain:ObservabilitySlo>
+
+[ServerEvent:OnTelemetryBatchReceived] -> {
+    ? .service_name != ""
+    ? .region != ""
+} => {
+    ? <Service:SloEngine>.EvaluateBurnRate(.service_name, .region) -> $slo_state
+
+    $slo_state.breached == true {
+        ! <Service:Pager>.PageOnCall(.service_name, .region, $slo_state.severity)
+        ! <IO:TelemetryEgress>.EmitAlert([Payload:SloAlertEvent(ServiceName: .service_name, Region: .region, Severity: $slo_state.severity, BurnRate: $slo_state.burn_rate)])
+        exit
+    }
+
+    ! <Service:TsdbStore>.IngestBatch(.service_name, .region)
+}
+
+[ClientEvent:TriggerFleetRollout] -> {
+    ? .release_id != ""
+    ? .target_wave != ""
+} => {
+    ! <Service:RolloutOrchestrator>.StartWave(.release_id, .target_wave)
+    ! <IO:TelemetryEgress>.EmitControl([Payload:RolloutWaveCmd(ReleaseId: .release_id, TargetWave: .target_wave)])
+}
+
+[ClientEvent:TriggerGlobalFailover] -> {
+    ? .from_region != ""
+    ? .to_region != ""
+} => {
+    ! <Service:GslbRouter>.ShiftTraffic(.from_region, .to_region)
+    ! <IO:TelemetryEgress>.EmitControl([Payload:FailoverCmd(FromRegion: .from_region, ToRegion: .to_region)])
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: logic/release_pipeline.ulm
+subset: ulm
+grammar: ulm/1
+encoding: source
+digest: sha256:e0f6cc6b1c2a9dbb5e4edf65f511bd09758399474ad62feef4b002c9324dcb99
+<<<HDSS/BODY>>>
+# Hermetic CI/CD Release Pipeline & Canary Rollback
+<Domain:ReleasePipeline>
+
+[ServerEvent:OnCanaryReportReceived] -> {
+    ? .release_id != ""
+    ? .error_delta != ""
+} => {
+    ? <Service:RolloutOrchestrator>.EvaluateCanary(.release_id, .error_delta) -> $canary
+
+    $canary.regressed == true {
+        ! <Service:RolloutOrchestrator>.Rollback(.release_id)
+        ! <IO:ReleaseEgress>.SendAck([Payload:CanaryVerdictAck(ReleaseId: .release_id, Status: <ReleaseStatus:RolledBack>)])
+        exit
+    }
+
+    ! <IO:ReleaseEgress>.SendAck([Payload:CanaryVerdictAck(ReleaseId: .release_id, Status: <ReleaseStatus:Approved>)])
+}
+
+[ClientEvent:PromoteRelease] -> {
+    ? .release_id != ""
+    ? .target_stage != ""
+} => {
+    ! <Service:RolloutOrchestrator>.Promote(.release_id, .target_stage)
+    ! <IO:ReleaseEgress>.SendCmd([Payload:PromoteReleaseCmd(ReleaseId: .release_id, TargetStage: .target_stage)])
+}
+
+[ClientEvent:AbortAndRollback] -> {
+    ? .release_id != ""
+    ? .reason != ""
+} => {
+    ! <Service:RolloutOrchestrator>.Rollback(.release_id)
+    ! <IO:ReleaseEgress>.SendCmd([Payload:RollbackCmd(ReleaseId: .release_id, Reason: .reason)])
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: logic/secrets_kms.ulm
+subset: ulm
+grammar: ulm/1
+encoding: source
+digest: sha256:d8b9f81a7c5a5bd9d2cab2a4885034caa85ea301ff3bc6ee662516f5a03fe855
+<<<HDSS/BODY>>>
+# Secrets, KMS Key Rotation & HSM Attestation
+<Domain:SecretsKms>
+
+[ServerEvent:OnKeyAuditReceived] -> {
+    ? .key_ring != ""
+    ? .hsm_slot != ""
+} => {
+    ? <Service:KmsHsm>.VerifyAttestation(.key_ring, .hsm_slot) -> $attest
+
+    $attest.valid == false {
+        ! <IO:KmsEgress>.SendAck([Payload:KmsAuditAck(KeyRing: .key_ring, Status: <KmsStatus:AttestationFailed>)])
+        exit
+    }
+
+    ! <IO:KmsEgress>.SendAck([Payload:KmsAuditAck(KeyRing: .key_ring, Status: <KmsStatus:Attested>)])
+}
+
+[ClientEvent:RotateKmsKeyRing] -> {
+    ? .key_ring != ""
+} => {
+    ! <Service:KmsHsm>.RotatePrimaryKey(.key_ring)
+    ! <IO:KmsEgress>.SendCmd([Payload:RotateKeyCmd(KeyRing: .key_ring)])
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: logic/service_mesh.ulm
+subset: ulm
+grammar: ulm/1
+encoding: source
+digest: sha256:6f5a70047a349e638f0e649b44aaed94a032e4994b829fbeae9ccbdce89feb3b
+<<<HDSS/BODY>>>
+# Service Mesh xDS Control, Canary Split & Circuit Breakers
+<Domain:ServiceMesh>
+
+[ServerEvent:OnXdsAckReceived] -> {
+    ? .cluster_name != ""
+    ? .version != ""
+} => {
+    ? <Service:XdsControlPlane>.VerifyConvergence(.cluster_name, .version) -> $mesh_state
+
+    $mesh_state.converged == false {
+        ! <IO:MeshEgress>.SendAck([Payload:XdsStatusAck(ClusterName: .cluster_name, Status: <MeshStatus:Diverged>)])
+        exit
+    }
+
+    ! <IO:MeshEgress>.SendAck([Payload:XdsStatusAck(ClusterName: .cluster_name, Status: <MeshStatus:Synced>)])
+}
+
+[ClientEvent:ApplyTrafficSplit] -> {
+    ? .service_name != ""
+    ? .canary_weight != ""
+} => {
+    ! <Service:XdsControlPlane>.SetCanaryWeight(.service_name, .canary_weight)
+    ! <IO:MeshEgress>.SendCmd([Payload:TrafficSplitCmd(ServiceName: .service_name, CanaryWeight: .canary_weight)])
+}
+
+[ClientEvent:TripCircuitBreaker] -> {
+    ? .service_name != ""
+} => {
+    ! <Service:XdsControlPlane>.OpenCircuitBreaker(.service_name)
+    ! <IO:MeshEgress>.SendCmd([Payload:CircuitBreakerCmd(ServiceName: .service_name)])
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: io/backbone_wire.uio
+subset: uio
+grammar: uio/1
+encoding: source
+digest: sha256:dd90b6d1f365f7ad9baa1a4189c995e6ae6da0086ef2e1079c955238807662a4
+<<<HDSS/BODY>>>
+# B4 Backbone SDN Wire Plane
+<IO:BackbonePipe>
+
+@Channel(type: network)
+@Transport(encoding: $Proto, security: mTLS)
+
+::link_telemetry $LinkTelemetryReq { link_id: string, utilization_pct: float }
+::te_path_ack    $TePathAck        { link_id: string, status: string }
+::link_drain     $LinkDrainCmd     { link_id: string, ticket_id: string }
+
+[Ingress: BackboneStream] -> {
+    ::link_telemetry -> [ServerEvent:OnLinkTelemetryReceived]
+}
+
+[Egress: BackboneStream] -> {
+    [Payload:TePathAck] -> ::te_path_ack
+    [Payload:LinkDrainCmd] -> ::link_drain
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: io/cache_wire.uio
+subset: uio
+grammar: uio/1
+encoding: source
+digest: sha256:b3ef14addd7a4fdeb71c78a726d33bb2642f98ed5e963edd962fdbd9f9ad1bdb
+<<<HDSS/BODY>>>
+# Global Cache, CDN & Pub/Sub Wire Plane
+<IO:CachePipe>
+
+@Channel(type: network)
+@Transport(encoding: $Proto, security: mTLS)
+
+::queue_lag       $QueueLagReq       { topic: string, lag_messages: int64 }
+::queue_lag_ack   $QueueLagAck       { topic: string, status: string }
+::dlq_replay      $DlqReplayCmd      { topic: string, max_batch: int32 }
+::cdn_purge       $CdnPurgeCmd       { url_prefix: string }
+
+[Ingress: CacheStream] -> {
+    ::queue_lag -> [ServerEvent:OnQueueLagReceived]
+}
+
+[Egress: CacheStream] -> {
+    [Payload:QueueLagAck] -> ::queue_lag_ack
+    [Payload:DlqReplayCmd] -> ::dlq_replay
+    [Payload:CdnPurgeCmd] -> ::cdn_purge
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: io/edge_security_wire.uio
+subset: uio
+grammar: uio/1
+encoding: source
+digest: sha256:f3ea11e84c5b1f52307cec6bb9c4546832e87e75dce5b611ae7c9dfe8b0be8f9
+<<<HDSS/BODY>>>
+# Edge Security Wire Plane
+<IO:EdgeSecurityPipe>
+
+@Channel(type: network)
+@Transport(encoding: $Proto, security: mTLS)
+
+::waf_alert     $WafAlertReq      { pop_id: string, signature_id: string }
+::waf_rule_ack  $WafRuleAck       { rule_id: string, status: string }
+::cert_rotate   $CertRotateCmd    { domain_pattern: string, pop_group: string }
+::waf_block     $WafBlockCmd      { cidr_or_asn: string, reason: string }
+
+[Ingress: SecurityStream] -> {
+    ::waf_alert -> [ServerEvent:OnWafAlertReceived]
+}
+
+[Egress: SecurityStream] -> {
+    [Payload:WafRuleAck] -> ::waf_rule_ack
+    [Payload:CertRotateCmd] -> ::cert_rotate
+    [Payload:WafBlockCmd] -> ::waf_block
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: io/edge_wire.uio
+subset: uio
+grammar: uio/1
+encoding: source
+digest: sha256:83491304b6c63105ed44e1c90f5ecff17aeb00f99b97d462ada6717a697d4804
+<<<HDSS/BODY>>>
+# Global Edge Wire Plane (Anycast GSLB + DDoS)
+<IO:GlobalEdgePipe>
+
+@Channel(type: network)
+@Charset(encoding: UTF-8, normalization: NFC)
+@Transport(encoding: $Proto, security: mTLS)
+
+::edge_req        $EdgeRequest      { region: string, client_ip: string, pop_id: string, service_name: string, trace_id: string, conn_id: string }
+::edge_route_ack  $EdgeRouteAck     { cell_id: string, trace_id: string, pop_id: string }
+::edge_reject     $EdgeReject       { reason: string, retry_after_ms: int32 }
+::region_drain    $RegionDrainCmd   { region: string, reason: string }
+
+[Ingress: EdgeStream] -> {
+    ::edge_req -> [ServerEvent:OnEdgeRequestReceived]
+}
+
+[Egress: EdgeStream] -> {
+    [Payload:EdgeRouteAck] -> ::edge_route_ack
+    [Payload:EdgeReject] -> ::edge_reject
+    [Payload:RegionDrainCmd] -> ::region_drain
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: io/iam_wire.uio
+subset: uio
+grammar: uio/1
+encoding: source
+digest: sha256:8b24a740bf0a9596aa7c8be168bae0b58384d72ea83d4b27e16e0fa40be1a71c
+<<<HDSS/BODY>>>
+# Zero-Trust Identity & IAM Wire Plane
+<IO:IamPipe>
+
+@Channel(type: network)
+@Transport(encoding: $Proto, security: mTLS)
+
+::access_req      $AccessRequest     { principal: string, resource: string }
+::access_ack      $AccessDecisionAck { principal: string, status: string }
+::break_glass     $BreakGlassCmd     { principal: string, justification: string }
+::revoke_tokens   $RevokeTokensCmd   { principal: string }
+
+[Ingress: IamStream] -> {
+    ::access_req -> [ServerEvent:OnAccessRequestReceived]
+}
+
+[Egress: IamStream] -> {
+    [Payload:AccessDecisionAck] -> ::access_ack
+    [Payload:BreakGlassCmd] -> ::break_glass
+    [Payload:RevokeTokensCmd] -> ::revoke_tokens
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: io/incident_wire.uio
+subset: uio
+grammar: uio/1
+encoding: source
+digest: sha256:874ccfed964196cd6873c5476ea328dc68004ed112787d091878c451f9624953
+<<<HDSS/BODY>>>
+# Incident Command Wire Plane
+<IO:IncidentPipe>
+
+@Channel(type: network)
+@Transport(encoding: $Proto, security: mTLS)
+
+::incident_page   $IncidentPageReq    { incident_id: string, severity: string }
+::incident_ack    $IncidentStatusAck  { incident_id: string, status: string }
+::declare_inc     $DeclareIncidentCmd { title: string, severity: string }
+::resolve_inc     $ResolveIncidentCmd { incident_id: string, summary: string }
+
+[Ingress: IncidentStream] -> {
+    ::incident_page -> [ServerEvent:OnIncidentPaged]
+}
+
+[Egress: IncidentStream] -> {
+    [Payload:IncidentStatusAck] -> ::incident_ack
+    [Payload:DeclareIncidentCmd] -> ::declare_inc
+    [Payload:ResolveIncidentCmd] -> ::resolve_inc
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: io/kms_wire.uio
+subset: uio
+grammar: uio/1
+encoding: source
+digest: sha256:944b68b6254ec06c9222e03fcfa5f596375bdcd66fa899a7768c5c876cc0946f
+<<<HDSS/BODY>>>
+# Secrets & KMS Wire Plane
+<IO:KmsPipe>
+
+@Channel(type: network)
+@Transport(encoding: $Proto, security: mTLS)
+
+::key_audit       $KeyAuditReq       { key_ring: string, hsm_slot: string }
+::kms_audit_ack   $KmsAuditAck       { key_ring: string, status: string }
+::rotate_key      $RotateKeyCmd      { key_ring: string }
+
+[Ingress: KmsStream] -> {
+    ::key_audit -> [ServerEvent:OnKeyAuditReceived]
+}
+
+[Egress: KmsStream] -> {
+    [Payload:KmsAuditAck] -> ::kms_audit_ack
+    [Payload:RotateKeyCmd] -> ::rotate_key
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: io/mesh_wire.uio
+subset: uio
+grammar: uio/1
+encoding: source
+digest: sha256:4c64e8f4dd4f038a3e69265fb4c9f8f8520d179ab1d699472cb2aa1dde80cb17
+<<<HDSS/BODY>>>
+# Service Mesh xDS Wire Plane
+<IO:MeshPipe>
+
+@Channel(type: network)
+@Transport(encoding: $Proto, security: mTLS)
+
+::xds_ack         $XdsAckReq         { cluster_name: string, version: string }
+::xds_status_ack  $XdsStatusAck      { cluster_name: string, status: string }
+::traffic_split   $TrafficSplitCmd   { service_name: string, canary_weight: int32 }
+::circuit_breaker $CircuitBreakerCmd { service_name: string }
+
+[Ingress: MeshStream] -> {
+    ::xds_ack -> [ServerEvent:OnXdsAckReceived]
+}
+
+[Egress: MeshStream] -> {
+    [Payload:XdsStatusAck] -> ::xds_status_ack
+    [Payload:TrafficSplitCmd] -> ::traffic_split
+    [Payload:CircuitBreakerCmd] -> ::circuit_breaker
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: io/release_wire.uio
+subset: uio
+grammar: uio/1
+encoding: source
+digest: sha256:bce5e4069dd80111385865416bbbaa62536af2f63500482cb3d418f5bd28fddb
+<<<HDSS/BODY>>>
+# Hermetic Release Pipeline Wire Plane
+<IO:ReleasePipe>
+
+@Channel(type: network)
+@Transport(encoding: $Proto, security: mTLS)
+
+::canary_report   $CanaryReportReq   { release_id: string, error_delta: float }
+::canary_verdict  $CanaryVerdictAck  { release_id: string, status: string }
+::promote_release $PromoteReleaseCmd { release_id: string, target_stage: string }
+::rollback_cmd    $RollbackCmd       { release_id: string, reason: string }
+
+[Ingress: ReleaseStream] -> {
+    ::canary_report -> [ServerEvent:OnCanaryReportReceived]
+}
+
+[Egress: ReleaseStream] -> {
+    [Payload:CanaryVerdictAck] -> ::canary_verdict
+    [Payload:PromoteReleaseCmd] -> ::promote_release
+    [Payload:RollbackCmd] -> ::rollback_cmd
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: io/scheduler_wire.uio
+subset: uio
+grammar: uio/1
+encoding: source
+digest: sha256:5a6139472c221a72fc9c7e17ee1508920b2471dfb9e76a5325f25c9c8dc6c1fd
+<<<HDSS/BODY>>>
+# Cell Scheduler Wire Plane (Borg-style RPC)
+<IO:SchedulerPipe>
+
+@Channel(type: network)
+@Transport(encoding: $Proto, security: mTLS)
+
+::sched_alloc     $AllocRequest     { job_id: string, cell_id: string, cpu_millicores: int32, mem_mb: int32, priority: int32 }
+::sched_decision  $AllocDecision    { job_id: string, status: string, node_id: string }
+::node_drain      $NodeDrainCmd     { cell_id: string, node_id: string }
+
+[Ingress: SchedStream] -> {
+    ::sched_alloc -> [ServerEvent:OnAllocRequestReceived]
+}
+
+[Egress: SchedStream] -> {
+    [Payload:AllocDecision] -> ::sched_decision
+    [Payload:NodeDrainCmd] -> ::node_drain
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: io/storage_wire.uio
+subset: uio
+grammar: uio/1
+encoding: source
+digest: sha256:10d7a144e5ad7b51f6e94410e3df6e9540a66bbafb0760244ce81147b57c23a0
+<<<HDSS/BODY>>>
+# Distributed Storage Wire Plane (Paxos / TrueTime with cumulative overload)
+<IO:StoragePipe>
+
+@Channel(type: network)
+@Transport(encoding: $Proto, security: mTLS)
+
+::paxos_write     $PaxosWriteReq    { shard_id: string, tx_id: string } < { payload_hash: string, fencing_token: int64 }
+::write_ack       $WriteCommitAck   { tx_id: string, shard_id: string, status: string, commit_ts: int64 }
+::shard_rebalance $ShardRebalanceCmd { shard_id: string, target_zone: string }
+
+[Ingress: StorageStream] -> {
+    ::paxos_write -> [ServerEvent:OnPaxosWriteReceived]
+}
+
+[Egress: StorageStream] -> {
+    [Payload:WriteCommitAck] -> ::write_ack
+    [Payload:ShardRebalanceCmd] -> ::shard_rebalance
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: io/telemetry_wire.uio
+subset: uio
+grammar: uio/1
+encoding: source
+digest: sha256:7bbdc21a83ed03c78c5cc5bd8152bf6375684b0ffd2d85402c0e6ea685a176ae
+<<<HDSS/BODY>>>
+# Observability, SLO & Fleet Control Wire Plane
+<IO:TelemetryPipe>
+
+@Channel(type: network)
+@Transport(encoding: $Proto, security: mTLS)
+
+::telemetry_batch $TelemetryBatch   { service_name: string, region: string, error_rate: float, latency_p99_ms: int32 }
+::slo_alert       $SloAlertEvent    { service_name: string, region: string, severity: string, burn_rate: float }
+::rollout_wave    $RolloutWaveCmd   { release_id: string, target_wave: string }
+::failover_cmd    $FailoverCmd      { from_region: string, to_region: string }
+
+[Ingress: TelemetryStream] -> {
+    ::telemetry_batch -> [ServerEvent:OnTelemetryBatchReceived]
+}
+
+[Egress: TelemetryStream] -> {
+    [Payload:SloAlertEvent] -> ::slo_alert
+    [Payload:RolloutWaveCmd] -> ::rollout_wave
+    [Payload:FailoverCmd] -> ::failover_cmd
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: interface/cache_queue_console.uim
+subset: uim
+grammar: uim/1
+encoding: source
+digest: sha256:4b60f752e5aeab3e24f9b9b983d6c543782916edd353451287eaec4e436e6b0c
+<<<HDSS/BODY>>>
+# SRE Console — Cache, CDN & Pub/Sub Queues
+<Surface:CacheQueueConsole>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:CacheShell] > Stack(V, stretch) {
+    [Region:CacheHeader] > Cluster(center) {
+        &title %Text(heading, emphasis: 2) "CDN Cache & Pub/Sub Queues"
+        &back  !Link(target: <Surface:FleetOverview>) "Fleet"
+    }
+    |
+    [Region:DlqForm] > Stack(V, stretch) {
+        &topic     !Field(bind: <Domain:CacheQueue>.topic, label: "Pub/Sub Topic")
+        &max_batch !Field(bind: <Domain:CacheQueue>.max_batch, label: "Max Replay Batch")
+        &replay    !PrimaryAction(on: [ClientEvent:ReplayDeadLetters]) "Replay Dead Letters"
+    }
+    |
+    [Region:PurgeForm] > Stack(V, stretch) {
+        &prefix !Field(bind: <Domain:CacheQueue>.url_prefix, label: "CDN URL Prefix")
+        &purge  !DestructiveAction(on: [ClientEvent:PurgeCdnPrefix]) "Purge Global CDN Prefix"
+    }
+    |
+    [Region:QueueStatus] > Stack(V) {
+        ? .queue_status == <QueueStatus:Backpressure> => &bp %Alert(warning) "Consumer lag backpressure active"
+        ? .queue_status == <QueueStatus:Nominal>      => &nom %Alert(success) "Queues nominal"
+    }
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: interface/edge_waf_console.uim
+subset: uim
+grammar: uim/1
+encoding: source
+digest: sha256:51bd68e39de81ac866712c2929965ce21dd02a69e81c034fa849f290c5cc9c5f
+<<<HDSS/BODY>>>
+# SRE Console — Edge Security & DDoS WAF
+<Surface:EdgeWafConsole>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:WafShell] > Stack(V, stretch) {
+    [Region:WafHeader] > Cluster(center) {
+        &title %Text(heading, emphasis: 2) "Edge Security, WAF & TLS"
+        &back  !Link(target: <Surface:FleetOverview>) "Fleet"
+    }
+    |
+    [Region:WafRuleForm] > Stack(V, stretch) {
+        &cidr   !Field(bind: <Domain:EdgeSecurity>.cidr_or_asn, label: "CIDR or ASN")
+        &reason !Field(bind: <Domain:EdgeSecurity>.reason, label: "Mitigation Reason")
+        &block  !DestructiveAction(on: [ClientEvent:PushWafBlockRule]) "Push Edge Block Rule"
+    }
+    |
+    [Region:CertForm] > Stack(V, stretch) {
+        &domain !Field(bind: <Domain:EdgeSecurity>.domain_pattern, label: "Domain Pattern")
+        &pops   !Field(bind: <Domain:EdgeSecurity>.pop_group, label: "PoP Group")
+        &rotate !PrimaryAction(on: [ClientEvent:RequestCertRotation]) "Rotate Edge TLS Cert"
+    }
+    |
+    [Region:WafStatus] > Stack(V) {
+        ? .waf_status == <WafStatus:Mitigated>  => &mitigated %Alert(danger) "Critical attack mitigated at edge"
+        ? .waf_status == <WafStatus:Monitoring> => &monitor %Alert(info) "Signature under passive monitoring"
+    }
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: interface/fleet_overview.uim
+subset: uim
+grammar: uim/1
+encoding: source
+digest: sha256:d47c428a9e00fe23cb630d511391490e86566d09f2dc15c27ab2d2de12d13659
+<<<HDSS/BODY>>>
+# SRE Console — Global Fleet Overview (Hub)
+<Surface:FleetOverview>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:FleetShell] > Stack(V, stretch) {
+    [Region:Header] > Cluster(center) {
+        &brand %Icon(brand, size: 2)
+        &title %Text(heading, emphasis: 2) "Hyperscale Fleet Control"
+    }
+    |
+    [Region:ControlLinks] > Cluster(center) {
+        &sched_link !Link(target: <Surface:SchedulerConsole>) "Scheduler"
+        &store_link !Link(target: <Surface:StorageConsole>) "Storage"
+        &waf_link   !Link(target: <Surface:EdgeWafConsole>) "Edge WAF"
+        &net_link   !Link(target: <Surface:NetworkBackbone>) "Backbone"
+        &mesh_link  !Link(target: <Surface:ServiceMeshConsole>) "Service Mesh"
+        &iam_link   !Link(target: <Surface:IdentityIamConsole>) "IAM"
+        &kms_link   !Link(target: <Surface:SecretsKmsConsole>) "KMS"
+        &cache_link !Link(target: <Surface:CacheQueueConsole>) "Cache & Queues"
+        &rel_link   !Link(target: <Surface:CiCdReleaseConsole>) "CI/CD"
+        &obs_link   !Link(target: <Surface:ObservabilityConsole>) "Observability"
+        &inc_link   !Link(target: <Surface:IncidentCommand>) "Incidents"
+    }
+    |
+    [Region:RolloutPanel] > Stack(V, stretch) {
+        &release_id  !Field(bind: <Domain:ObservabilitySlo>.release_id, label: "Release ID")
+        &target_wave !Field(bind: <Domain:ObservabilitySlo>.target_wave, label: "Wave (canary/1%/10%/100%)")
+        &start_wave  !PrimaryAction(on: [ClientEvent:TriggerFleetRollout]) "Start Rollout Wave"
+    }
+    |
+    [Region:FailoverPanel] > Stack(V, stretch) {
+        &from_region !Field(bind: <Domain:GlobalEdge>.region, label: "Source Region")
+        &to_region   !Field(bind: <Domain:ObservabilitySlo>.to_region, label: "Target Region")
+        &failover    !DestructiveAction(on: [ClientEvent:TriggerGlobalFailover]) "Shift Global Traffic"
+        &drain       !PrimaryAction(on: [ClientEvent:RequestRegionalDrain]) "Drain Region"
+    }
+    |
+    [Region:SloStatus] > Stack(V) {
+        ? .edge_status == <EdgeStatus:ShedLoad> => &shed_alert %Alert(danger) "Regional load shedding active"
+        ? .edge_status == <EdgeStatus:Blocked>  => &ddos_alert %Alert(danger) "DDoS scrubbing active"
+    }
+}
+
+@breakpoint(narrow) ~ {
+    @density(compact)
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: interface/identity_iam_console.uim
+subset: uim
+grammar: uim/1
+encoding: source
+digest: sha256:6ded0e241cf90e41d63bb4101e4a6a963709aeffb650ea0312affccd3a73c882
+<<<HDSS/BODY>>>
+# SRE Console — Zero-Trust IAM & Break-Glass
+<Surface:IdentityIamConsole>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:IamShell] > Stack(V, stretch) {
+    [Region:IamHeader] > Cluster(center) {
+        &title %Text(heading, emphasis: 2) "Zero-Trust IAM & Break-Glass"
+        &back  !Link(target: <Surface:FleetOverview>) "Fleet"
+    }
+    |
+    [Region:BreakGlassForm] > Stack(V, stretch) {
+        &principal     !Field(bind: <Domain:IdentityIam>.principal, label: "Principal / Workload ID")
+        &justification !Field(bind: <Domain:IdentityIam>.justification, label: "Incident Justification")
+        &grant         !PrimaryAction(on: [ClientEvent:RequestBreakGlass]) "Grant Temporary Role"
+        &revoke        !DestructiveAction(on: [ClientEvent:RevokePrincipalTokens]) "Revoke All Sessions"
+    }
+    |
+    [Region:IamStatus] > Stack(V) {
+        ? .iam_status == <IamStatus:Denied>  => &denied %Alert(danger) "Policy denied access"
+        ? .iam_status == <IamStatus:Granted> => &granted %Alert(success) "Access granted"
+    }
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: interface/incident_command.uim
+subset: uim
+grammar: uim/1
+encoding: source
+digest: sha256:7f5735dcf0361be88a112a1fdebe34b6e5a3f0ee7ac55b2ebb12adaeaca0de0e
+<<<HDSS/BODY>>>
+# SRE Console — Incident Command & SEV War Room
+<Surface:IncidentCommand>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:IncShell] > Stack(V, stretch) {
+    [Region:IncHeader] > Cluster(center) {
+        &title %Text(heading, emphasis: 2) "Incident Command & SEV Bridge"
+        &back  !Link(target: <Surface:FleetOverview>) "Fleet"
+    }
+    |
+    [Region:DeclareForm] > Stack(V, stretch) {
+        &inc_title !Field(bind: <Domain:IncidentCommand>.title, label: "Incident Title")
+        &severity  !Field(bind: <Domain:IncidentCommand>.severity, label: "Severity (SEV0/SEV1/SEV2)")
+        &declare   !DestructiveAction(on: [ClientEvent:DeclareIncident]) "Declare Incident"
+    }
+    |
+    [Region:ResolveForm] > Stack(V, stretch) {
+        &inc_id  !Field(bind: <Domain:IncidentCommand>.incident_id, label: "Incident ID")
+        &summary !Field(bind: <Domain:IncidentCommand>.summary, label: "Resolution Summary")
+        &resolve !PrimaryAction(on: [ClientEvent:ResolveIncident]) "Resolve Incident"
+    }
+    |
+    [Region:IncStatus] > Stack(V) {
+        ? .incident_status == <IncidentStatus:Escalated> => &esc %Alert(danger) "Escalated to executive bridge"
+        ? .incident_status == <IncidentStatus:Active>    => &act %Alert(warning) "War room active"
+    }
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: interface/network_backbone.uim
+subset: uim
+grammar: uim/1
+encoding: source
+digest: sha256:a2259ddb2a6117777279dcaf8e7eba5737c5866bacaccdded367ac7482b976b8
+<<<HDSS/BODY>>>
+# SRE Console — B4 SDN Backbone
+<Surface:NetworkBackbone>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:NetShell] > Stack(V, stretch) {
+    [Region:NetHeader] > Cluster(center) {
+        &title %Text(heading, emphasis: 2) "B4 SDN Backbone & Traffic Eng"
+        &back  !Link(target: <Surface:FleetOverview>) "Fleet"
+    }
+    |
+    [Region:LinkDrainForm] > Stack(V, stretch) {
+        &link_id   !Field(bind: <Domain:NetworkBackbone>.link_id, label: "Backbone Link ID")
+        &ticket_id !Field(bind: <Domain:NetworkBackbone>.ticket_id, label: "Maintenance Ticket")
+        &drain     !DestructiveAction(on: [ClientEvent:RequestLinkDrain]) "Drain Subsea / Fiber Link"
+    }
+    |
+    [Region:NetStatus] > Stack(V) {
+        ? .net_status == <NetStatus:Rerouted> => &rerouted %Alert(warning) "TE paths recomputed around congestion"
+        ? .net_status == <NetStatus:Healthy>  => &healthy %Alert(success) "Backbone links nominal"
+    }
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: interface/observability_console.uim
+subset: uim
+grammar: uim/1
+encoding: source
+digest: sha256:d17330b81bf8523e9922bb1631a3f889a1b56906be97352d4df2a53d84f71859
+<<<HDSS/BODY>>>
+# SRE Console — Observability & SLO Burn Rate
+<Surface:ObservabilityConsole>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:ObsShell] > Stack(V, stretch) {
+    [Region:ObsHeader] > Cluster(center) {
+        &title %Text(heading, emphasis: 2) "Observability & SLO Burn Rate"
+        &back  !Link(target: <Surface:FleetOverview>) "Fleet"
+    }
+    |
+    [Region:ObsControls] > Stack(V, stretch) {
+        &obs_from !Field(bind: <Domain:ObservabilitySlo>.from_region, label: "Degraded Region")
+        &obs_to   !Field(bind: <Domain:ObservabilitySlo>.to_region, label: "Healthy Target Region")
+        &obs_fail !DestructiveAction(on: [ClientEvent:TriggerGlobalFailover]) "Failover on Burn Breach"
+    }
+    |
+    [Region:ObsStatus] > Stack(V) {
+        ? .edge_status == <EdgeStatus:ShedLoad> => &burn_alert %Alert(danger) "Fast burn rate — load shedding active"
+    }
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: interface/release_console.uim
+subset: uim
+grammar: uim/1
+encoding: source
+digest: sha256:dd55dc599cc93cb457bd98474047676eb0d3a3008e927c0b99fdb762d16f8908
+<<<HDSS/BODY>>>
+# SRE Console — Hermetic CI/CD Release Pipeline
+<Surface:CiCdReleaseConsole>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:RelShell] > Stack(V, stretch) {
+    [Region:RelHeader] > Cluster(center) {
+        &title %Text(heading, emphasis: 2) "CI/CD Release & Canary"
+        &back  !Link(target: <Surface:FleetOverview>) "Fleet"
+    }
+    |
+    [Region:RelForm] > Stack(V, stretch) {
+        &release_id   !Field(bind: <Domain:ReleasePipeline>.release_id, label: "Release ID")
+        &target_stage !Field(bind: <Domain:ReleasePipeline>.target_stage, label: "Stage (canary/1%/10%/100%)")
+        &reason       !Field(bind: <Domain:ReleasePipeline>.reason, label: "Rollback Reason")
+        &promote      !PrimaryAction(on: [ClientEvent:PromoteRelease]) "Promote Release Stage"
+        &rollback     !DestructiveAction(on: [ClientEvent:AbortAndRollback]) "Abort & Rollback"
+    }
+    |
+    [Region:RelStatus] > Stack(V) {
+        ? .release_status == <ReleaseStatus:RolledBack> => &rb %Alert(danger) "Canary regressed — rolled back"
+        ? .release_status == <ReleaseStatus:Approved>   => &ok %Alert(success) "Canary approved for promotion"
+    }
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: interface/scheduler_console.uim
+subset: uim
+grammar: uim/1
+encoding: source
+digest: sha256:c4f6fe47c7795f8e4c9da56ba14f7970ef914ae8b9b9d6ee11668a70ec38bc7c
+<<<HDSS/BODY>>>
+# SRE Console — Cell Scheduler
+<Surface:SchedulerConsole>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:SchedShell] > Stack(V, stretch) {
+    [Region:SchedHeader] > Cluster(center) {
+        &title %Text(heading, emphasis: 2) "Cell Scheduler & Preemption"
+        &back  !Link(target: <Surface:FleetOverview>) "Fleet"
+    }
+    |
+    [Region:DrainForm] > Stack(V, stretch) {
+        &cell_id !Field(bind: <Domain:ClusterScheduler>.cell_id, label: "Cell ID")
+        &node_id !Field(bind: <Domain:ClusterScheduler>.node_id, label: "Node ID")
+        &cordon  !PrimaryAction(on: [ClientEvent:RequestNodeDrain]) "Cordon & Drain Node"
+    }
+    |
+    [Region:SchedStatus] > Stack(V) {
+        ? .sched_status == <SchedStatus:Queued>            => &queued %Alert(warning) "Alloc queued"
+        ? .sched_status == <SchedStatus:PreemptedAssigned> => &preempt %Alert(warning) "Preempted lower-priority task"
+        ? .sched_status == <SchedStatus:Scheduled>         => &ok %Alert(success) "Task placed"
+    }
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: interface/secrets_kms_console.uim
+subset: uim
+grammar: uim/1
+encoding: source
+digest: sha256:af30f6980c03c9dff057980ea502e7f317336864e57b43b4f3d91b57f3ba68b4
+<<<HDSS/BODY>>>
+# SRE Console — Secrets, KMS & HSM Attestation
+<Surface:SecretsKmsConsole>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:KmsShell] > Stack(V, stretch) {
+    [Region:KmsHeader] > Cluster(center) {
+        &title %Text(heading, emphasis: 2) "Secrets, KMS & HSM Rings"
+        &back  !Link(target: <Surface:FleetOverview>) "Fleet"
+    }
+    |
+    [Region:KmsForm] > Stack(V, stretch) {
+        &key_ring !Field(bind: <Domain:SecretsKms>.key_ring, label: "KMS Key Ring")
+        &rotate   !PrimaryAction(on: [ClientEvent:RotateKmsKeyRing]) "Rotate Primary Key"
+    }
+    |
+    [Region:KmsStatus] > Stack(V) {
+        ? .kms_status == <KmsStatus:AttestationFailed> => &fail %Alert(danger) "HSM attestation failed"
+        ? .kms_status == <KmsStatus:Attested>          => &ok %Alert(success) "HSM quorum attested"
+    }
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: interface/service_mesh_console.uim
+subset: uim
+grammar: uim/1
+encoding: source
+digest: sha256:54139406d77962ab24093ea672d935305866588a128538f21e7bdcc301389705
+<<<HDSS/BODY>>>
+# SRE Console — Service Mesh & xDS
+<Surface:ServiceMeshConsole>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:MeshShell] > Stack(V, stretch) {
+    [Region:MeshHeader] > Cluster(center) {
+        &title %Text(heading, emphasis: 2) "Service Mesh xDS & Canary"
+        &back  !Link(target: <Surface:FleetOverview>) "Fleet"
+    }
+    |
+    [Region:SplitForm] > Stack(V, stretch) {
+        &service !Field(bind: <Domain:ServiceMesh>.service_name, label: "Service Name")
+        &weight  !Field(bind: <Domain:ServiceMesh>.canary_weight, label: "Canary Weight (%)")
+        &apply   !PrimaryAction(on: [ClientEvent:ApplyTrafficSplit]) "Apply xDS Split"
+        &trip    !DestructiveAction(on: [ClientEvent:TripCircuitBreaker]) "Trip Circuit Breaker"
+    }
+    |
+    [Region:MeshStatus] > Stack(V) {
+        ? .mesh_status == <MeshStatus:Diverged> => &diverged %Alert(warning) "xDS config diverged across clusters"
+        ? .mesh_status == <MeshStatus:Synced>   => &synced %Alert(success) "All Envoy proxies converged"
+    }
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: interface/storage_console.uim
+subset: uim
+grammar: uim/1
+encoding: source
+digest: sha256:4b84d0ee9bfaab748710276828fe706fdf0242d4a8d96f4594829ffa1b480564
+<<<HDSS/BODY>>>
+# SRE Console — Distributed Storage
+<Surface:StorageConsole>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:StorageShell] > Stack(V, stretch) {
+    [Region:StorageHeader] > Cluster(center) {
+        &title %Text(heading, emphasis: 2) "Storage Quorum & Rebalance"
+        &back  !Link(target: <Surface:FleetOverview>) "Fleet"
+    }
+    |
+    [Region:RebalanceForm] > Stack(V, stretch) {
+        &shard_id    !Field(bind: <Domain:DistributedStorage>.shard_id, label: "Shard ID")
+        &target_zone !Field(bind: <Domain:DistributedStorage>.target_zone, label: "Target Zone")
+        &move        !PrimaryAction(on: [ClientEvent:RequestShardRebalance]) "Move Replica"
+    }
+    |
+    [Region:QuorumStatus] > Stack(V) {
+        ? .storage_status == <StorageStatus:Committed>  => &committed %Alert(success) "Quorum committed"
+        ? .storage_status == <StorageStatus:QuorumLost> => &lost %Alert(danger) "Quorum lost"
+        ? .storage_status == <StorageStatus:NotLeader>  => &notleader %Alert(warning) "Redirected to leader"
+    }
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: presentation.yaml
+subset: manifest
+grammar: manifest/1
+kind: presentation
+encoding: source
+digest: sha256:196a8e96ddfa376e3e0b2f0d2364d114d46a8fb6b965eef038217098b761a8d8
+<<<HDSS/BODY>>>
+presentation_tokens:
+  density:
+    compact:     { spacing_unit: 4, type_scale: 0.9 }
+    comfortable: { spacing_unit: 8, type_scale: 1.0 }
+
+  emphasis:
+    1: body
+    2: heading
+    3: display
+
+  roles:
+    PrimaryAction:     { fill: $accent, emphasis: 2 }
+    DestructiveAction: { fill: $danger, emphasis: 2 }
+    Field:             { border: $surface-border, padding: $spacing-2 }
+
+  surfaces:
+    FleetOverview:        { background: $surface-primary, max_width: "85%" }
+    SchedulerConsole:     { background: $surface-primary, max_width: "85%" }
+    StorageConsole:       { background: $surface-primary, max_width: "85%" }
+    EdgeWafConsole:       { background: $surface-primary, max_width: "85%" }
+    NetworkBackbone:      { background: $surface-primary, max_width: "85%" }
+    ServiceMeshConsole:   { background: $surface-primary, max_width: "85%" }
+    IdentityIamConsole:   { background: $surface-primary, max_width: "85%" }
+    SecretsKmsConsole:    { background: $surface-primary, max_width: "85%" }
+    CacheQueueConsole:    { background: $surface-primary, max_width: "85%" }
+    CiCdReleaseConsole:   { background: $surface-primary, max_width: "85%" }
+    ObservabilityConsole: { background: $surface-primary, max_width: "85%" }
+    IncidentCommand:      { background: $surface-primary, max_width: "85%" }
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: environment.schema.yaml
+subset: manifest
+grammar: manifest/1
+kind: environment_schema
+encoding: source
+digest: sha256:c5abb470523b236d5c3551133e6cb25f89533e503e6f465f8c0207996cab3b2b
+<<<HDSS/BODY>>>
+# Hyperscale Infrastructure — agnostic service bindings (no secrets)
+infrastructure_bindings:
+  - ontology: "<Service:DDoSScrubber>"
+    provider_kind: anycast_scrubbing
+    required: true
+  - ontology: "<Service:GslbRouter>"
+    provider_kind: bgp_anycast_gslb
+    required: true
+  - ontology: "<Service:LoadShedder>"
+    provider_kind: adaptive_token_bucket
+    required: true
+  - ontology: "<Service:MeshProxy>"
+    provider_kind: envoy_mtls_mesh
+    required: true
+  - ontology: "<Service:CellState>"
+    provider_kind: borg_cell_master
+    required: true
+  - ontology: "<Service:Preemptor>"
+    provider_kind: priority_eviction
+    required: true
+  - ontology: "<Service:QuorumLedger>"
+    provider_kind: paxos_raft_log
+    required: true
+  - ontology: "<Service:TrueTime>"
+    provider_kind: gps_atomic_clock
+    required: true
+  - ontology: "<Service:PlacementController>"
+    provider_kind: shard_allocator
+    required: true
+  - ontology: "<Service:SloEngine>"
+    provider_kind: burn_rate_evaluator
+    required: true
+  - ontology: "<Service:Pager>"
+    provider_kind: oncall_router
+    required: true
+  - ontology: "<Service:TsdbStore>"
+    provider_kind: monarch_tsdb
+    required: true
+  - ontology: "<Service:RolloutOrchestrator>"
+    provider_kind: staged_wave_deployer
+    required: true
+  - ontology: "<Service:WafEngine>"
+    provider_kind: cloud_armor_waf
+    required: true
+  - ontology: "<Service:CertAuthority>"
+    provider_kind: acme_internal_ca
+    required: true
+  - ontology: "<Service:SdnController>"
+    provider_kind: b4_sdn_te
+    required: true
+  - ontology: "<Service:XdsControlPlane>"
+    provider_kind: envoy_xds_cp
+    required: true
+  - ontology: "<Service:IamPolicyEngine>"
+    provider_kind: zanzibar_iam
+    required: true
+  - ontology: "<Service:KmsHsm>"
+    provider_kind: fips_140_3_hsm
+    required: true
+  - ontology: "<Service:QueueBroker>"
+    provider_kind: global_pubsub
+    required: true
+  - ontology: "<Service:EdgeCache>"
+    provider_kind: anycast_cdn
+    required: true
+  - ontology: "<Service:IncidentTracker>"
+    provider_kind: sev_war_room
+    required: true
+<<<HDSS/END>>>

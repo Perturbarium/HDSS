@@ -1,0 +1,68 @@
+# Hyperscale Infrastructure — agnostic service bindings (no secrets)
+infrastructure_bindings:
+  - ontology: "<Service:DDoSScrubber>"
+    provider_kind: anycast_scrubbing
+    required: true
+  - ontology: "<Service:GslbRouter>"
+    provider_kind: bgp_anycast_gslb
+    required: true
+  - ontology: "<Service:LoadShedder>"
+    provider_kind: adaptive_token_bucket
+    required: true
+  - ontology: "<Service:MeshProxy>"
+    provider_kind: envoy_mtls_mesh
+    required: true
+  - ontology: "<Service:CellState>"
+    provider_kind: borg_cell_master
+    required: true
+  - ontology: "<Service:Preemptor>"
+    provider_kind: priority_eviction
+    required: true
+  - ontology: "<Service:QuorumLedger>"
+    provider_kind: paxos_raft_log
+    required: true
+  - ontology: "<Service:TrueTime>"
+    provider_kind: gps_atomic_clock
+    required: true
+  - ontology: "<Service:PlacementController>"
+    provider_kind: shard_allocator
+    required: true
+  - ontology: "<Service:SloEngine>"
+    provider_kind: burn_rate_evaluator
+    required: true
+  - ontology: "<Service:Pager>"
+    provider_kind: oncall_router
+    required: true
+  - ontology: "<Service:TsdbStore>"
+    provider_kind: monarch_tsdb
+    required: true
+  - ontology: "<Service:RolloutOrchestrator>"
+    provider_kind: staged_wave_deployer
+    required: true
+  - ontology: "<Service:WafEngine>"
+    provider_kind: cloud_armor_waf
+    required: true
+  - ontology: "<Service:CertAuthority>"
+    provider_kind: acme_internal_ca
+    required: true
+  - ontology: "<Service:SdnController>"
+    provider_kind: b4_sdn_te
+    required: true
+  - ontology: "<Service:XdsControlPlane>"
+    provider_kind: envoy_xds_cp
+    required: true
+  - ontology: "<Service:IamPolicyEngine>"
+    provider_kind: zanzibar_iam
+    required: true
+  - ontology: "<Service:KmsHsm>"
+    provider_kind: fips_140_3_hsm
+    required: true
+  - ontology: "<Service:QueueBroker>"
+    provider_kind: global_pubsub
+    required: true
+  - ontology: "<Service:EdgeCache>"
+    provider_kind: anycast_cdn
+    required: true
+  - ontology: "<Service:IncidentTracker>"
+    provider_kind: sev_war_room
+    required: true

@@ -1,0 +1,26 @@
+# Group chat conversation
+<Surface:WebChatGroupChat>
+
+@density(comfortable)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:GroupChatShell] > Stack(V, stretch) {
+    [Region:Header] > Cluster {
+        &back          !Link(target: <Surface:WebChatMessenger>) "Back"
+        &group_name     %Text(heading, emphasis: 2) bind: .group_name
+        &member_count   %Badge bind: .member_count
+    }
+    |
+    [Region:Messages] > Scroll {
+        &message_log %Body(bind: .messages) "Group messages"
+    }
+    |
+    [Region:Compose] > Stack(V, stretch) {
+        &compose !Field(bind: <Domain:WebChatSystem>.message_body, label: "Message")
+        &send    !PrimaryAction(on: [ClientEvent:RequestSendMessage]) "Send"
+    }
+}
+
+@breakpoint(narrow) ~ {
+    @density(compact)
+}

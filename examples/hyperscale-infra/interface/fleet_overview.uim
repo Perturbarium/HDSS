@@ -1,0 +1,48 @@
+# SRE Console — Global Fleet Overview (Hub)
+<Surface:FleetOverview>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:FleetShell] > Stack(V, stretch) {
+    [Region:Header] > Cluster(center) {
+        &brand %Icon(brand, size: 2)
+        &title %Text(heading, emphasis: 2) "Hyperscale Fleet Control"
+    }
+    |
+    [Region:ControlLinks] > Cluster(center) {
+        &sched_link !Link(target: <Surface:SchedulerConsole>) "Scheduler"
+        &store_link !Link(target: <Surface:StorageConsole>) "Storage"
+        &waf_link   !Link(target: <Surface:EdgeWafConsole>) "Edge WAF"
+        &net_link   !Link(target: <Surface:NetworkBackbone>) "Backbone"
+        &mesh_link  !Link(target: <Surface:ServiceMeshConsole>) "Service Mesh"
+        &iam_link   !Link(target: <Surface:IdentityIamConsole>) "IAM"
+        &kms_link   !Link(target: <Surface:SecretsKmsConsole>) "KMS"
+        &cache_link !Link(target: <Surface:CacheQueueConsole>) "Cache & Queues"
+        &rel_link   !Link(target: <Surface:CiCdReleaseConsole>) "CI/CD"
+        &obs_link   !Link(target: <Surface:ObservabilityConsole>) "Observability"
+        &inc_link   !Link(target: <Surface:IncidentCommand>) "Incidents"
+    }
+    |
+    [Region:RolloutPanel] > Stack(V, stretch) {
+        &release_id  !Field(bind: <Domain:ObservabilitySlo>.release_id, label: "Release ID")
+        &target_wave !Field(bind: <Domain:ObservabilitySlo>.target_wave, label: "Wave (canary/1%/10%/100%)")
+        &start_wave  !PrimaryAction(on: [ClientEvent:TriggerFleetRollout]) "Start Rollout Wave"
+    }
+    |
+    [Region:FailoverPanel] > Stack(V, stretch) {
+        &from_region !Field(bind: <Domain:GlobalEdge>.region, label: "Source Region")
+        &to_region   !Field(bind: <Domain:ObservabilitySlo>.to_region, label: "Target Region")
+        &failover    !DestructiveAction(on: [ClientEvent:TriggerGlobalFailover]) "Shift Global Traffic"
+        &drain       !PrimaryAction(on: [ClientEvent:RequestRegionalDrain]) "Drain Region"
+    }
+    |
+    [Region:SloStatus] > Stack(V) {
+        ? .edge_status == <EdgeStatus:ShedLoad> => &shed_alert %Alert(danger) "Regional load shedding active"
+        ? .edge_status == <EdgeStatus:Blocked>  => &ddos_alert %Alert(danger) "DDoS scrubbing active"
+    }
+}
+
+@breakpoint(narrow) ~ {
+    @density(compact)
+}

@@ -1,0 +1,169 @@
+<<<HDSS/RECORD>>>
+path: @manifest
+subset: manifest
+encoding: source
+digest: sha256:870061a9666de72e3186e923b220f2e903dd29a409ed174e8222fc3daab08076
+<<<HDSS/BODY>>>
+aio_version: 1
+hdss_spec_version: 0.5.0
+package_id: urn:hdss:example:concert-rig-controller@0.5.0
+created_at: 2026-12-26T19:17:39Z
+root_digest: sha256:69b381d3a95585212529dc7bf9d140a84f5eb06a6cba5318df564fcb54b41b10
+
+member: logic/concert_rig.ulm
+member: io/rig_network.uio
+member: interface/foh_show_console.uim
+member: presentation.yaml
+member: environment.schema.yaml
+
+domain: ConcertRig
+surface: FohShowConsole
+io_namespace: RigNetwork
+entity: LimiterTripped
+entity: ShowReady
+digest: logic/concert_rig.ulm sha256:2049097e00723d5fadba370fa70d01a0ba1173b5e31d73a6d11af4a592b7d8b0
+digest: io/rig_network.uio sha256:9284af12366f699e29248da6c1af2f06dd8099169a400f3ff0b27ce75229b8cd
+digest: interface/foh_show_console.uim sha256:23ed2fcec195236cd91b6ff43d14c0b95a19c087ddf3229ec73f45e32fdd10b6
+digest: presentation.yaml sha256:4249b045fda40ebe5b394791d96c807963069c93aefb8c7177417b77d9f63a8f
+digest: environment.schema.yaml sha256:1c354be5491c8a36c8ca51b880240d476f2aa7b1817dbfbaef9510d3c5e61769
+
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: logic/concert_rig.ulm
+subset: ulm
+grammar: ulm/1
+encoding: source
+digest: sha256:2049097e00723d5fadba370fa70d01a0ba1173b5e31d73a6d11af4a592b7d8b0
+<<<HDSS/BODY>>>
+# Arena Live Audio & DMX Stage Lighting Controller
+<Domain:ConcertRig>
+
+[ServerEvent:OnAmpPeakTelemetry] -> {
+    ? .rack_id != ""
+    ? .db_peak != ""
+} => {
+    ? <Service:DspLimiter>.CheckHeadroom(.rack_id, .db_peak) -> $amp
+
+    $amp.clipping == true {
+        ! <Service:DspLimiter>.EngageBrickwall(.rack_id)
+        ! <IO:RigEgress>.EmitOsc([Payload:RigStatus(RackId: .rack_id, Status: <RigState:LimiterTripped>)])
+        exit
+    }
+
+    ! <IO:RigEgress>.EmitOsc([Payload:RigStatus(RackId: .rack_id, Status: <RigState:ShowReady>)])
+}
+
+[ClientEvent:FireLightingCue] -> {
+    ? .cue_number != ""
+    ? .fade_ms != ""
+} => {
+    ! <Service:DmxConsole>.RecallCue(.cue_number, .fade_ms)
+    ! <IO:RigEgress>.EmitOsc([Payload:DmxCueCmd(CueNumber: .cue_number, FadeMs: .fade_ms)])
+}
+
+[ClientEvent:TriggerHouseLights] -> {
+    ? .rack_id != ""
+} => {
+    ! <Service:DmxConsole>.ForceAllHouseFull()
+    ! <IO:RigEgress>.EmitOsc([Payload:HouseLightsCmd(RackId: .rack_id)])
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: io/rig_network.uio
+subset: uio
+grammar: uio/1
+encoding: source
+digest: sha256:9284af12366f699e29248da6c1af2f06dd8099169a400f3ff0b27ce75229b8cd
+<<<HDSS/BODY>>>
+# Arena Show Network — sACN DMX / OSC Audio Control
+<IO:RigNetwork>
+
+@Channel(type: network)
+@Transport(encoding: $OSC, security: vlan_isolated)
+
+::amp_peak     $AmpPeakTelemetry { rack_id: string, db_peak: float, temp_c: float }
+::rig_status   $RigStatus        { rack_id: string, status: string }
+::dmx_cue      $DmxCueCmd        { cue_number: string, fade_ms: int32 }
+::house_lights $HouseLightsCmd   { rack_id: string }
+
+[Ingress: ShowNet] -> {
+    ::amp_peak -> [ServerEvent:OnAmpPeakTelemetry]
+}
+
+[Egress: ShowNet] -> {
+    [Payload:RigStatus] -> ::rig_status
+    [Payload:DmxCueCmd] -> ::dmx_cue
+    [Payload:HouseLightsCmd] -> ::house_lights
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: interface/foh_show_console.uim
+subset: uim
+grammar: uim/1
+encoding: source
+digest: sha256:23ed2fcec195236cd91b6ff43d14c0b95a19c087ddf3229ec73f45e32fdd10b6
+<<<HDSS/BODY>>>
+# Front-of-House Show Control Surface
+<Surface:FohShowConsole>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:FohShell] > Stack(V, stretch) {
+    [Region:FohHeader] > Cluster(center) {
+        &brand %Icon(brand, size: 2)
+        &title %Text(heading, emphasis: 2) "FOH Audio & Lighting Rig"
+    }
+    |
+    [Region:CuePanel] > Stack(V, stretch) {
+        &cue_number !Field(bind: <Domain:ConcertRig>.cue_number, label: "DMX Cue Number")
+        &fade_ms    !Field(bind: <Domain:ConcertRig>.fade_ms, label: "Fade Time (ms)")
+        &fire       !PrimaryAction(on: [ClientEvent:FireLightingCue]) "Fire Lighting Cue"
+    }
+    |
+    [Region:SafetyPanel] > Stack(V, stretch) {
+        &rack_id !Field(bind: <Domain:ConcertRig>.rack_id, label: "Amp Rack ID")
+        &house   !DestructiveAction(on: [ClientEvent:TriggerHouseLights]) "Emergency House Lights Full"
+    }
+    |
+    [Region:RigStatusPanel] > Stack(V) {
+        ? .rig_state == <RigState:LimiterTripped> => &lim %Alert(danger) "DSP brickwall limiter engaged"
+        ? .rig_state == <RigState:ShowReady>      => &ok %Alert(success) "Racks nominal — show ready"
+    }
+}
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: presentation.yaml
+subset: manifest
+grammar: manifest/1
+kind: presentation
+encoding: source
+digest: sha256:4249b045fda40ebe5b394791d96c807963069c93aefb8c7177417b77d9f63a8f
+<<<HDSS/BODY>>>
+presentation_tokens:
+  density:
+    compact:     { spacing_unit: 4, type_scale: 0.9 }
+    comfortable: { spacing_unit: 8, type_scale: 1.0 }
+  roles:
+    PrimaryAction:     { fill: $accent, emphasis: 2 }
+    DestructiveAction: { fill: $danger, emphasis: 2 }
+    Field:             { border: $surface-border, padding: $spacing-2 }
+  surfaces:
+    FohShowConsole: { background: $surface-primary, max_width: "70%" }
+<<<HDSS/END>>>
+<<<HDSS/RECORD>>>
+path: environment.schema.yaml
+subset: manifest
+grammar: manifest/1
+kind: environment_schema
+encoding: source
+digest: sha256:1c354be5491c8a36c8ca51b880240d476f2aa7b1817dbfbaef9510d3c5e61769
+<<<HDSS/BODY>>>
+infrastructure_bindings:
+  - ontology: "<Service:DspLimiter>"
+    provider_kind: dante_dsp_matrix
+    required: true
+  - ontology: "<Service:DmxConsole>"
+    provider_kind: sacn_artnet_node
+    required: true
+<<<HDSS/END>>>

@@ -1,0 +1,10 @@
+infrastructure_bindings:
+  - ontology: "<Service:AttitudeEstimator>"
+    provider_kind: star_tracker_kalman
+    required: true
+  - ontology: "<Service:ReactionWheels>"
+    provider_kind: brushless_momentum_wheel
+    required: true
+  - ontology: "<Service:ThrusterValve>"
+    provider_kind: cold_gas_solenoid
+    required: true

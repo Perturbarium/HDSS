@@ -1,0 +1,20 @@
+# Clinical Infusion Pump Telemetry Bus
+<IO:PumpLink>
+
+@Channel(type: serial)
+@Transport(encoding: $HL7, security: mTLS)
+
+::flow_tick      $FlowSensorTick   { patient_id: string, pressure_kpa: float, flow_ml_hr: float }
+::pump_alarm     $PumpAlarm        { patient_id: string, status: string }
+::start_infusion $StartInfusionCmd { patient_id: string, dose_ml_hr: float, clinician_pin: string }
+::stop_pump      $StopPumpCmd      { patient_id: string }
+
+[Ingress: PumpSerial] -> {
+    ::flow_tick -> [ServerEvent:OnFlowSensorTick]
+}
+
+[Egress: PumpSerial] -> {
+    [Payload:PumpAlarm] -> ::pump_alarm
+    [Payload:StartInfusionCmd] -> ::start_infusion
+    [Payload:StopPumpCmd] -> ::stop_pump
+}

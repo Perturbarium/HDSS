@@ -1,0 +1,24 @@
+# SRE Console — Service Mesh & xDS
+<Surface:ServiceMeshConsole>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:MeshShell] > Stack(V, stretch) {
+    [Region:MeshHeader] > Cluster(center) {
+        &title %Text(heading, emphasis: 2) "Service Mesh xDS & Canary"
+        &back  !Link(target: <Surface:FleetOverview>) "Fleet"
+    }
+    |
+    [Region:SplitForm] > Stack(V, stretch) {
+        &service !Field(bind: <Domain:ServiceMesh>.service_name, label: "Service Name")
+        &weight  !Field(bind: <Domain:ServiceMesh>.canary_weight, label: "Canary Weight (%)")
+        &apply   !PrimaryAction(on: [ClientEvent:ApplyTrafficSplit]) "Apply xDS Split"
+        &trip    !DestructiveAction(on: [ClientEvent:TripCircuitBreaker]) "Trip Circuit Breaker"
+    }
+    |
+    [Region:MeshStatus] > Stack(V) {
+        ? .mesh_status == <MeshStatus:Diverged> => &diverged %Alert(warning) "xDS config diverged across clusters"
+        ? .mesh_status == <MeshStatus:Synced>   => &synced %Alert(success) "All Envoy proxies converged"
+    }
+}

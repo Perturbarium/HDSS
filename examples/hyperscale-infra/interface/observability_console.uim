@@ -1,0 +1,22 @@
+# SRE Console — Observability & SLO Burn Rate
+<Surface:ObservabilityConsole>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:ObsShell] > Stack(V, stretch) {
+    [Region:ObsHeader] > Cluster(center) {
+        &title %Text(heading, emphasis: 2) "Observability & SLO Burn Rate"
+        &back  !Link(target: <Surface:FleetOverview>) "Fleet"
+    }
+    |
+    [Region:ObsControls] > Stack(V, stretch) {
+        &obs_from !Field(bind: <Domain:ObservabilitySlo>.from_region, label: "Degraded Region")
+        &obs_to   !Field(bind: <Domain:ObservabilitySlo>.to_region, label: "Healthy Target Region")
+        &obs_fail !DestructiveAction(on: [ClientEvent:TriggerGlobalFailover]) "Failover on Burn Breach"
+    }
+    |
+    [Region:ObsStatus] > Stack(V) {
+        ? .edge_status == <EdgeStatus:ShedLoad> => &burn_alert %Alert(danger) "Fast burn rate — load shedding active"
+    }
+}

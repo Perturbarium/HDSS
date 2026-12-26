@@ -1,0 +1,28 @@
+# Universal Interface Markup for Web Chat — Sign In
+<Surface:WebChatLogin>
+
+@density(comfortable)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:LoginShell] > Stack(V, center, stretch) {
+    [Region:Brand] > Cluster(center) {
+        &logo    %Icon(brand, size: 2)
+        &title   %Text(heading, emphasis: 2) "Messenger"
+    }
+    |
+    [Region:Form] > Stack(V, stretch) {
+        &username  !Field(bind: <Domain:WebChatSystem>.username, label: "Username or email")
+        &password  !Field(bind: <Domain:WebChatSystem>.password, mask: true, label: "Password")
+        &submit    !PrimaryAction(on: [ClientEvent:RequestLogin]) "Sign In"
+        &messenger !Link(target: <Surface:WebChatMessenger>) "Open messenger"
+    }
+    |
+    [Region:Feedback] > Stack(V) {
+        ? .auth_status == <ChatStatus:InvalidCredentials> => &error %Alert(danger) "Invalid credentials"
+        ? .auth_status == <ChatStatus:Success>           => &ok     %Alert(success) "Signed in"
+    }
+}
+
+@breakpoint(narrow) ~ {
+    @density(compact)
+}

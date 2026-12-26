@@ -1,0 +1,25 @@
+# B4 SDN Backbone & Traffic Engineering
+<Domain:NetworkBackbone>
+
+[ServerEvent:OnLinkTelemetryReceived] -> {
+    ? .link_id != ""
+    ? .utilization_pct != ""
+} => {
+    ? <Service:SdnController>.CheckCongestion(.link_id, .utilization_pct) -> $link_state
+
+    $link_state.congested == true {
+        ! <Service:SdnController>.RecomputeTePaths(.link_id)
+        ! <IO:BackboneEgress>.SendAck([Payload:TePathAck(LinkId: .link_id, Status: <NetStatus:Rerouted>)])
+        exit
+    }
+
+    ! <IO:BackboneEgress>.SendAck([Payload:TePathAck(LinkId: .link_id, Status: <NetStatus:Healthy>)])
+}
+
+[ClientEvent:RequestLinkDrain] -> {
+    ? .link_id != ""
+    ? .ticket_id != ""
+} => {
+    ! <Service:SdnController>.DrainLink(.link_id, .ticket_id)
+    ! <IO:BackboneEgress>.SendCmd([Payload:LinkDrainCmd(LinkId: .link_id, TicketId: .ticket_id)])
+}

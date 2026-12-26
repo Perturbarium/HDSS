@@ -1,0 +1,20 @@
+# BMS PCB Bus — CAN + SPI Cell Monitor Trace
+<IO:BmsBus>
+
+@Channel(type: pcb)
+@Transport(encoding: $CAN, security: crc16)
+
+::cell_telemetry $CellTelemetry { pack_id: string, max_temp_c: int32, min_cell_mv: int32, pack_current_ma: int32 }
+::bms_fault      $BmsFaultFrame { pack_id: string, status: string, temp_c: int32 }
+::manual_cutoff  $ManualCutoffCmd { pack_id: string, operator_code: string }
+::balance_cmd    $BalanceCmd    { pack_id: string, target_mv: int32 }
+
+[Ingress: CanBus] -> {
+    ::cell_telemetry -> [ServerEvent:OnCellTelemetryReceived]
+}
+
+[Egress: CanBus] -> {
+    [Payload:BmsFaultFrame] -> ::bms_fault
+    [Payload:ManualCutoffCmd] -> ::manual_cutoff
+    [Payload:BalanceCmd] -> ::balance_cmd
+}

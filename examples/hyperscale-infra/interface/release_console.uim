@@ -1,0 +1,25 @@
+# SRE Console — Hermetic CI/CD Release Pipeline
+<Surface:CiCdReleaseConsole>
+
+@density(compact)
+@flow(reading: top-to-bottom, tab: document-order)
+
+[Region:RelShell] > Stack(V, stretch) {
+    [Region:RelHeader] > Cluster(center) {
+        &title %Text(heading, emphasis: 2) "CI/CD Release & Canary"
+        &back  !Link(target: <Surface:FleetOverview>) "Fleet"
+    }
+    |
+    [Region:RelForm] > Stack(V, stretch) {
+        &release_id   !Field(bind: <Domain:ReleasePipeline>.release_id, label: "Release ID")
+        &target_stage !Field(bind: <Domain:ReleasePipeline>.target_stage, label: "Stage (canary/1%/10%/100%)")
+        &reason       !Field(bind: <Domain:ReleasePipeline>.reason, label: "Rollback Reason")
+        &promote      !PrimaryAction(on: [ClientEvent:PromoteRelease]) "Promote Release Stage"
+        &rollback     !DestructiveAction(on: [ClientEvent:AbortAndRollback]) "Abort & Rollback"
+    }
+    |
+    [Region:RelStatus] > Stack(V) {
+        ? .release_status == <ReleaseStatus:RolledBack> => &rb %Alert(danger) "Canary regressed — rolled back"
+        ? .release_status == <ReleaseStatus:Approved>   => &ok %Alert(success) "Canary approved for promotion"
+    }
+}

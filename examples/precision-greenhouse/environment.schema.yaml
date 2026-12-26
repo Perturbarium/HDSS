@@ -1,0 +1,13 @@
+infrastructure_bindings:
+  - ontology: "<Service:ClimateEngine>"
+    provider_kind: vpd_pid_controller
+    required: true
+  - ontology: "<Service:FoggerRelay>"
+    provider_kind: ssr_solenoid_bank
+    required: true
+  - ontology: "<Service:NutrientDoser>"
+    provider_kind: peristaltic_ec_pump
+    required: true
+  - ontology: "<Service:ShadeActuator>"
+    provider_kind: geared_curtain_motor
+    required: true

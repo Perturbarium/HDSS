@@ -1,0 +1,32 @@
+# Controlled-Environment Precision Greenhouse Automation
+<Domain:GreenhouseCtrl>
+
+[ServerEvent:OnZoneSensorReport] -> {
+    ? .zone_id != ""
+    ? .vpd_kpa != ""
+} => {
+    ? <Service:ClimateEngine>.EvaluateVpd(.zone_id, .vpd_kpa, .co2_ppm) -> $climate
+
+    $climate.too_dry == true {
+        ! <Service:FoggerRelay>.MistZone(.zone_id)
+        ! <IO:GreenhouseEgress>.Send([Payload:ClimateState(ZoneId: .zone_id, Status: <GrowStatus:Misting>)])
+        exit
+    }
+
+    ! <IO:GreenhouseEgress>.Send([Payload:ClimateState(ZoneId: .zone_id, Status: <GrowStatus:Optimal>)])
+}
+
+[ClientEvent:RunFertigationPulse] -> {
+    ? .zone_id != ""
+    ? .ec_target != ""
+} => {
+    ! <Service:NutrientDoser>.InjectMix(.zone_id, .ec_target)
+    ! <IO:GreenhouseEgress>.Send([Payload:FertigationCmd(ZoneId: .zone_id, EcTarget: .ec_target)])
+}
+
+[ClientEvent:CloseBlackoutShade] -> {
+    ? .zone_id != ""
+} => {
+    ! <Service:ShadeActuator>.Deploy(.zone_id)
+    ! <IO:GreenhouseEgress>.Send([Payload:ShadeCmd(ZoneId: .zone_id)])
+}

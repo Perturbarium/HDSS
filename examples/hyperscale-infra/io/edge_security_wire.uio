@@ -1,0 +1,20 @@
+# Edge Security Wire Plane
+<IO:EdgeSecurityPipe>
+
+@Channel(type: network)
+@Transport(encoding: $Proto, security: mTLS)
+
+::waf_alert     $WafAlertReq      { pop_id: string, signature_id: string }
+::waf_rule_ack  $WafRuleAck       { rule_id: string, status: string }
+::cert_rotate   $CertRotateCmd    { domain_pattern: string, pop_group: string }
+::waf_block     $WafBlockCmd      { cidr_or_asn: string, reason: string }
+
+[Ingress: SecurityStream] -> {
+    ::waf_alert -> [ServerEvent:OnWafAlertReceived]
+}
+
+[Egress: SecurityStream] -> {
+    [Payload:WafRuleAck] -> ::waf_rule_ack
+    [Payload:CertRotateCmd] -> ::cert_rotate
+    [Payload:WafBlockCmd] -> ::waf_block
+}
