@@ -21,7 +21,7 @@ Each file type has its own small parser and its own symbols, so they never clash
 
 Secrets and deployment details (API keys, server addresses, target languages) stay in separate files that are **never** packed into the bundle.
 
-For the full details, see [HDSS.md](HDSS.md), [AIO.md](AIO.md), [BYTECODE.md](BYTECODE.md), or the paper in [paper.pdf](paper.pdf) ([paper.html](paper.html), [paper.md](paper.md)).
+For the full details, see [HDSS.md](HDSS.md), [AIO.md](AIO.md), [BYTECODE.md](BYTECODE.md), or the paper in [paper/paper.pdf](paper/paper.pdf) ([paper/paper.html](paper/paper.html), [paper/paper.md](paper/paper.md)).
 
 ---
 
@@ -177,8 +177,11 @@ HDSS/
 ├── AIO.md                    # bundle format
 ├── BYTECODE.md               # compact format
 ├── ULM.md / UIO.md / UIM.md  # language guides
-├── paper/                    # paper source files
-├── paper.md / .html / .pdf   # built paper
+├── paper/
+│   ├── sections/             # paper source sections
+│   ├── img/                  # generated figures
+│   ├── custom.css            # stylesheet
+│   └── paper.md/.html/.pdf   # built paper outputs
 ├── benchmarks/               # benchmark script and saved JSON results
 ├── scripts/genpaper.sh       # rebuilds the paper
 ├── tooling/                  # Python CLI and tests (73 tests)
@@ -223,7 +226,7 @@ To rebuild the paper yourself:
 - Added `surface_defaults` inheritance in `presentation.yaml` and bare `? .field` truthy guard shorthand in preview contracts.
 - Added plain-English `benchmarks/raw_input/*.md` specs and `benchmarks/raw_input_benchmark.py` (`BC2` is **-40.0% to -59.0%** smaller than full plain-English specs on all 8/8 examples).
 - Added **The Three Languages at a Glance** overview to `README.md` and `AGENTS.md` at repository root.
-- Framed HDSS explicitly as an AI-produced executable blueprint beyond prose plans, and roadmapped `hdss emit` as **contract-only** (`.uio` schemas, `.ulm` typed stubs without body codegen, optional `.uim` manifests).
+- Clarified HDSS's role as **pre-code code**: AI agents write HDSS to plan and lock down the system before writing real code, while keeping it easy for humans to read and review (and prefilling glue/contract code for deterministic implementation). Roadmapped `hdss emit` as **contract-only** (`.uio` schemas, `.ulm` typed stubs without body codegen, optional `.uim` manifests).
 
 ### v0.5.0 (2026-12-26)
 - First public standalone release (`Perturbarium/HDSS`), dual-licensed (`Apache-2.0` code, `CC BY 4.0` docs).

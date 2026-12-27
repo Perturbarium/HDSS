@@ -23,7 +23,7 @@
   </style>
   <link rel="stylesheet" href="custom.css" />
   <script
-  src="vendor/katex/katex.min.js"></script>
+  src="../vendor/katex/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
  var mathElements = document.getElementsByClassName("math");
  var macros = [];
@@ -39,7 +39,7 @@
 }}});
   </script>
   <link rel="stylesheet"
-  href="vendor/katex/katex.min.css" />
+  href="../vendor/katex/katex.min.css" />
 </head>
 <body>
 <header id="title-block-header">
@@ -584,7 +584,7 @@ Control)</h3>
 Source: <code>benchmarks/results/hdss_benchmarks.json</code> (seed
 <code>20261226</code>).</em></p>
 <figure>
-<img src="paper/img/fig5_1_size_breakdown.svg"
+<img src="img/fig5_1_size_breakdown.svg"
 alt="HDSS artifact size breakdown across all 8 example packages" />
 <figcaption aria-hidden="true">HDSS artifact size breakdown across all 8
 example packages</figcaption>
@@ -705,7 +705,7 @@ digest verification, and byte-exactness. Source:
 <code>benchmarks/results/hdss_benchmarks.json</code> (seed
 <code>20261226</code>).</em></p>
 <figure>
-<img src="paper/img/fig5_2_pipeline_latency.svg"
+<img src="img/fig5_2_pipeline_latency.svg"
 alt="HDSS pipeline wall-clock latency across all 8 example packages" />
 <figcaption aria-hidden="true">HDSS pipeline wall-clock latency across
 all 8 example packages</figcaption>
@@ -867,7 +867,7 @@ legacy <code>.min.aio</code>, compact <code>BC2</code>, and
 <code>gzip(NL)</code>. Source:
 <code>benchmarks/results/raw_input_benchmark.json</code>.</em></p>
 <figure>
-<img src="paper/img/fig5_3_raw_input_compression.svg"
+<img src="img/fig5_3_raw_input_compression.svg"
 alt="Natural language specification versus HDSS source, .min.aio, and gzip(NL)" />
 <figcaption aria-hidden="true">Natural language specification versus
 HDSS source, .min.aio, and gzip(NL)</figcaption>
@@ -1347,10 +1347,13 @@ specifications and <code>benchmarks/raw_input_benchmark.py</code>
 plain-English specs across all 8/8 examples; Section 5.6).</li>
 <li>Added <code>AGENTS.md</code> and <strong>The Three Languages at a
 Glance</strong> in <code>README.md</code>.</li>
-<li>Framed HDSS as an AI-produced executable blueprint beyond prose
-plans and roadmapped <code>hdss emit</code> as contract-only
-(<code>.uio</code> wire schemas, <code>.ulm</code> typed stubs without
-body codegen, optional <code>.uim</code> manifests).</li>
+<li>Clarified HDSS’s role as <strong>pre-code code</strong>: AI agents
+write HDSS to plan and lock down the system before writing real code,
+while keeping it easy for humans to read and review (and prefilling
+glue/contract code for deterministic implementation). Roadmapped
+<code>hdss emit</code> as contract-only (<code>.uio</code> wire schemas,
+<code>.ulm</code> typed stubs without body codegen, optional
+<code>.uim</code> manifests).</li>
 </ul>
 <h3 id="v0.5.0-december-26-2026">v0.5.0 (December 26, 2026)</h3>
 <ul>
@@ -1363,10 +1366,9 @@ docs).</li>
 workbench, 8 cross-domain example packages, seeded benchmark suite, and
 Rev 90 paper.</li>
 </ul>
-<p><em>Assembled from modular files in
-<code>megaliths/hdss/paper/</code> by
-<code>megaliths/hdss/scripts/genpaper.sh</code>. Numeric benchmarks:
-<code>megaliths/hdss/benchmarks/run_validation.py</code> (seed
+<p><em>Assembled from modular files in <code>paper/sections/</code> by
+<code>scripts/genpaper.sh</code>. Numeric benchmarks:
+<code>benchmarks/run_validation.py</code> (seed
 <code>20261226</code>).</em></p>
 </body>
 </html>

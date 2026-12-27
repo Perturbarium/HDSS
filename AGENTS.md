@@ -4,7 +4,7 @@ Guide for coding and research agents working in **HDSS** (`Perturbarium/HDSS`).
 
 ## 1. Purpose & Workflow
 
-AI agents are the primary producers of HDSS. Use HDSS as an executable, verifiable blueprint that locks in a user's conceptual target before implementation begins (more concrete and checkable than a prose plan):
+HDSS is **pre-code code**: AI agents write HDSS (minified or otherwise) to plan and lock down a system before writing real code, while keeping it easy for humans to read and review, and prefilling glue/contract code for deterministic implementation:
 
 1. Turn the user's idea into isolated `logic/*.ulm`, `io/*.uio`, `interface/*.uim`, `presentation.yaml`, and `environment.schema.yaml` files.
 2. Run `hdss lint <pkg> --strict` and fix every diagnostic until it exits `0`.
@@ -24,8 +24,9 @@ AI agents are the primary producers of HDSS. Use HDSS as an executable, verifiab
 | `tooling/templates/` | Self-contained HTML/CSS/JS templates for `hdss preview` |
 | `examples/` | 8 validated packages (`web-chat`, `hyperscale-infra`, and 6 domain examples) |
 | `benchmarks/` | `run_validation.py`, `raw_input_benchmark.py`, `raw_input/*.md`, `results/*.json` |
-| `paper/` | Sharded paper SSOT (`header.md`, `0.Abstract.md`, `0.5.TOC.md`, `1..12`, `footer.md`) |
-| `scripts/genpaper.sh` | Compiles `paper/` into `paper.md`, `paper.html` (vendored KaTeX), and `paper.pdf` |
+| `paper/sections/` | Sharded paper SSOT (`header.md`, `0.Abstract.md`, `0.5.TOC.md`, `1..13`, `footer.md`) |
+| `paper/` | Generated paper outputs (`paper.md`, `paper.html`, `paper.pdf`), `custom.css`, `img/` |
+| `scripts/genpaper.sh` | Compiles `paper/sections/` into `paper/paper.{md,html,pdf}` (vendored KaTeX) |
 | `vendor/katex/` | Offline KaTeX assets used by `scripts/genpaper.sh` |
 
 ## 3. Common Commands
@@ -52,7 +53,7 @@ tooling/.venv/bin/python benchmarks/raw_input_benchmark.py
 1. **Keep the three subsets isolated.** `.ulm`, `.uio`, and `.uim` use separate parsers and operator tables (`tooling/hdss/parse/{ulm,uio,uim}/`). Only UIO uses Lark at runtime.
 2. **Merge all files per subset.** Cross-markup linting (`tooling/hdss/lint/runner.py`) must merge all `logic/*.ulm`, `io/*.uio`, and `interface/*.uim` files via `tooling/hdss/symbols/merge.py`.
 3. **Never pack secrets or emit overlays.** Keep `target.overlay.yaml*` and `environment.sealed.yaml*` excluded from `.aio` bundles.
-4. **Edit `paper/*.md`, never generated outputs.** Always regenerate `paper.md`, `paper.html`, and `paper.pdf` via `./scripts/genpaper.sh`.
+4. **Edit `paper/sections/*.md`, never generated outputs.** Always regenerate `paper/paper.md`, `paper/paper.html`, and `paper/paper.pdf` via `./scripts/genpaper.sh`.
 5. **Paper formatting constraints:**
    - Keep `0.Abstract.md` -> `0.5.TOC.md` -> `1.Introduction.md` ordering.
    - No emdashes and no self-narration or commit history remarks in prose.
