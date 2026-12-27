@@ -730,11 +730,155 @@ raises <code>ULM010</code> under <code>--strict</code>).</li>
 minification strips comments and formatting whitespace before digest
 recomputation.</li>
 <li><strong>Unit test suite:</strong> <code>pytest</code> passes
-<strong>73/73</strong> tests
+<strong>78/78</strong> tests
 (<code>megaliths/hdss/tooling/tests/</code>, including
-<code>test_preview_polish.py</code> and
-<code>test_hyperscale_example.py</code>).</li>
+<code>test_preview_polish.py</code>,
+<code>test_hyperscale_example.py</code>,
+<code>test_raw_input_benchmark.py</code>, and
+<code>test_smol_footprint.py</code>).</li>
 </ol>
+<h3 id="natural-language-input-compression-and-bc2-codec">5.6
+Natural-Language Input Compression and BC2 Codec</h3>
+<p>To measure compression against plain-English specifications
+containing zero HDSS syntax or terminology,
+<code>benchmarks/raw_input_benchmark.py</code> compares each package
+against its paired specification in
+<code>benchmarks/raw_input/&lt;slug&gt;.md</code> across raw HDSS
+source, legacy <code>.min.aio</code> (JSON integer arrays), the compact
+<code>BC2</code> codec (<code>HDSS/BC2:</code> built-in grammar
+dictionary, LEB128 varints, <code>zlib</code> level 9,
+<code>base64url</code>), and a <code>gzip(NL)</code> sanity
+baseline.</p>
+<table>
+<colgroup>
+<col style="width: 9%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr>
+<th>Package</th>
+<th style="text-align: right;">Plain NL (B)</th>
+<th style="text-align: right;">HDSS Source (B)</th>
+<th style="text-align: right;"><code>.min.aio</code> (B)</th>
+<th style="text-align: right;"><code>BC2</code> (B)</th>
+<th style="text-align: right;"><code>gzip(NL)</code> (B)</th>
+<th style="text-align: right;"><code>BC2</code> vs NL</th>
+<th style="text-align: right;"><code>BC2</code> vs
+<code>.min.aio</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pcb-battery-bms</code></td>
+<td style="text-align: right;">5,642</td>
+<td style="text-align: right;">4,125</td>
+<td style="text-align: right;">4,708</td>
+<td style="text-align: right;"><strong>2,314</strong></td>
+<td style="text-align: right;">2,158</td>
+<td style="text-align: right;"><strong>-59.0%</strong></td>
+<td style="text-align: right;"><strong>-50.9%</strong></td>
+</tr>
+<tr>
+<td><code>bridge-structural-monitor</code></td>
+<td style="text-align: right;">4,268</td>
+<td style="text-align: right;">3,757</td>
+<td style="text-align: right;">4,265</td>
+<td style="text-align: right;"><strong>2,070</strong></td>
+<td style="text-align: right;">1,756</td>
+<td style="text-align: right;"><strong>-51.5%</strong></td>
+<td style="text-align: right;"><strong>-51.5%</strong></td>
+</tr>
+<tr>
+<td><code>orbital-thruster-gnc</code></td>
+<td style="text-align: right;">4,006</td>
+<td style="text-align: right;">3,581</td>
+<td style="text-align: right;">4,210</td>
+<td style="text-align: right;"><strong>2,014</strong></td>
+<td style="text-align: right;">1,613</td>
+<td style="text-align: right;"><strong>-49.7%</strong></td>
+<td style="text-align: right;"><strong>-52.2%</strong></td>
+</tr>
+<tr>
+<td><code>precision-greenhouse</code></td>
+<td style="text-align: right;">3,852</td>
+<td style="text-align: right;">3,513</td>
+<td style="text-align: right;">4,090</td>
+<td style="text-align: right;"><strong>1,962</strong></td>
+<td style="text-align: right;">1,573</td>
+<td style="text-align: right;"><strong>-49.1%</strong></td>
+<td style="text-align: right;"><strong>-52.0%</strong></td>
+</tr>
+<tr>
+<td><code>concert-rig-controller</code></td>
+<td style="text-align: right;">3,745</td>
+<td style="text-align: right;">3,408</td>
+<td style="text-align: right;">3,997</td>
+<td style="text-align: right;"><strong>1,950</strong></td>
+<td style="text-align: right;">1,542</td>
+<td style="text-align: right;"><strong>-47.9%</strong></td>
+<td style="text-align: right;"><strong>-51.2%</strong></td>
+</tr>
+<tr>
+<td><code>infusion-pump-controller</code></td>
+<td style="text-align: right;">4,065</td>
+<td style="text-align: right;">3,886</td>
+<td style="text-align: right;">4,414</td>
+<td style="text-align: right;"><strong>2,206</strong></td>
+<td style="text-align: right;">1,681</td>
+<td style="text-align: right;"><strong>-45.7%</strong></td>
+<td style="text-align: right;"><strong>-50.0%</strong></td>
+</tr>
+<tr>
+<td><code>hyperscale-infra</code></td>
+<td style="text-align: right;">21,890</td>
+<td style="text-align: right;">37,968</td>
+<td style="text-align: right;">31,770</td>
+<td style="text-align: right;"><strong>12,214</strong></td>
+<td style="text-align: right;">6,258</td>
+<td style="text-align: right;"><strong>-44.2%</strong></td>
+<td style="text-align: right;"><strong>-61.5%</strong></td>
+</tr>
+<tr>
+<td><code>web-chat</code></td>
+<td style="text-align: right;">6,955</td>
+<td style="text-align: right;">10,939</td>
+<td style="text-align: right;">10,811</td>
+<td style="text-align: right;"><strong>4,174</strong></td>
+<td style="text-align: right;">2,325</td>
+<td style="text-align: right;"><strong>-40.0%</strong></td>
+<td style="text-align: right;"><strong>-61.4%</strong></td>
+</tr>
+</tbody>
+</table>
+<p><em>Table 5.3: Plain-English specification bytes versus HDSS source,
+legacy <code>.min.aio</code>, compact <code>BC2</code>, and
+<code>gzip(NL)</code>. Source:
+<code>benchmarks/results/raw_input_benchmark.json</code>.</em></p>
+<figure>
+<img src="paper/img/fig5_3_raw_input_compression.svg"
+alt="Natural language specification versus HDSS source, .min.aio, and gzip(NL)" />
+<figcaption aria-hidden="true">Natural language specification versus
+HDSS source, .min.aio, and gzip(NL)</figcaption>
+</figure>
+<p><em>Figure 5.3: Byte-size comparison across all 8 plain-English
+specifications. Generated by
+<code>benchmarks/raw_input_benchmark.py</code>.</em></p>
+<p>Across all <strong>8/8</strong> examples, <code>BC2</code> reduces
+size by <strong>-40.0% to -59.0%</strong> relative to plain-English
+specifications and <strong>-50.0% to -61.5%</strong> relative to legacy
+<code>.min.aio</code>. On all 6 single-surface domain examples,
+uncompressed HDSS source itself is already smaller than plain English
+(<code>-4.4%</code> to <code>-26.9%</code>). On multi-file packages
+(<code>web-chat</code>, <code>hyperscale-infra</code>),
+<code>gzip(NL)</code> remains smaller than <code>BC2</code> because
+<code>BC2</code> carries per-file structure and typed identifiers rather
+than entropy-coding prose alone.</p>
 <h2 id="mathematical-proofs">6. Mathematical Proofs</h2>
 <h3 id="subset-isolation-eliminates-cross-grammar-ambiguity">6.1 Subset
 Isolation Eliminates Cross-Grammar Ambiguity</h3>
@@ -951,7 +1095,13 @@ stripping.</li>
 <li><strong>Fast local tooling:</strong> <code>lint --strict</code> runs
 in <strong>5.66–47.06 ms</strong> and <code>pack</code> in
 <strong>9.74–88.89 ms</strong> across the entire corpus; the unit suite
-passes <strong>73/73</strong> tests.</li>
+passes <strong>78/78</strong> tests.</li>
+<li><strong>Plain-English compression (<code>BC2</code>):</strong>
+Against full plain-English specifications containing zero HDSS syntax,
+the compact <code>BC2</code> codec shrinks all <strong>8/8</strong>
+examples by <strong>-40.0% to -59.0%</strong>
+(<code>-50.0% to -61.5%</code> smaller than legacy
+<code>.min.aio</code>).</li>
 </ol>
 <p>Taken together with the limitations in Section 7 (most notably that
 <code>hdss emit</code> is not yet implemented), HDSS v0.5 is a verified

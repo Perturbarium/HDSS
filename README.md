@@ -25,6 +25,56 @@ For the full details, see [HDSS.md](HDSS.md), [AIO.md](AIO.md), [BYTECODE.md](BY
 
 ---
 
+## The Three Languages at a Glance
+
+Each language has its own file extension and its own symbols. Symbols do not share meanings across files.
+
+### `.ulm` (Logic)
+Describes what happens when an event fires.
+
+| Symbol | Meaning | Example |
+| --- | --- | --- |
+| `<Domain:Name>` | Declares the logic domain | `<Domain:BatteryBms>` |
+| `[ClientEvent:Name]` / `[ServerEvent:Name]` / `[Event:Name]` | Names a trigger | `[ClientEvent:StartCellBalance]` |
+| `-> { ... }` | Preconditions (guards) checked before running | `? .pack_id != ""` (or shorthand `? .pack_id`) |
+| `=> { ... }` | Actions to run when guards pass | `! <Service:MosfetDriver>.OpenMainContactor(.pack_id)` |
+| `~ { ... }` | Fallback branch when an `if` check fails | `$ok == true { ... } ~ { ... }` |
+| `[Payload:Name(...)]` | Builds an outgoing message | `[Payload:BalanceCmd(PackId: .pack_id)]` |
+| `exit` | Stops running the current handler | `exit` |
+
+Full guide: [ULM.md](ULM.md).
+
+### `.uio` (IO and Protocols)
+Describes how data moves and the exact shape of every message.
+
+| Symbol | Meaning | Example |
+| --- | --- | --- |
+| `<IO:Name>` | Names the channel/protocol | `<IO:BmsBus>` |
+| `@Channel(...)` / `@Transport(...)` | Channel kind, encoding, and security | `@Channel(type: pcb)` |
+| `::frame_id $Schema { ... }` | Defines a message ID and its typed fields | `::balance_cmd $BalanceCmd { pack_id: string, target_mv: int32 }` |
+| `< { ... }` | Adds extra fields to an existing message | `::paxos_write $Req { id: string } < { hash: string }` |
+| `[Ingress:...] -> { ... }` | Routes incoming frames to logic events | `::cell_telemetry -> [ServerEvent:OnCellTelemetryReceived]` |
+| `[Egress:...] -> { ... }` | Routes outgoing payloads to frames | `[Payload:BalanceCmd] -> ::balance_cmd` |
+
+Full guide: [UIO.md](UIO.md).
+
+### `.uim` (Interface)
+Describes screens, layout, controls, and conditional alerts.
+
+| Symbol | Meaning | Example |
+| --- | --- | --- |
+| `<Surface:Name>` | Names a screen | `<Surface:BmsBenchConsole>` |
+| `[Region:Name] > Layout(...)` | Groups elements (`Stack`, `Cluster`, `Scroll`, etc.) | `[Region:Form] > Stack(V, stretch)` |
+| `&slot` | Gives a control a unique name on the screen | `&pack_id` |
+| `!Role(...)` | Interactive control (`Field`, `PrimaryAction`, `DestructiveAction`, `Link`) | `!PrimaryAction(on: [ClientEvent:StartCellBalance]) "Start"` |
+| `%Preset(...)` | Display styling (`Text`, `Icon`, `Alert`, `Badge`, `Body`) | `%Alert(danger) "Thermal cutoff"` |
+| `? cond => &slot ...` | Shows a control or alert only when a state matches | `? .bms_status == <BmsStatus:Nominal> => &ok %Alert(success) "OK"` |
+| `@breakpoint(narrow) ~ { ... }` | Small-screen overrides | `@density(compact)` |
+
+Full guide: [UIM.md](UIM.md).
+
+---
+
 ## Try It
 
 Requires Python 3.11+.
