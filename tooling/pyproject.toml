@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hdss"
-version = "0.5.0"
+version = "0.6.0"
 description = "HDSS manifest lint, AIO pack/verify, and UIM preview"
 readme = "README.md"
 license = "Apache-2.0"

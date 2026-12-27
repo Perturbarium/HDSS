@@ -37,7 +37,7 @@
 <text x="315.6" y="308.0" font-size="10" fill="#334155" text-anchor="end" transform="rotate(-28 315.6 308.0)">pcb-battery-bms</text>
 <rect x="374.6" y="269.9" width="17.7" height="24.1" rx="2" fill="#64748b"/>
 <rect x="394.2" y="272.8" width="17.7" height="21.2" rx="2" fill="#0ea5e9"/>
-<rect x="413.9" y="269.9" width="17.7" height="24.1" rx="2" fill="#2563eb"/>
+<rect x="413.9" y="270.0" width="17.7" height="24.0" rx="2" fill="#2563eb"/>
 <rect x="433.5" y="284.1" width="17.7" height="9.9" rx="2" fill="#f59e0b"/>
 <text x="413.9" y="308.0" font-size="10" fill="#334155" text-anchor="end" transform="rotate(-28 413.9 308.0)">bridge-structural-monitor</text>
 <rect x="472.8" y="271.1" width="17.7" height="22.9" rx="2" fill="#64748b"/>

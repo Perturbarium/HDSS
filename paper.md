@@ -1,19 +1,19 @@
 **Authors:** Perturbarium Engineering  
 **Date:** December 26, 2026  
-**Revision:** Rev 90  
+**Revision:** Rev 91  
 **License:** CC BY 4.0 (text), Apache-2.0 (code)  
-**Revision Comment:** HDSS v0.5 release with 8-package empirical benchmark suite, negative controls, vendored KaTeX, and implementation reference.
+**Revision Comment:** HDSS v0.6.0 release: BC2 compact codec, plain-English raw-input benchmarks (Section 5.6), contract-only emit roadmap, and Changelog (Section 13).
 
 
 ## Abstract
 
 High-Density Semantic Scripting (HDSS) is a multi-subset specification and deterministic packaging model built with AI agents as its primary producers. It lets an agent rapidly turn a rough idea into a checkable, interactive blueprint that locks in a user's conceptual target before implementation begins, going beyond a static prose plan. Rather than overloading a single monolithic markup language, HDSS isolates three orthogonal domains: logic and state transitions (Universal Logic Markup, **ULM**, `.ulm`), wire/bus/PCB transport contracts (Universal IO Markup, **UIO**, `.uio`), and operator/user interface topology (Universal Interface Markup, **UIM**, `.uim`). It composes them via cross-markup anchor validation inside a digest-verified bundle format (Agnostic Intent Object, **AIO**, `.aio`). A dictionary-encoded minified container (`.min.aio`) paired with an external symbol map (`.map`) supports compact wire transfer without embedding deployment secrets.
 
-This paper formalizes the HDSS v0.5 paradigm, cross-subset isolation rules, anchor-resolution semantics, bytecode dictionary encoding, and reference Python CLI (`megaliths/hdss/tooling/`). We evaluate the live implementation end-to-end across **8 domain packages** spanning web chat, a 12-plane hyperscale infrastructure control plane, PCB battery management, bridge structural monitoring, clinical infusion pumping, aerospace GNC, controlled-environment agriculture, and live audio/DMX stage rigging.
+This paper formalizes the HDSS v0.6 paradigm, cross-subset isolation rules, anchor-resolution semantics, bytecode dictionary encoding, and reference Python CLI (`megaliths/hdss/tooling/`). We evaluate the live implementation end-to-end across **8 domain packages** spanning web chat, a 12-plane hyperscale infrastructure control plane, PCB battery management, bridge structural monitoring, clinical infusion pumping, aerospace GNC, controlled-environment agriculture, and live audio/DMX stage rigging.
 
-Measured by `benchmarks/run_validation.py` (seed `20261226`, Python 3.12.3, Linux x86_64): all **8/8** example packages pass `hdss lint --strict` with zero diagnostics; **8/8** pass `verify` on `.aio`, `.min.aio --map`, and `unminify`-restored `.aio`; and all **3/3** negative-control defect injections (`XREF008`, `UIM006`, `ULM010`) are detected. Standing alone, `.min.aio` reduces bundle size by **-25.84% to -39.20%** relative to `.aio` (best compression on the 38-member `hyperscale-infra` package: `53,428 B → 32,485 B`). As an explicit negative control, shipping `.min.aio + .map` **together** increases size by **+21.68% to +58.49%** over `.aio` across all tested packages, proving that the `.map` must be held out-of-band for net wire savings at these scales. In addition, `unminify` is semantically reversible rather than byte-for-byte identical (**0/8** byte-exact due to comment/whitespace stripping), and `hdss emit` is **not yet implemented** in v0.5 (roadmapped as contract-only: `.uio` schemas, `.ulm` typed stubs without body codegen, and optional `.uim` manifests, leaving implementation bodies to AI agents).
+Measured by `benchmarks/run_validation.py` (seed `20261226`, Python 3.12.3, Linux x86_64): all **8/8** example packages pass `hdss lint --strict` with zero diagnostics; **8/8** pass `verify` on `.aio`, `.min.aio --map`, and `unminify`-restored `.aio`; and all **3/3** negative-control defect injections (`XREF008`, `UIM006`, `ULM010`) are detected. Standing alone, `.min.aio` reduces bundle size by **-25.84% to -39.20%** relative to `.aio` (best compression on the 38-member `hyperscale-infra` package: `53,428 B → 32,485 B`). As an explicit negative control, shipping `.min.aio + .map` **together** increases size by **+21.68% to +58.49%** over `.aio` across all tested packages, proving that the `.map` must be held out-of-band for net wire savings at these scales. In addition, `unminify` is semantically reversible rather than byte-for-byte identical (**0/8** byte-exact due to comment/whitespace stripping), and `hdss emit` is **not yet implemented** in v0.6 (roadmapped as contract-only: `.uio` schemas, `.ulm` typed stubs without body codegen, and optional `.uim` manifests, leaving implementation bodies to AI agents).
 
-This document specifies the architecture, measured properties, honest limitations, and reference implementation of HDSS v0.5 for static specification, validation, packaging, and interactive workbench preview.
+This document specifies the architecture, measured properties, honest limitations, and reference implementation of HDSS v0.6 for static specification, validation, packaging, and interactive workbench preview.
 
 
 ## Table of Contents
@@ -30,6 +30,7 @@ This document specifies the architecture, measured properties, honest limitation
 - [10. Appendix A: Speculative Extensions](#appendix-a-speculative-extensions)
 - [11. Algorithm Implementation Reference](#algorithm-implementation-reference)
 - [12. References](#references)
+- [13. Changelog](#changelog)
 
 
 ## 1. Introduction
@@ -130,7 +131,7 @@ HDSS is designed for systems where multiple specialized concerns must stay mutua
 - **4.7 Controlled-Environment Agriculture (`precision-greenhouse`):** `@Channel(type: bus)` over `$CBOR` (`aes128`), modeling VPD/CO2 misting, EC fertigation dosing, and blackout shade control.
 - **4.8 Live Audio & DMX Stage Lighting (`concert-rig-controller`):** `@Channel(type: network)` over `$OSC` (`vlan_isolated`), modeling DSP brickwall limiters, DMX cue firing, and emergency house lights.
 
-*Note on deployment scope:* All eight packages are validated specifications with interactive workbench previews; physical hardware drivers and contract-only emission (`hdss emit`, planned for `.uio` schemas, `.ulm` typed stubs, and optional `.uim` manifests) are **not** executed by HDSS v0.5 (**hypothetical deployment** beyond specification and lint/pack verification).
+*Note on deployment scope:* All eight packages are validated specifications with interactive workbench previews; physical hardware drivers and contract-only emission (`hdss emit`, planned for `.uio` schemas, `.ulm` typed stubs, and optional `.uim` manifests) are **not** executed by HDSS v0.6 (**hypothetical deployment** beyond specification and lint/pack verification).
 
 
 ## 5. Empirical Validation
@@ -282,7 +283,7 @@ $$t \cdot M + K < t \cdot A \iff t > \frac{K}{A - M}$$
 When a package is transmitted **only once** alongside its `.map` file, combined `.min.aio + .map` is **+21.68% to +58.49% larger** than source `.aio` across all 8 tested packages (Table 5.1). In one-shot archival scenarios where receivers do not cache `.map` files, plain `.aio` (or standard external compression such as gzip/zstd) is strictly smaller.
 
 #### 7.1.2 Implementation Challenges
-- **`hdss emit` is planned (contract-only), not yet implemented:** HDSS v0.5 covers linting, packing, minifying, verifying, unpacking, and interactive preview. Because AI agents are better suited to writing idiomatic application code than rigid full-program templates, `hdss emit` is scoped to deterministic contracts only: `.uio` wire/protocol schemas, `.ulm` typed handler stubs (no body codegen), and optional `.uim` route/slot manifests.
+- **`hdss emit` is planned (contract-only), not yet implemented:** HDSS v0.6 covers linting, packing, minifying, verifying, unpacking, and interactive preview. Because AI agents are better suited to writing idiomatic application code than rigid full-program templates, `hdss emit` is scoped to deterministic contracts only: `.uio` wire/protocol schemas, `.ulm` typed handler stubs (no body codegen), and optional `.uim` route/slot manifests.
 - **ULM parser breadth:** ULM uses regex symbol extraction plus a targeted AST for circuit linting rather than a full general-purpose CFG/SSA compiler; deeply nested expressions outside the supported grammar are not analyzed.
 - **Substring fallback in `_field_satisfies_schema`:** While underscore normalization resolves `PascalCase` vs `snake_case`, the substring fallback (`ulm_norm in schema_norm or schema_norm.startswith(ulm_norm)`) can accept abbreviated names such as `User` matching `username`, which may mask typos in stricter schemas.
 
@@ -307,7 +308,7 @@ HDSS packages compose with external toolchains by treating `target.overlay.yaml`
 
 ## 8. Conclusion
 
-HDSS v0.5 provides an isolated three-subset specification model (ULM, UIO, UIM), a digest-verified bundle format (AIO), dictionary-encoded wire minification, and an interactive workbench preview with live ULM guard validation and execution tracing.
+HDSS v0.6 provides an isolated three-subset specification model (ULM, UIO, UIM), a digest-verified bundle format (AIO), dictionary-encoded wire minification, and an interactive workbench preview with live ULM guard validation and execution tracing.
 
 All empirical claims derive from `megaliths/hdss/benchmarks/run_validation.py` (seed `20261226`, saved in `benchmarks/results/hdss_benchmarks.json`):
 
@@ -318,7 +319,7 @@ All empirical claims derive from `megaliths/hdss/benchmarks/run_validation.py` (
 5. **Fast local tooling:** `lint --strict` runs in **5.66–47.06 ms** and `pack` in **9.74–88.89 ms** across the entire corpus; the unit suite passes **78/78** tests.
 6. **Plain-English compression (`BC2`):** Against full plain-English specifications containing zero HDSS syntax, the compact `BC2` codec shrinks all **8/8** examples by **-40.0% to -59.0%** (`-50.0% to -61.5%` smaller than legacy `.min.aio`).
 
-Taken together with the limitations in Section 7 (most notably that contract-only `hdss emit` is planned but not yet implemented), HDSS v0.5 is a verified foundation for specification, cross-layer linting, digest-pinned packaging, and interactive workbench preview.
+Taken together with the limitations in Section 7 (most notably that contract-only `hdss emit` is planned but not yet implemented), HDSS v0.6 is a verified foundation for specification, cross-layer linting, digest-pinned packaging, and interactive workbench preview.
 
 
 ## 9. Moving Forward
@@ -397,7 +398,7 @@ function lint_package(P, strict):
 - `record_metadata_for_path("@manifest")` returns `("manifest", None, None)`, matching `build_container_from_members()` with no `grammar` header on `@manifest`.
 - `_field_satisfies_schema(ulm_field, schema_fields)` normalizes via `lower().replace("_", "")` before equality/substring checks.
 - `hdss preview` uses `server.serve_forever()` (multi-request HTTP server) and derives guard validation and execution tracing strictly from `logic/*.ulm` and `io/*.uio`.
-- `hdss emit` is **planned (contract-only)** and **not implemented** in v0.5.
+- `hdss emit` is **planned (contract-only)** and **not implemented** in v0.6.
 
 
 ## 12. References
@@ -413,6 +414,22 @@ function lint_package(P, strict):
 
 - HDSS claims **no priority** over PEGs, SHA-256 hashing, dictionary compression, or interface definition languages; those are classical foundations.
 - Comparisons with Protobuf, OpenAPI, Terraform, and UI design tools in Section 7.3 are **qualitative** only; no external-tool benchmark is claimed in Section 5.
+
+
+## 13. Changelog
+
+### v0.6.0 (December 27, 2026)
+
+- Added the compact `BC2` codec (`HDSS/BC2:` built-in grammar dictionary, LEB128 varints, `zlib` level 9, `base64url`), reducing `.min.aio` by **-50.0% to -61.5%** across all 8 examples.
+- Added `surface_defaults` inheritance in `presentation.yaml` and bare `? .field` truthy guard shorthand in preview contract extraction.
+- Added plain-English `benchmarks/raw_input/*.md` specifications and `benchmarks/raw_input_benchmark.py` (`BC2` is **-40.0% to -59.0%** smaller than full plain-English specs across all 8/8 examples; Section 5.6).
+- Added `AGENTS.md` and **The Three Languages at a Glance** in `README.md`.
+- Framed HDSS as an AI-produced executable blueprint beyond prose plans and roadmapped `hdss emit` as contract-only (`.uio` wire schemas, `.ulm` typed stubs without body codegen, optional `.uim` manifests).
+
+### v0.5.0 (December 26, 2026)
+
+- First public standalone release (`Perturbarium/HDSS`), dual-licensed (`Apache-2.0` code, `CC BY 4.0` docs).
+- Shipped the Python CLI (`lint --strict`, `pack`, `verify`, `unminify`, `unpack`, `preview`), HDSS Studio preview workbench, 8 cross-domain example packages, seeded benchmark suite, and Rev 90 paper.
 
 
 *Assembled from modular files in `megaliths/hdss/paper/` by `megaliths/hdss/scripts/genpaper.sh`. Numeric benchmarks: `megaliths/hdss/benchmarks/run_validation.py` (seed `20261226`).*

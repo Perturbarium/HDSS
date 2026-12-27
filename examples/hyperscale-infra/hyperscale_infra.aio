@@ -2,12 +2,12 @@
 path: @manifest
 subset: manifest
 encoding: source
-digest: sha256:3650fc3ba0dc0563ca828677a1dfe497b409596c0f01882eba28090249b2c3e8
+digest: sha256:533270cfbddfa77334028d1a08e82b6e5d707da297ee516aaf0234675917aadb
 <<<HDSS/BODY>>>
 aio_version: 1
-hdss_spec_version: 0.5.0
-package_id: urn:hdss:example:hyperscale-infra@0.5.0
-created_at: 2026-12-27T05:47:19Z
+hdss_spec_version: 0.6.0
+package_id: urn:hdss:example:hyperscale-infra@0.6.0
+created_at: 2026-12-27T06:25:52Z
 root_digest: sha256:2de05c9054b96b8cdd83ee8195365489f956c8b5523a5bdc2cbec0bc75f081c8
 
 member: logic/cache_queue.ulm

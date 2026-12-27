@@ -49,11 +49,11 @@ Evaluation</h1>
 </header>
 <p><strong>Authors:</strong> Perturbarium Engineering<br />
 <strong>Date:</strong> December 26, 2026<br />
-<strong>Revision:</strong> Rev 90<br />
+<strong>Revision:</strong> Rev 91<br />
 <strong>License:</strong> CC BY 4.0 (text), Apache-2.0 (code)<br />
-<strong>Revision Comment:</strong> HDSS v0.5 release with 8-package
-empirical benchmark suite, negative controls, vendored KaTeX, and
-implementation reference.</p>
+<strong>Revision Comment:</strong> HDSS v0.6.0 release: BC2 compact
+codec, plain-English raw-input benchmarks (Section 5.6), contract-only
+emit roadmap, and Changelog (Section 13).</p>
 <h2 id="abstract">Abstract</h2>
 <p>High-Density Semantic Scripting (HDSS) is a multi-subset
 specification and deterministic packaging model built with AI agents as
@@ -72,7 +72,7 @@ inside a digest-verified bundle format (Agnostic Intent Object,
 container (<code>.min.aio</code>) paired with an external symbol map
 (<code>.map</code>) supports compact wire transfer without embedding
 deployment secrets.</p>
-<p>This paper formalizes the HDSS v0.5 paradigm, cross-subset isolation
+<p>This paper formalizes the HDSS v0.6 paradigm, cross-subset isolation
 rules, anchor-resolution semantics, bytecode dictionary encoding, and
 reference Python CLI (<code>megaliths/hdss/tooling/</code>). We evaluate
 the live implementation end-to-end across <strong>8 domain
@@ -101,12 +101,12 @@ increases size by <strong>+21.68% to +58.49%</strong> over
 scales. In addition, <code>unminify</code> is semantically reversible
 rather than byte-for-byte identical (<strong>0/8</strong> byte-exact due
 to comment/whitespace stripping), and <code>hdss emit</code> is
-<strong>not yet implemented</strong> in v0.5 (roadmapped as
+<strong>not yet implemented</strong> in v0.6 (roadmapped as
 contract-only: <code>.uio</code> schemas, <code>.ulm</code> typed stubs
 without body codegen, and optional <code>.uim</code> manifests, leaving
 implementation bodies to AI agents).</p>
 <p>This document specifies the architecture, measured properties, honest
-limitations, and reference implementation of HDSS v0.5 for static
+limitations, and reference implementation of HDSS v0.6 for static
 specification, validation, packaging, and interactive workbench
 preview.</p>
 <h2 id="table-of-contents">Table of Contents</h2>
@@ -126,6 +126,7 @@ Speculative Extensions</a></li>
 <li><a href="#algorithm-implementation-reference">11. Algorithm
 Implementation Reference</a></li>
 <li><a href="#references">12. References</a></li>
+<li><a href="#changelog">13. Changelog</a></li>
 </ul>
 <h2 id="introduction">1. Introduction</h2>
 <p>Software and cyber-physical systems routinely fragment their
@@ -432,7 +433,7 @@ specifications with interactive workbench previews; physical hardware
 drivers and contract-only emission (<code>hdss emit</code>, planned for
 <code>.uio</code> schemas, <code>.ulm</code> typed stubs, and optional
 <code>.uim</code> manifests) are <strong>not</strong> executed by HDSS
-v0.5 (<strong>hypothetical deployment</strong> beyond specification and
+v0.6 (<strong>hypothetical deployment</strong> beyond specification and
 lint/pack verification).</p>
 <h2 id="empirical-validation">5. Empirical Validation</h2>
 <p><strong>Provenance.</strong> Every measurement in this section was
@@ -1020,7 +1021,7 @@ is strictly smaller.</p>
 <h4 id="implementation-challenges">7.1.2 Implementation Challenges</h4>
 <ul>
 <li><strong><code>hdss emit</code> is planned (contract-only), not yet
-implemented:</strong> HDSS v0.5 covers linting, packing, minifying,
+implemented:</strong> HDSS v0.6 covers linting, packing, minifying,
 verifying, unpacking, and interactive preview. Because AI agents are
 better suited to writing idiomatic application code than rigid
 full-program templates, <code>hdss emit</code> is scoped to
@@ -1075,7 +1076,7 @@ Methods</h3>
 while keeping <code>.aio</code> strictly environment-agnostic and
 commit-safe.</p>
 <h2 id="conclusion">8. Conclusion</h2>
-<p>HDSS v0.5 provides an isolated three-subset specification model (ULM,
+<p>HDSS v0.6 provides an isolated three-subset specification model (ULM,
 UIO, UIM), a digest-verified bundle format (AIO), dictionary-encoded
 wire minification, and an interactive workbench preview with live ULM
 guard validation and execution tracing.</p>
@@ -1114,7 +1115,7 @@ examples by <strong>-40.0% to -59.0%</strong>
 </ol>
 <p>Taken together with the limitations in Section 7 (most notably that
 contract-only <code>hdss emit</code> is planned but not yet
-implemented), HDSS v0.5 is a verified foundation for specification,
+implemented), HDSS v0.6 is a verified foundation for specification,
 cross-layer linting, digest-pinned packaging, and interactive workbench
 preview.</p>
 <h2 id="moving-forward">9. Moving Forward</h2>
@@ -1297,7 +1298,7 @@ equality/substring checks.</li>
 tracing strictly from <code>logic/*.ulm</code> and
 <code>io/*.uio</code>.</li>
 <li><code>hdss emit</code> is <strong>planned (contract-only)</strong>
-and <strong>not implemented</strong> in v0.5.</li>
+and <strong>not implemented</strong> in v0.6.</li>
 </ul>
 <h2 id="references">12. References</h2>
 <ol type="1">
@@ -1329,6 +1330,38 @@ classical foundations.</li>
 <li>Comparisons with Protobuf, OpenAPI, Terraform, and UI design tools
 in Section 7.3 are <strong>qualitative</strong> only; no external-tool
 benchmark is claimed in Section 5.</li>
+</ul>
+<h2 id="changelog">13. Changelog</h2>
+<h3 id="v0.6.0-december-27-2026">v0.6.0 (December 27, 2026)</h3>
+<ul>
+<li>Added the compact <code>BC2</code> codec (<code>HDSS/BC2:</code>
+built-in grammar dictionary, LEB128 varints, <code>zlib</code> level 9,
+<code>base64url</code>), reducing <code>.min.aio</code> by
+<strong>-50.0% to -61.5%</strong> across all 8 examples.</li>
+<li>Added <code>surface_defaults</code> inheritance in
+<code>presentation.yaml</code> and bare <code>? .field</code> truthy
+guard shorthand in preview contract extraction.</li>
+<li>Added plain-English <code>benchmarks/raw_input/*.md</code>
+specifications and <code>benchmarks/raw_input_benchmark.py</code>
+(<code>BC2</code> is <strong>-40.0% to -59.0%</strong> smaller than full
+plain-English specs across all 8/8 examples; Section 5.6).</li>
+<li>Added <code>AGENTS.md</code> and <strong>The Three Languages at a
+Glance</strong> in <code>README.md</code>.</li>
+<li>Framed HDSS as an AI-produced executable blueprint beyond prose
+plans and roadmapped <code>hdss emit</code> as contract-only
+(<code>.uio</code> wire schemas, <code>.ulm</code> typed stubs without
+body codegen, optional <code>.uim</code> manifests).</li>
+</ul>
+<h3 id="v0.5.0-december-26-2026">v0.5.0 (December 26, 2026)</h3>
+<ul>
+<li>First public standalone release (<code>Perturbarium/HDSS</code>),
+dual-licensed (<code>Apache-2.0</code> code, <code>CC BY 4.0</code>
+docs).</li>
+<li>Shipped the Python CLI (<code>lint --strict</code>,
+<code>pack</code>, <code>verify</code>, <code>unminify</code>,
+<code>unpack</code>, <code>preview</code>), HDSS Studio preview
+workbench, 8 cross-domain example packages, seeded benchmark suite, and
+Rev 90 paper.</li>
 </ul>
 <p><em>Assembled from modular files in
 <code>megaliths/hdss/paper/</code> by

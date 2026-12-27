@@ -2,12 +2,12 @@
 path: @manifest
 subset: manifest
 encoding: source
-digest: sha256:0e90613f83d263a663eed6d912b4e41243a764c617cc0354fdf962b292de0c6a
+digest: sha256:d051fdf4a6a566232231e59cacd95325c05b7f3ea3559af74053f3d31784dc24
 <<<HDSS/BODY>>>
 aio_version: 1
-hdss_spec_version: 0.5.0
-package_id: urn:hdss:example:orbital-thruster-gnc@0.5.0
-created_at: 2026-12-26T19:17:38Z
+hdss_spec_version: 0.6.0
+package_id: urn:hdss:example:orbital-thruster-gnc@0.6.0
+created_at: 2026-12-27T06:25:53Z
 root_digest: sha256:a2bdd9d648c9b168c67d35f4d80318ac8d369963f8127be06ff5fe56ba3bd15f
 
 member: logic/orbital_gnc.ulm

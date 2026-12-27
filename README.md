@@ -2,7 +2,7 @@
 
 **High-Density Semantic Scripting**
 
-![Version](https://img.shields.io/badge/version-0.5.0-blue)
+![Version](https://img.shields.io/badge/version-0.6.0-blue)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![Code License](https://img.shields.io/badge/code-Apache--2.0-green)
 ![Docs License](https://img.shields.io/badge/docs-CC%20BY%204.0-lightgrey)
@@ -91,7 +91,7 @@ pip install -e ".[dev]"
 hdss lint ../examples/web-chat/ --strict
 
 # Pack it into .aio, .min.aio, and .map files
-hdss pack ../examples/web-chat/ -o /tmp/web_chat --id urn:hdss:example:web-chat@0.5.0
+hdss pack ../examples/web-chat/ -o /tmp/web_chat --id urn:hdss:example:web-chat@0.6.0
 
 # Confirm the bundles were not changed or corrupted
 hdss verify /tmp/web_chat.aio
@@ -213,6 +213,21 @@ To rebuild the paper yourself:
 - **Contract-only emitter planned (not yet built):** `hdss emit` is roadmapped to generate exact wire/protocol schemas (`.uio` -> `.proto`, C headers, TS/Python/Go structs, opcode tables), typed handler stubs (`.ulm`, no body codegen), and optional route/slot manifests (`.uim`). AI agents write the real idiomatic implementation inside those compiler-checked boundaries. Today HDSS checks, packs, shrinks, verifies, and previews specs.
 - **Unminifying changes formatting:** comments and extra spacing are removed when shrinking, so `unminify` gives you back clean, valid markup with new checksums rather than the exact original bytes.
 - **Map file size:** see above. Keep `.map` out-of-band if you want smaller transfers.
+
+---
+
+## Changelog
+
+### v0.6.0 (2026-12-27)
+- Added compact `BC2` codec (`HDSS/BC2:` built-in grammar dictionary, LEB128 varints, `zlib` level 9, `base64url`) cutting `.min.aio` by **-50.0% to -61.5%** across all 8 examples.
+- Added `surface_defaults` inheritance in `presentation.yaml` and bare `? .field` truthy guard shorthand in preview contracts.
+- Added plain-English `benchmarks/raw_input/*.md` specs and `benchmarks/raw_input_benchmark.py` (`BC2` is **-40.0% to -59.0%** smaller than full plain-English specs on all 8/8 examples).
+- Added **The Three Languages at a Glance** overview to `README.md` and `AGENTS.md` at repository root.
+- Framed HDSS explicitly as an AI-produced executable blueprint beyond prose plans, and roadmapped `hdss emit` as **contract-only** (`.uio` schemas, `.ulm` typed stubs without body codegen, optional `.uim` manifests).
+
+### v0.5.0 (2026-12-26)
+- First public standalone release (`Perturbarium/HDSS`), dual-licensed (`Apache-2.0` code, `CC BY 4.0` docs).
+- Complete v0.5 CLI (`lint --strict`, `pack`, `verify`, `unminify`, `unpack`, `preview`), HDSS Studio workbench (X-Ray, live guard validation, execution trace), 8 validated cross-domain examples, seeded benchmark suite, and Rev 90 paper (`paper.md`, `paper.html`, `paper.pdf`).
 
 ---
 

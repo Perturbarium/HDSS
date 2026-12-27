@@ -17,7 +17,7 @@ class AnchorEntry:
 @dataclass
 class ManifestData:
     aio_version: str = "1"
-    hdss_spec_version: str = "0.5.0"
+    hdss_spec_version: str = "0.6.0"
     package_id: str = ""
     created_at: str = ""
     root_digest: str = ""

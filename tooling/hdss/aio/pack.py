@@ -111,7 +111,7 @@ def pack_package(
 
     manifest = ManifestData(
         aio_version="1",
-        hdss_spec_version="0.5.0",
+        hdss_spec_version="0.6.0",
         package_id=pid,
         created_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         members=member_paths,

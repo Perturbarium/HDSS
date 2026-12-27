@@ -74,7 +74,7 @@ See [BYTECODE.md](BYTECODE.md) §1 for the full delimiter matrix.
 
 ```text
 aio_version: 1
-hdss_spec_version: 0.5.0
+hdss_spec_version: 0.6.0
 package_id: urn:hdss:game-auth@1.0.0
 created_at: 2026-09-14T09:43:00Z
 root_digest: sha256:…

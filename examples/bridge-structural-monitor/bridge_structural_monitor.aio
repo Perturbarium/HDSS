@@ -2,12 +2,12 @@
 path: @manifest
 subset: manifest
 encoding: source
-digest: sha256:3719d9c320b11fce5bdcb3962173f38f20d83ee8e09d70650de69e02dc700e6d
+digest: sha256:fb377d5bd097a8e33a94317b01fd936439fba146f6f5f786417c6adbd1af72d9
 <<<HDSS/BODY>>>
 aio_version: 1
-hdss_spec_version: 0.5.0
-package_id: urn:hdss:example:bridge-structural-monitor@0.5.0
-created_at: 2026-12-26T19:17:38Z
+hdss_spec_version: 0.6.0
+package_id: urn:hdss:example:bridge-structural-monitor@0.6.0
+created_at: 2026-12-27T06:25:53Z
 root_digest: sha256:0c83b2e42582161a10d18d24e2733d4577e163a23d755e4ea7cae40433fbf30b
 
 member: logic/bridge_shm.ulm

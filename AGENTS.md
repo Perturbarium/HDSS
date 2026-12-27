@@ -36,7 +36,7 @@ cd tooling && .venv/bin/pytest -q
 
 # Package checks
 tooling/.venv/bin/hdss lint examples/web-chat/ --strict
-tooling/.venv/bin/hdss pack examples/web-chat/ -o /tmp/web_chat --id urn:hdss:example:web-chat@0.5.0
+tooling/.venv/bin/hdss pack examples/web-chat/ -o /tmp/web_chat --id urn:hdss:example:web-chat@0.6.0
 tooling/.venv/bin/hdss verify /tmp/web_chat.aio
 tooling/.venv/bin/hdss verify /tmp/web_chat.min.aio --map /tmp/web_chat.map
 tooling/.venv/bin/hdss preview examples/hyperscale-infra/ --port 8765
