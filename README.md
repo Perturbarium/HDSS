@@ -7,9 +7,9 @@
 ![Code License](https://img.shields.io/badge/code-Apache--2.0-green)
 ![Docs License](https://img.shields.io/badge/docs-CC%20BY%204.0-lightgrey)
 
-HDSS is a way to describe a system before you write the implementation.
+HDSS is designed so **AI agents can quickly turn a rough idea into a locked, testable blueprint** before anyone writes production code.
 
-Instead of mixing business rules, network messages, and screen layouts into one giant file (or letting them drift apart across three different tools), HDSS splits them into **three small, separate files**:
+A normal written plan is vague, easy to misread, and drifts the moment coding starts. Instead, an AI produces **three small, separate files** that can be automatically checked, packed, and clicked through in a browser:
 
 | File | What goes in it | Spec |
 | --- | --- | --- |

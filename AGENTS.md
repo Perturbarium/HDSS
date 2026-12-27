@@ -2,7 +2,16 @@
 
 Guide for coding and research agents working in **HDSS** (`Perturbarium/HDSS`).
 
-## 1. Repository Map
+## 1. Purpose & Workflow
+
+AI agents are the primary producers of HDSS. Use HDSS as an executable, verifiable blueprint that locks in a user's conceptual target before implementation begins (more concrete and checkable than a prose plan):
+
+1. Turn the user's idea into isolated `logic/*.ulm`, `io/*.uio`, `interface/*.uim`, `presentation.yaml`, and `environment.schema.yaml` files.
+2. Run `hdss lint <pkg> --strict` and fix every diagnostic until it exits `0`.
+3. Launch `hdss preview <pkg>` so the user can inspect screens, guard states, X-Ray bindings, and simulated action traces.
+4. Once approved, lock the contract with `hdss pack <pkg> -o <prefix>` (keeping concrete targets and secrets in emit-time overlays).
+
+## 2. Repository Map
 
 | Path | Purpose |
 | --- | --- |
@@ -19,7 +28,7 @@ Guide for coding and research agents working in **HDSS** (`Perturbarium/HDSS`).
 | `scripts/genpaper.sh` | Compiles `paper/` into `paper.md`, `paper.html` (vendored KaTeX), and `paper.pdf` |
 | `vendor/katex/` | Offline KaTeX assets used by `scripts/genpaper.sh` |
 
-## 2. Common Commands
+## 3. Common Commands
 
 ```bash
 # Tests
@@ -38,7 +47,7 @@ tooling/.venv/bin/python benchmarks/raw_input_benchmark.py
 ./scripts/genpaper.sh
 ```
 
-## 3. Non-Negotiable Rules
+## 4. Non-Negotiable Rules
 
 1. **Keep the three subsets isolated.** `.ulm`, `.uio`, and `.uim` use separate parsers and operator tables (`tooling/hdss/parse/{ulm,uio,uim}/`). Only UIO uses Lark at runtime.
 2. **Merge all files per subset.** Cross-markup linting (`tooling/hdss/lint/runner.py`) must merge all `logic/*.ulm`, `io/*.uio`, and `interface/*.uim` files via `tooling/hdss/symbols/merge.py`.
