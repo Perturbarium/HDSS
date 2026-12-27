@@ -1,21 +1,21 @@
 # HDSS Example: Web Chat
 
-**Parent:** [HDSS](../HDSS.md)
+**Parent:** [HDSS](../docs/HDSS.md)
 
 Complete manifest package for a web-based MSN-style messenger: sign in, add friends by email or username, direct messages, and group chats. Each markup file obeys **its own** operator lexicon — see linked specs.
 
 **Wire package:** `@Channel(type: network)` with `[ClientEvent:...]` / `[ServerEvent:...]`. Library-only HDSS uses `[Event:...]` instead — [library-package.md](library-package.md).
 
-The **canonical source files** live in [web-chat/](web-chat/) as an [AIO](../AIO.md) conformance fixture. This document is the annotated walkthrough.
+The **canonical source files** live in [web-chat/](web-chat/) as an [AIO](../docs/AIO.md) conformance fixture. This document is the annotated walkthrough.
 
 | File | Location | Spec |
 |------|----------|------|
-| `web_chat.ulm` | [web-chat/logic/](web-chat/logic/web_chat.ulm) | [ULM](../ULM.md) |
-| `web_chat.uio` | [web-chat/io/](web-chat/io/web_chat.uio) | [UIO](../UIO.md) |
-| `web_chat.uim` | [web-chat/interface/](web-chat/interface/web_chat.uim) | [UIM](../UIM.md) |
-| `presentation.yaml` | [web-chat/](web-chat/presentation.yaml) | [UIM §7](../UIM.md#7-presentation-tokens-presentationyaml) |
-| `environment.schema.yaml` | [web-chat/](web-chat/environment.schema.yaml) | [AIO §5](../AIO.md#5-agnostic-vs-emit-time-overlays) |
-| `web_chat.aio` + `web_chat.min.aio` + `web_chat.map` | [web-chat/](web-chat/) | [AIO](../AIO.md), [BYTECODE](../BYTECODE.md) |
+| `web_chat.ulm` | [web-chat/logic/](web-chat/logic/web_chat.ulm) | [ULM](../docs/ULM.md) |
+| `web_chat.uio` | [web-chat/io/](web-chat/io/web_chat.uio) | [UIO](../docs/UIO.md) |
+| `web_chat.uim` | [web-chat/interface/](web-chat/interface/web_chat.uim) | [UIM](../docs/UIM.md) |
+| `presentation.yaml` | [web-chat/](web-chat/presentation.yaml) | [UIM §7](../docs/UIM.md#7-presentation-tokens-presentationyaml) |
+| `environment.schema.yaml` | [web-chat/](web-chat/environment.schema.yaml) | [AIO §5](../docs/AIO.md#5-agnostic-vs-emit-time-overlays) |
+| `web_chat.aio` + `web_chat.min.aio` + `web_chat.map` | [web-chat/](web-chat/) | [AIO](../docs/AIO.md), [BYTECODE](../docs/BYTECODE.md) |
 
 **Emit-time overlays** (not in agnostic AIO):
 

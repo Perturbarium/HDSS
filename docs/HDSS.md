@@ -66,7 +66,7 @@ project/
 └── environment.sealed.yaml      # Emit-time — secrets
 ```
 
-For portable, context-free distribution, pack into an [AIO](AIO.md) bundle. Agnostic AIO excludes `target.yaml` and secrets; those are emit-time overlays. Reference fixture: [examples/web-chat/](examples/web-chat/).
+For portable, context-free distribution, pack into an [AIO](AIO.md) bundle. Agnostic AIO excludes `target.yaml` and secrets; those are emit-time overlays. Reference fixture: [examples/web-chat/](../examples/web-chat/).
 
 ### `presentation.yaml`
 
@@ -98,9 +98,9 @@ ULM scopes behavior with **named events**. Three kinds exist; use only what the 
 
 **Library packages** (`@Channel(type: library)` in UIO): capability contracts are `::operation` + `$Schema` frames. Ingress/`[ServerEvent:...]` are **optional** — most libraries ship catalogs only and express behavior with `[Event:...]` in ULM. Do not invent Server/Client events for a library.
 
-**Wire packages** (`@Channel(type: network)`, etc.): use `[Ingress:...]` to route `::frames` to `[ServerEvent:...]` / `[ClientEvent:...]` as appropriate. See [web-chat](examples/web-chat.md).
+**Wire packages** (`@Channel(type: network)`, etc.): use `[Ingress:...]` to route `::frames` to `[ServerEvent:...]` / `[ClientEvent:...]` as appropriate. See [web-chat](../examples/web-chat.md).
 
-Reference library layout: [library-package.md](examples/library-package.md).
+Reference library layout: [library-package.md](../examples/library-package.md).
 
 ---
 
@@ -119,7 +119,7 @@ Cross-markup lint merges **all** `logic/*.ulm` and `io/*.uio` members; UIM binds
 
 The compiler verifies anchors at synthesis time. Broken cross-refs fail the build.
 
-**Examples:** [web-chat](examples/web-chat.md) (wire) · [library-package](examples/library-package.md) (library)
+**Examples:** [web-chat](../examples/web-chat.md) (wire) · [library-package](../examples/library-package.md) (library)
 
 ---
 
@@ -153,7 +153,7 @@ Input: `.ulm` + `.uio` + `.uim` + `presentation.yaml` + `environment.schema.yaml
 
 ### 6.3 Reference Tooling
 
-Python CLI at [tooling/](tooling/) implements steps 1–4 plus UIM preview:
+Python CLI at [tooling/](../tooling/) implements steps 1–4 plus UIM preview:
 
 | Command | Pipeline step |
 |---------|---------------|
@@ -166,7 +166,7 @@ Python CLI at [tooling/](tooling/) implements steps 1–4 plus UIM preview:
 | `hdss preview` | Render UIM topology with `presentation.yaml` tokens |
 | `hdss emit` | *(planned, contract-only: wire schemas, typed stubs, route/slot manifests; AI agents write bodies)* |
 
-Install and usage: [tooling/README.md](tooling/README.md). AI synthesis reference: [README.ai.md](README.ai.md).
+Install and usage: [tooling/README.md](../tooling/README.md). AI synthesis reference: [README.ai.md](README.ai.md).
 
 ---
 
@@ -179,8 +179,8 @@ HDSS shifts development away from syntax maintenance. Logic, IO, and layout are 
 ## Related
 
 - [README.ai.md](README.ai.md) — AI synthesis reference
-- [tooling/README.md](tooling/README.md) — Python CLI
+- [tooling/README.md](../tooling/README.md) — Python CLI
 - [AIO.md](AIO.md) — agnostic intent bundle format
 - [BYTECODE.md](BYTECODE.md) — compressed form and minified wire
-- [web-chat example](examples/web-chat.md) — annotated walkthrough
-- [web-chat fixture](examples/web-chat/) — AIO conformance package
+- [web-chat example](../examples/web-chat.md) — annotated walkthrough
+- [web-chat fixture](../examples/web-chat/) — AIO conformance package

@@ -121,7 +121,7 @@ Cross-file: programs sharing `<Domain:…>` merge inferred binding field usage.
 (DOM:GA)(EV:LPREQ)[?(UN)!=""&?(PW)!=""]=>{!(SRV:CRY).Hsh(PW)->$hp,!(IO:CEG).Snd([PL:LREQ(U:UN,P:$hp)])}|(EV:LPKTRC)[?(PKT)==<IO:F.LREQ>]=>{?(SRV:DB).Qry(.p.un)->$ar,...}
 ```
 
-See [game-auth example](examples/game-auth.md) for wire cross-markup.
+See [game-auth example](../examples/game-auth.md) for wire cross-markup.
 
 ---
 
@@ -140,4 +140,4 @@ See [game-auth example](examples/game-auth.md) for wire cross-markup.
 
 UIM: `!PrimaryAction(on: [Event:LoadProfile])` — not `[ClientEvent:...]` unless a real wire client exists.
 
-See [library-package.md](examples/library-package.md).
+See [library-package.md](../examples/library-package.md).

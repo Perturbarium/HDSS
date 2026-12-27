@@ -409,7 +409,7 @@ The compiler verifies all anchors at synthesis time. Broken cross-refs fail the 
 
 ## Tooling Workflow
 
-Reference Python CLI at [tooling/](tooling/). Install:
+Reference Python CLI at [tooling/](../tooling/). Install:
 
 ```bash
 cd megaliths/hdss/tooling
@@ -592,7 +592,7 @@ Before synthesis, verify:
 
 ## Example: Web Chat
 
-The canonical reference package is [examples/web-chat/](examples/web-chat/) — an MSN-style messenger with sign-in, friend management, direct messages, and group chats. Annotated walkthrough: [examples/web-chat.md](examples/web-chat.md).
+The canonical reference package is [examples/web-chat/](../examples/web-chat/) — an MSN-style messenger with sign-in, friend management, direct messages, and group chats. Annotated walkthrough: [examples/web-chat.md](../examples/web-chat.md).
 
 ### Files
 
@@ -656,6 +656,6 @@ hdss preview ../examples/web-chat/ --open
 - [ULM.md](ULM.md) — Complete specification and operator reference.
 - [UIO.md](UIO.md) — Complete specification and channel model.
 - [UIM.md](UIM.md) — Complete specification and layout primitives.
-- [tooling/README.md](tooling/README.md) — CLI install, commands, parser strategy.
-- [examples/web-chat.md](examples/web-chat.md) — Annotated walkthrough.
-- [examples/web-chat/](examples/web-chat/) — AIO conformance fixture (source files + `web_chat.aio` / `web_chat.min.aio` / `web_chat.map`).
+- [tooling/README.md](../tooling/README.md) — CLI install, commands, parser strategy.
+- [examples/web-chat.md](../examples/web-chat.md) — Annotated walkthrough.
+- [examples/web-chat/](../examples/web-chat/) — AIO conformance fixture (source files + `web_chat.aio` / `web_chat.min.aio` / `web_chat.map`).

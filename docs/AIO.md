@@ -176,7 +176,7 @@ hdss unminify game_auth.aio --map game_auth.map
 
 ## 8. Conformance fixture
 
-[examples/game-auth/](examples/game-auth/) — `game_auth.aio` + `game_auth.map` (minified wire; regenerate with `hdss pack` then `hdss minify`).
+[examples/game-auth/](../examples/game-auth/) — `game_auth.aio` + `game_auth.map` (minified wire; regenerate with `hdss pack` then `hdss minify`).
 
 ---
 
@@ -184,4 +184,4 @@ hdss unminify game_auth.aio --map game_auth.map
 
 - [BYTECODE.md](BYTECODE.md) — compressed form
 - [HDSS.md](HDSS.md) — paradigm
-- [examples/game-auth.md](examples/game-auth.md) — walkthrough
+- [examples/game-auth.md](../examples/game-auth.md) — walkthrough

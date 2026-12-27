@@ -16,9 +16,9 @@ HDSS is **pre-code code**: AI agents write HDSS (minified or otherwise) to plan 
 | Path | Purpose |
 | --- | --- |
 | `README.md` | Plain-English overview, CLI quick start, and language summary |
-| `README.ai.md` | Synthesis reference for AI agents authoring HDSS packages |
-| `HDSS.md`, `AIO.md`, `BYTECODE.md` | Core paradigm, bundle format, and minified wire specifications |
-| `ULM.md`, `UIO.md`, `UIM.md` | Subset specifications (do not mix operator lexicons across subsets) |
+| `docs/README.ai.md` | Synthesis reference for AI agents authoring HDSS packages |
+| `docs/HDSS.md`, `docs/AIO.md`, `docs/BYTECODE.md` | Core paradigm, bundle format, and minified wire specifications |
+| `docs/ULM.md`, `docs/UIO.md`, `docs/UIM.md` | Subset specifications (do not mix operator lexicons across subsets) |
 | `tooling/hdss/` | Python CLI (`lint`, `pack`, `verify`, `unminify`, `unpack`, `preview`) |
 | `tooling/tests/` | `pytest` suite (run from `tooling/`) |
 | `tooling/templates/` | Self-contained HTML/CSS/JS templates for `hdss preview` |

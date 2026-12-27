@@ -110,13 +110,13 @@ Network channel; same grammar applies to bus or board-level IO.
 (IO:GAP)@Chn(net)@Chr(UTF-8,NFC)@gRPC(50051)@Trn($PB,TLS)::0x01$LRQ{un:str,pw:str}::0x02$LRS{st:i32,tk:str,rs:str}[Ing:Str]->{::0x01->EV:LPKTRC}[Egr:Str]->{PL:LRS->::0x02}
 ```
 
-See [game-auth example](examples/game-auth.md) for full cross-markup package.
+See [game-auth example](../examples/game-auth.md) for full cross-markup package.
 
 ---
 
 ## 8. Example (`capability_catalog.uio`) — library channel
 
-No ingress; operations are the contract. ULM uses `[Event:...]` (see [library-package.md](examples/library-package.md)).
+No ingress; operations are the contract. ULM uses `[Event:...]` (see [library-package.md](../examples/library-package.md)).
 
 ```text
 <IO:UtilitiesCatalog>

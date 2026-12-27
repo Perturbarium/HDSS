@@ -169,4 +169,4 @@ Do not use `[ClientEvent:...]` for library integrator shells unless the UI is li
 (SRF:GAL)(RG:LS)>Stk(V,ctr,str){(RG:br)>Clst(ctr){&lg%Icn(br,2),&tl%Txt(hd,2)"Game Login"}|(RG:fm)>Stk(V,str){&un!Fld(bd:DOM:GA.un),&pw!Fld(bd:DOM:GA.pw,m:T),&sb!Pri(on:EV:LPREQ)"Sign In"}|(RG:fb)>Stk(V){?(as)==<AS:IVC>=>&er%Alrt(dng),?(as)==<AS:BN>=>&bn%Alrt(wrn),?(as)==<AS:S>=>&ok%Alrt(suc)}}
 ```
 
-See [game-auth example](examples/game-auth.md) for full cross-markup package.
+See [game-auth example](../examples/game-auth.md) for full cross-markup package.

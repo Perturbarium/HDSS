@@ -52,4 +52,4 @@ See [web-chat.md](../web-chat.md).
 
 ## Spec
 
-[AIO.md](../../AIO.md)
+[docs/AIO.md](../../docs/AIO.md)
