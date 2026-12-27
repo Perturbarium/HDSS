@@ -7,7 +7,23 @@ from hdss.parse.common import ParseError
 from hdss.parse.uio.parse import UioFile, parse_uio
 
 
-def lint_uio(uio: UioFile) -> list[Diagnostic]:
+def _unwrap_arg_value(value: object) -> str:
+    children = getattr(value, "children", None)
+    if children:
+        return _unwrap_arg_value(children[0])
+    return str(value).strip().strip('"').lower()
+
+
+def _is_library_channel(uio: UioFile) -> bool:
+    for directive in uio.directives:
+        if directive.get("name") == "Channel":
+            for arg in directive.get("args", []):
+                if _unwrap_arg_value(arg.get("value", "")) == "library":
+                    return True
+    return False
+
+
+def lint_uio(uio: UioFile, *, strict: bool = False) -> list[Diagnostic]:
     diagnostics: list[Diagnostic] = []
     if not uio.io_namespace:
         diagnostics.append(
@@ -16,6 +32,7 @@ def lint_uio(uio: UioFile) -> list[Diagnostic]:
                 severity=Severity.ERROR,
                 message="Missing root <IO:...>",
                 path=uio.path,
+                hint="Start every .uio file with a root namespace declaration, e.g.: <IO:MyPipe>",
             )
         )
 
@@ -114,6 +131,31 @@ def lint_uio(uio: UioFile) -> list[Diagnostic]:
                         )
                     )
 
+    if strict and not _is_library_channel(uio):
+        referenced_frames = {
+            route.frame_id
+            for junction in uio.junctions
+            for route in junction.routes
+            if route.frame_id
+        }
+        for frame in uio.frames:
+            if frame.frame_id not in referenced_frames:
+                diagnostics.append(
+                    Diagnostic(
+                        code="UIO009",
+                        severity=Severity.WARNING,
+                        message=(
+                            f"Unused UIO frame {frame.frame_id} is not referenced by any "
+                            "[Ingress] or [Egress] route"
+                        ),
+                        path=uio.path,
+                        hint=(
+                            "Route this frame in [Ingress:...] or [Egress:...], remove it, "
+                            "or declare @Channel(type: library) for capability catalogs."
+                        ),
+                    )
+                )
+
     return diagnostics
 
 
@@ -129,5 +171,6 @@ def parse_uio_file(text: str, path: str) -> tuple[UioFile | None, list[Diagnosti
                 path=path,
                 line=exc.line,
                 col=exc.col,
+                hint=exc.hint,
             )
         ]

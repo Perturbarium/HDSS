@@ -66,6 +66,7 @@ Root ontology: `<IO:Name>`. Specialized namespaces (`<Bus:...>`, `<Board:...>`) 
 - Every ingress route targets a declared ULM event of the matching kind (`[Event:...]`, `[ServerEvent:...]`, or `[ClientEvent:...]`).
 - Overload steps must not redeclare an existing field name (`UIO006`); empty `< { }` steps warn (`UIO007`).
 - Frame IDs must not end with `_` + digits only (`UIO008`); use semantic names or cumulative `<` overloads.
+- In `--strict` mode, any `::frame_id` not referenced by `[Ingress:...]` or `[Egress:...]` emits an unused-frame warning (`UIO009`), unless the file declares `@Channel(type: library)`.
 - Every egress route sources a declared ULM `[Payload:...]` type.
 - Channel directives must be explicit when encoding or electrical constraints are non-default.
 - No UI roles, region trees, or ULM transition logic in UIO source.

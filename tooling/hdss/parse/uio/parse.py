@@ -184,7 +184,10 @@ class UioTransformer(Transformer):
             elif isinstance(item, UioJunction):
                 junctions.append(item)
         if not io_namespace:
-            raise ParseError("Missing <IO:...> declaration")
+            raise ParseError(
+                "Missing <IO:...> declaration",
+                hint="Start every .uio file with a root namespace declaration, e.g.: <IO:MyPipe>",
+            )
         return UioFile(
             io_namespace=io_namespace,
             span=SourceSpan(1, 1),
@@ -208,11 +211,41 @@ def _get_parser() -> Lark:
     return _parser
 
 
+def _hint_for_uio_error(exc: LarkError, source: str) -> str:
+    expected = getattr(exc, "expected", set()) or set()
+    line_num = getattr(exc, "line", None)
+    token = getattr(exc, "token", None)
+    token_type = getattr(token, "type", "") if token is not None else ""
+    line_text = ""
+    if isinstance(line_num, int) and 1 <= line_num <= len(source.splitlines()):
+        line_text = source.splitlines()[line_num - 1].strip()
+
+    if ("COMMA" in expected or "RBRACE" in expected) and token_type in {"NAME", "IDENT", "TYPE"}:
+        return "Separate UIO schema fields with commas, e.g.: { id: string, status: int32 }"
+    if "RBRACE" in expected and ":" in line_text:
+        return "Separate UIO schema fields with commas, e.g.: { id: string, status: int32 }"
+    if "TYPE" in expected:
+        return "UIO schema field types must be lowercase identifiers (e.g. string, int32, float, bool)."
+    if "Ingress" in line_text or "Egress" in line_text or "->" in line_text:
+        return "Ingress routes map '::frame_id -> [Event:Name]'; egress routes map '[Payload:Name] -> ::frame_id'."
+    if "::" in line_text or "$" in line_text:
+        return "Declare frames as '::frame_id $SchemaName { field: type, ... }' (commas between fields)."
+    return "Check UIO syntax: <IO:Name>, @Channel(...), ::frame_id $Schema { a: type, b: type }, and [Ingress/Egress:Name] -> { ... }."
+
+
 def parse_uio(source: str, path: str | None = None) -> UioFile:
     try:
         tree = _get_parser().parse(source)
     except LarkError as exc:
-        raise ParseError(str(exc), path=path) from exc
+        line = getattr(exc, "line", None)
+        col = getattr(exc, "column", None)
+        raise ParseError(
+            str(exc),
+            path=path,
+            line=line if isinstance(line, int) else None,
+            col=col if isinstance(col, int) else None,
+            hint=_hint_for_uio_error(exc, source),
+        ) from exc
 
     result = UioTransformer().transform(tree)
     if isinstance(result, UioFile):

@@ -43,10 +43,11 @@ Do not use `[ServerEvent:...]` / `[ClientEvent:...]` in a library-only package u
 ## 3. Structural Rules
 
 1. Every file opens with a root `<Domain:...>` or links to one via imports.
-2. Events are `[Event:Name]` scopes for domain/library logic. Use `[ServerEvent:...]` / `[ClientEvent:...]` only when the package models a client/server wire boundary; ingress from UIO routes into the matching kind by reference.
-3. Conditions use `?`; blocks use `{}`; early exit uses `exit`.
-4. Service calls use ontology refs: `!<Service:Name>.Method(...)`.
-5. Payload constructors use `[Payload:Type(...)]` and must match UIO `$` schemas by name.
+2. Optional top-level `const { NAME = value }` (or `const NAME = value`) and `enum Kind { Variant1, Variant2 }` blocks declare domain constants and enum registries directly inside the contract.
+3. Events are `[Event:Name]` scopes for domain/library logic. Use `[ServerEvent:...]` / `[ClientEvent:...]` only when the package models a client/server wire boundary; ingress from UIO routes into the matching kind by reference.
+4. Conditions use `?` (one predicate per line; `&&`/`||` are rejected by `ULM004`); branches support `==`, `!=`, `<`, `<=`, `>`, `>=` on `.field` and `$binding.field` refs; early exit uses `exit`; fallback `~ { ... }` may attach to a branch block or to an event handler body (`=> { ... } ~ { ... }`).
+5. Service calls use ontology refs: `!<Service:Name>.Method(...)`.
+6. Payload constructors use `[Payload:Type(...)]` and must match UIO `$` schemas by name.
 
 ---
 
@@ -54,8 +55,10 @@ Do not use `[ServerEvent:...]` / `[ClientEvent:...]` in a library-only package u
 
 - Every `!` mutation targets a declared ontology or service binding.
 - Every `[Payload:...]` field set must be satisfiable by a matching UIO `$` schema.
-- Every `~` fallback must pair with a preceding conditional or match arm.
-- No spatial, typographic, or frame-ID vocabulary in ULM source.
+- Every `~` fallback must pair with a preceding conditional branch or event handler body.
+- No spatial, typographic, or frame-ID vocabulary in ULM source (`ULM003`, ignoring comments and string literals).
+- Compound logical operators (`&&`, `||`) are rejected with `ULM004`; split guards onto separate `?` lines or nest branch blocks.
+- References to `<EnumKind:Variant>` where `EnumKind` is declared via `enum` must match a declared variant (`ULM005`).
 
 ### Logic circuit (`hdss lint`)
 

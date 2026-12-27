@@ -35,10 +35,121 @@ class FieldKey:
     field: str
 
 
+@dataclass(frozen=True)
+class NumericBound:
+    low: float | None = None
+    low_inc: bool = True
+    high: float | None = None
+    high_inc: bool = True
+    excluded: frozenset[float] = field(default_factory=frozenset)
+
+    def is_empty(self) -> bool:
+        if self.low is not None and self.high is not None:
+            if self.low > self.high:
+                return True
+            if self.low == self.high:
+                if not (self.low_inc and self.high_inc):
+                    return True
+                if self.low in self.excluded:
+                    return True
+        return False
+
+    def intersect(self, op: str, val: float) -> "NumericBound":
+        low, low_inc = self.low, self.low_inc
+        high, high_inc = self.high, self.high_inc
+        excluded = set(self.excluded)
+
+        if op == "==":
+            if low is None or val > low:
+                low, low_inc = val, True
+            elif val == low:
+                low_inc = low_inc and True
+            if high is None or val < high:
+                high, high_inc = val, True
+            elif val == high:
+                high_inc = high_inc and True
+        elif op == "!=":
+            excluded.add(val)
+        elif op == "<":
+            if high is None or val < high:
+                high, high_inc = val, False
+            elif val == high:
+                high_inc = False
+        elif op == "<=":
+            if high is None or val < high:
+                high, high_inc = val, True
+        elif op == ">":
+            if low is None or val > low:
+                low, low_inc = val, False
+            elif val == low:
+                low_inc = False
+        elif op == ">=":
+            if low is None or val > low:
+                low, low_inc = val, True
+
+        return NumericBound(
+            low=low,
+            low_inc=low_inc,
+            high=high,
+            high_inc=high_inc,
+            excluded=frozenset(excluded),
+        )
+
+    def implies(self, op: str, val: float) -> bool:
+        if op == "==":
+            return (
+                self.low is not None
+                and self.high is not None
+                and self.low == self.high == val
+                and self.low_inc
+                and self.high_inc
+                and val not in self.excluded
+            )
+        if op == "!=":
+            if val in self.excluded:
+                return True
+            if self.high is not None and (val > self.high or (val == self.high and not self.high_inc)):
+                return True
+            if self.low is not None and (val < self.low or (val == self.low and not self.low_inc)):
+                return True
+            return False
+        if op == "<":
+            return self.high is not None and (
+                self.high < val or (self.high == val and not self.high_inc)
+            )
+        if op == "<=":
+            return self.high is not None and self.high <= val
+        if op == ">":
+            return self.low is not None and (
+                self.low > val or (self.low == val and not self.low_inc)
+            )
+        if op == ">=":
+            return self.low is not None and self.low >= val
+        return False
+
+
+def _try_float(value: str) -> float | None:
+    try:
+        return float(value)
+    except ValueError:
+        return None
+
+
+_NEGATED_OP = {
+    "==": "!=",
+    "!=": "==",
+    "<": ">=",
+    "<=": ">",
+    ">": "<=",
+    ">=": "<",
+}
+
+
 @dataclass
 class PathState:
     terminated: bool = False
     facts: dict[FieldKey, str] = field(default_factory=dict)
+    bounds: dict[FieldKey, NumericBound] = field(default_factory=dict)
 
 
 def _severity(*, proven: bool, strict: bool) -> Severity:
@@ -56,15 +167,20 @@ def analyze_program(
     inference = merged_inference or infer_program(program)
     diagnostics: list[Diagnostic] = []
     path = program.path
+    constants = program.constants
 
     for event in program.events:
-        pre_diags, entry_state = _analyze_event_pre(event, path, strict)
+        pre_diags, entry_state = _analyze_event_pre(event, path, strict, constants)
         diagnostics.extend(pre_diags)
         if any(d.code == "ULM012" for d in pre_diags):
             continue
         diagnostics.extend(
-            _analyze_block(event.body, entry_state, inference, path, strict)
+            _analyze_block(event.body, entry_state, inference, path, strict, constants)
         )
+        if event.fallback:
+            diagnostics.extend(
+                _analyze_block(event.fallback, PathState(), inference, path, strict, constants)
+            )
 
     return diagnostics
 
@@ -87,16 +203,24 @@ def _diag(
     )
 
 
+def _resolve_constant(raw: str, constants: dict[str, str] | None) -> str:
+    stripped = raw.strip()
+    if constants and stripped in constants:
+        return normalize_literal(constants[stripped])
+    return normalize_literal(stripped)
+
+
 def _analyze_event_pre(
     event: EventHandler,
     path: str | None,
     strict: bool,
+    constants: dict[str, str] | None = None,
 ) -> tuple[list[Diagnostic], PathState]:
     diagnostics: list[Diagnostic] = []
     state = PathState()
     for guard in event.pre_guards:
         if isinstance(guard, GuardStmt):
-            result, new_state = _apply_guard_expr(state, guard.expr.raw)
+            result, new_state = _apply_guard_expr(state, guard.expr.raw, constants)
             if result == TestResult.UNSAT:
                 diagnostics.append(
                     _diag(
@@ -109,7 +233,7 @@ def _analyze_event_pre(
                     )
                 )
                 return diagnostics, state
-            if result == TestResult.SAT and _guard_redundant(state, guard.expr.raw):
+            if result == TestResult.SAT and _guard_redundant(state, guard.expr.raw, constants):
                 diagnostics.append(
                     _diag(
                         "ULM013",
@@ -130,6 +254,7 @@ def _analyze_block(
     inference: DomainInference,
     path: str | None,
     strict: bool,
+    constants: dict[str, str] | None = None,
 ) -> list[Diagnostic]:
     diagnostics: list[Diagnostic] = []
     current = _copy_state(state)
@@ -168,7 +293,7 @@ def _analyze_block(
             continue
 
         if isinstance(stmt, GuardStmt):
-            result, new_state = _apply_guard_expr(current, stmt.expr.raw)
+            result, new_state = _apply_guard_expr(current, stmt.expr.raw, constants)
             if result == TestResult.UNSAT:
                 diagnostics.append(
                     _diag(
@@ -180,7 +305,7 @@ def _analyze_block(
                         strict=strict,
                     )
                 )
-            elif result == TestResult.SAT and _guard_redundant(current, stmt.expr.raw):
+            elif result == TestResult.SAT and _guard_redundant(current, stmt.expr.raw, constants):
                 diagnostics.append(
                     _diag(
                         "ULM013",
@@ -212,7 +337,7 @@ def _analyze_block(
 
         if isinstance(stmt, BranchStmt):
             branch_diags, fallthrough = _analyze_branch_stmt(
-                stmt, current, inference, path, strict
+                stmt, current, inference, path, strict, constants
             )
             diagnostics.extend(branch_diags)
             current = fallthrough
@@ -227,11 +352,12 @@ def _analyze_branch_stmt(
     inference: DomainInference,
     path: str | None,
     strict: bool,
+    constants: dict[str, str] | None = None,
 ) -> tuple[list[Diagnostic], PathState]:
     diagnostics: list[Diagnostic] = []
     binding, field = parse_field_ref(stmt.left)
     key = FieldKey(binding=binding, field=field)
-    right = normalize_literal(stmt.right)
+    right = _resolve_constant(stmt.right, constants)
 
     then_result = _evaluate_test(state, key, stmt.op, right)
     if then_result == TestResult.UNSAT:
@@ -257,14 +383,14 @@ def _analyze_branch_stmt(
                 )
             )
             diagnostics.extend(
-                _analyze_block(stmt.else_block, state, inference, path, strict)
+                _analyze_block(stmt.else_block, state, inference, path, strict, constants)
             )
             return diagnostics, state
         return diagnostics, _apply_branch(state, key, stmt.op, right, take_then=False)
 
     then_state = _apply_branch(state, key, stmt.op, right, take_then=True)
     diagnostics.extend(
-        _analyze_block(stmt.then_block, then_state, inference, path, strict)
+        _analyze_block(stmt.then_block, then_state, inference, path, strict, constants)
     )
     then_exits = _block_always_exits(stmt.then_block)
 
@@ -294,7 +420,7 @@ def _analyze_branch_stmt(
             )
         else_state = _apply_branch(state, key, stmt.op, right, take_then=False)
         diagnostics.extend(
-            _analyze_block(stmt.else_block, else_state, inference, path, strict)
+            _analyze_block(stmt.else_block, else_state, inference, path, strict, constants)
         )
         if then_exits:
             return diagnostics, else_state
@@ -320,25 +446,36 @@ def _block_always_exits(block: Block) -> bool:
 
 
 def _merge_fallthrough(_before: PathState, after: PathState) -> PathState:
-    return PathState(terminated=False, facts=dict(after.facts))
+    return PathState(terminated=False, facts=dict(after.facts), bounds=dict(after.bounds))
 
 
 def _copy_state(state: PathState) -> PathState:
-    return PathState(terminated=state.terminated, facts=dict(state.facts))
+    return PathState(
+        terminated=state.terminated,
+        facts=dict(state.facts),
+        bounds=dict(state.bounds),
+    )
 
 
-def _parse_guard(guard: str) -> tuple[FieldKey, str, str] | None:
+def _parse_guard(
+    guard: str,
+    constants: dict[str, str] | None = None,
+) -> tuple[FieldKey, str, str] | None:
     text = guard.strip()
-    for op in ("==", "!="):
+    for op in ("<=", ">=", "==", "!=", "<", ">"):
         if op in text:
             left, right = text.split(op, 1)
             binding, field = parse_field_ref(left.strip())
-            return FieldKey(binding=binding, field=field), op, normalize_literal(right.strip())
+            return FieldKey(binding=binding, field=field), op, _resolve_constant(right, constants)
     return None
 
 
-def _apply_guard_expr(state: PathState, expr: str) -> tuple[TestResult, PathState]:
-    parsed = _parse_guard(expr)
+def _apply_guard_expr(
+    state: PathState,
+    expr: str,
+    constants: dict[str, str] | None = None,
+) -> tuple[TestResult, PathState]:
+    parsed = _parse_guard(expr, constants)
     if parsed is None:
         return TestResult.UNKNOWN, _copy_state(state)
     key, op, right = parsed
@@ -353,8 +490,12 @@ def _apply_guard_expr(state: PathState, expr: str) -> tuple[TestResult, PathStat
     return TestResult.UNKNOWN, new_state
 
 
-def _guard_redundant(state: PathState, expr: str) -> bool:
-    parsed = _parse_guard(expr)
+def _guard_redundant(
+    state: PathState,
+    expr: str,
+    constants: dict[str, str] | None = None,
+) -> bool:
+    parsed = _parse_guard(expr, constants)
     if parsed is None:
         return False
     key, op, right = parsed
@@ -362,6 +503,19 @@ def _guard_redundant(state: PathState, expr: str) -> bool:
 
 
 def _evaluate_test(state: PathState, key: FieldKey, op: str, right: str) -> TestResult:
+    num = _try_float(right)
+    if num is not None:
+        bound = state.bounds.get(key)
+        if bound is not None:
+            if bound.implies(op, num):
+                return TestResult.SAT
+            if bound.intersect(op, num).is_empty():
+                return TestResult.UNSAT
+            return TestResult.UNKNOWN
+
+    if op in ("<", "<=", ">", ">="):
+        return TestResult.UNKNOWN
+
     known = state.facts.get(key)
     if known is None:
         return TestResult.UNKNOWN
@@ -393,22 +547,16 @@ def _apply_branch(
     take_then: bool,
 ) -> PathState:
     new_state = _copy_state(state)
-    if take_then:
-        _set_fact(new_state, key, op, right)
-    else:
-        if op == "==":
-            if right == "false":
-                new_state.facts[key] = "true"
-            elif right == "true":
-                new_state.facts[key] = "false"
-            else:
-                new_state.facts[key] = f"!={right}"
-        elif op == "!=":
-            new_state.facts[key] = right
+    effective_op = op if take_then else _NEGATED_OP.get(op, op)
+    _set_fact(new_state, key, effective_op, right)
     return new_state
 
 
 def _set_fact(state: PathState, key: FieldKey, op: str, right: str) -> None:
+    num = _try_float(right)
+    if num is not None:
+        prev = state.bounds.get(key, NumericBound())
+        state.bounds[key] = prev.intersect(op, num)
     if op == "==":
         state.facts[key] = right
     elif op == "!=":

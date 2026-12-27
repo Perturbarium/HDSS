@@ -71,6 +71,8 @@ def _walk_event(event: EventHandler, inference: DomainInference) -> None:
         elif isinstance(guard, BindingStmt):
             _register_binding(guard, inference)
     _walk_block(event.body, inference)
+    if event.fallback:
+        _walk_block(event.fallback, inference)
 
 
 def _walk_block(block: Block, inference: DomainInference) -> None:
@@ -108,6 +110,7 @@ def _scan_branch_fields(stmt: BranchStmt, inference: DomainInference) -> None:
         )
         shape.fields.add(fld)
         shape.tested_fields.add(fld)
+    _scan_expr_fields(stmt.right, inference, tested=True)
 
 
 def _scan_expr_fields(expr: str, inference: DomainInference, *, tested: bool) -> None:
