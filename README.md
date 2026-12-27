@@ -1,3 +1,5 @@
+![HDSS — High-Density Semantic Scripting](banner.jpg)
+
 # HDSS
 
 **High-Density Semantic Scripting**
