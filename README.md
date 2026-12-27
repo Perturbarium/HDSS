@@ -1,7 +1,5 @@
 ![HDSS — High-Density Semantic Scripting](banner.jpg)
 
-# HDSS
-
 **High-Density Semantic Scripting**
 
 ![Version](https://img.shields.io/badge/version-0.6.0-blue)
