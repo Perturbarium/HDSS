@@ -20,45 +20,45 @@
 <text x="628.5" y="24" font-size="11" fill="#334155">HDSS source</text>
 <rect x="547.0" y="15" width="10" height="10" rx="2" fill="#64748b"/>
 <text x="561.0" y="24" font-size="11" fill="#334155">NL spec</text>
-<rect x="79.8" y="246.1" width="17.7" height="47.9" rx="2" fill="#64748b"/>
+<rect x="79.8" y="255.4" width="17.7" height="38.6" rx="2" fill="#64748b"/>
 <rect x="99.5" y="232.3" width="17.7" height="61.7" rx="2" fill="#0ea5e9"/>
 <rect x="119.1" y="233.0" width="17.7" height="61.0" rx="2" fill="#2563eb"/>
-<rect x="138.8" y="278.9" width="17.7" height="15.1" rx="2" fill="#f59e0b"/>
+<rect x="138.8" y="281.1" width="17.7" height="12.9" rx="2" fill="#f59e0b"/>
 <text x="119.1" y="308.0" font-size="10" fill="#334155" text-anchor="end" transform="rotate(-28 119.1 308.0)">web-chat</text>
-<rect x="178.1" y="224.8" width="17.7" height="69.2" rx="2" fill="#64748b"/>
+<rect x="178.1" y="223.7" width="17.7" height="70.3" rx="2" fill="#64748b"/>
 <rect x="197.7" y="79.7" width="17.7" height="214.3" rx="2" fill="#0ea5e9"/>
 <rect x="217.4" y="114.7" width="17.7" height="179.3" rx="2" fill="#2563eb"/>
-<rect x="237.0" y="267.9" width="17.7" height="26.1" rx="2" fill="#f59e0b"/>
+<rect x="237.0" y="267.7" width="17.7" height="26.3" rx="2" fill="#f59e0b"/>
 <text x="217.4" y="308.0" font-size="10" fill="#334155" text-anchor="end" transform="rotate(-28 217.4 308.0)">hyperscale-infra</text>
-<rect x="276.3" y="263.0" width="17.7" height="31.0" rx="2" fill="#64748b"/>
+<rect x="276.3" y="262.2" width="17.7" height="31.8" rx="2" fill="#64748b"/>
 <rect x="296.0" y="270.7" width="17.7" height="23.3" rx="2" fill="#0ea5e9"/>
 <rect x="315.6" y="267.4" width="17.7" height="26.6" rx="2" fill="#2563eb"/>
-<rect x="335.3" y="282.3" width="17.7" height="11.7" rx="2" fill="#f59e0b"/>
+<rect x="335.3" y="281.8" width="17.7" height="12.2" rx="2" fill="#f59e0b"/>
 <text x="315.6" y="308.0" font-size="10" fill="#334155" text-anchor="end" transform="rotate(-28 315.6 308.0)">pcb-battery-bms</text>
-<rect x="374.6" y="268.8" width="17.7" height="25.2" rx="2" fill="#64748b"/>
+<rect x="374.6" y="269.9" width="17.7" height="24.1" rx="2" fill="#64748b"/>
 <rect x="394.2" y="272.8" width="17.7" height="21.2" rx="2" fill="#0ea5e9"/>
 <rect x="413.9" y="269.9" width="17.7" height="24.1" rx="2" fill="#2563eb"/>
 <rect x="433.5" y="284.1" width="17.7" height="9.9" rx="2" fill="#f59e0b"/>
 <text x="413.9" y="308.0" font-size="10" fill="#334155" text-anchor="end" transform="rotate(-28 413.9 308.0)">bridge-structural-monitor</text>
-<rect x="472.8" y="268.7" width="17.7" height="25.3" rx="2" fill="#64748b"/>
+<rect x="472.8" y="271.1" width="17.7" height="22.9" rx="2" fill="#64748b"/>
 <rect x="492.5" y="272.1" width="17.7" height="21.9" rx="2" fill="#0ea5e9"/>
 <rect x="512.1" y="269.1" width="17.7" height="24.9" rx="2" fill="#2563eb"/>
-<rect x="531.8" y="284.0" width="17.7" height="10.0" rx="2" fill="#f59e0b"/>
+<rect x="531.8" y="284.5" width="17.7" height="9.5" rx="2" fill="#f59e0b"/>
 <text x="512.1" y="308.0" font-size="10" fill="#334155" text-anchor="end" transform="rotate(-28 512.1 308.0)">infusion-pump-controller</text>
-<rect x="571.1" y="270.8" width="17.7" height="23.2" rx="2" fill="#64748b"/>
+<rect x="571.1" y="271.4" width="17.7" height="22.6" rx="2" fill="#64748b"/>
 <rect x="590.7" y="273.8" width="17.7" height="20.2" rx="2" fill="#0ea5e9"/>
 <rect x="610.4" y="270.2" width="17.7" height="23.8" rx="2" fill="#2563eb"/>
-<rect x="630.0" y="284.3" width="17.7" height="9.7" rx="2" fill="#f59e0b"/>
+<rect x="630.0" y="284.9" width="17.7" height="9.1" rx="2" fill="#f59e0b"/>
 <text x="610.4" y="308.0" font-size="10" fill="#334155" text-anchor="end" transform="rotate(-28 610.4 308.0)">orbital-thruster-gnc</text>
-<rect x="669.3" y="270.8" width="17.7" height="23.2" rx="2" fill="#64748b"/>
+<rect x="669.3" y="272.3" width="17.7" height="21.7" rx="2" fill="#64748b"/>
 <rect x="689.0" y="274.2" width="17.7" height="19.8" rx="2" fill="#0ea5e9"/>
 <rect x="708.6" y="270.9" width="17.7" height="23.1" rx="2" fill="#2563eb"/>
-<rect x="728.3" y="284.5" width="17.7" height="9.5" rx="2" fill="#f59e0b"/>
+<rect x="728.3" y="285.1" width="17.7" height="8.9" rx="2" fill="#f59e0b"/>
 <text x="708.6" y="308.0" font-size="10" fill="#334155" text-anchor="end" transform="rotate(-28 708.6 308.0)">precision-greenhouse</text>
-<rect x="767.6" y="271.8" width="17.7" height="22.2" rx="2" fill="#64748b"/>
+<rect x="767.6" y="272.9" width="17.7" height="21.1" rx="2" fill="#64748b"/>
 <rect x="787.2" y="274.8" width="17.7" height="19.2" rx="2" fill="#0ea5e9"/>
 <rect x="806.9" y="271.4" width="17.7" height="22.6" rx="2" fill="#2563eb"/>
-<rect x="826.5" y="284.7" width="17.7" height="9.3" rx="2" fill="#f59e0b"/>
+<rect x="826.5" y="285.3" width="17.7" height="8.7" rx="2" fill="#f59e0b"/>
 <text x="806.9" y="308.0" font-size="10" fill="#334155" text-anchor="end" transform="rotate(-28 806.9 308.0)">concert-rig-controller</text>
 <line x1="70" y1="294" x2="856" y2="294" stroke="#94a3b8"/>
 </svg>

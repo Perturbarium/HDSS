@@ -1,54 +1,54 @@
-# Raw Natural-Language Specification: Smart ICU Infusion Pump Controller
+# Smart ICU Infusion Pump Safety Controller Specification
 
-## Overview
-Design the safety control logic, serial telemetry protocol, clinical bedside interface, presentation tokens, and required external service bindings for a smart ICU infusion pump under the domain `InfusionPump`.
+## Purpose
+Describe the control software, telemetry connection, bedside touchscreen, and hardware dependencies for a smart hospital intravenous infusion pump. It watches line pressure for blockages, immediately halts flow and alerts nurses if a line is blocked, checks ordered doses against the hospital drug library before starting, and requires a clinician PIN to begin an infusion.
 
-## External Service Bindings
-Declare four required external service bindings:
-1. `OcclusionDetector` (provider kind `piezoresistive_pressure`): detects downstream or upstream line blockages from line pressure readings.
-2. `MotorValve` (provider kind `stepper_peristaltic`): starts, controls, and halts the peristaltic pump motor and valve.
-3. `NurseCall` (provider kind `hl7_alarm_gateway`): dispatches urgent clinical alarms to the nursing station.
-4. `DrugLibrary` (provider kind `hospital_formulary_db`): checks ordered infusion rates against hospital dose-limit guardrails.
+## External Subsystems
+Four physical or hospital subsystems must be wired in:
+- A pressure-based blockage detector using a piezoresistive sensor on the tubing.
+- A stepper-driven peristaltic pump motor and valve that starts or stops fluid delivery.
+- A nurse-call alarm gateway using hospital messaging standards so urgent alerts reach the desk.
+- A hospital drug-library database containing safe minimum and maximum dose rates.
 
-## Telemetry Protocol (`PumpLink`)
-Messages use a `serial` channel carrying HL7-encoded frames secured with mutual TLS (`mTLS`). Define four framed messages:
-- Frame `flow_tick` with schema `FlowSensorTick`: `patient_id` (string), `pressure_kpa` (float), `flow_ml_hr` (float).
-- Frame `pump_alarm` with schema `PumpAlarm`: `patient_id` (string), `status` (string).
-- Frame `start_infusion` with schema `StartInfusionCmd`: `patient_id` (string), `dose_ml_hr` (float), `clinician_pin` (string).
-- Frame `stop_pump` with schema `StopPumpCmd`: `patient_id` (string).
+## Telemetry Link
+The pump talks over a serial connection using HL7 healthcare messages protected by mutual TLS encryption.
 
-Routing on `PumpSerial`:
-- Inbound: `flow_tick` dispatches to server event `OnFlowSensorTick`.
-- Outbound: payload `PumpAlarm` maps to frame `pump_alarm`, payload `StartInfusionCmd` maps to frame `start_infusion`, and payload `StopPumpCmd` maps to frame `stop_pump`.
+Four messages are defined:
+1. **Flow sensor reading** arriving from the pump: patient identifier (text), tubing pressure in kilopascals (decimal number), and measured flow rate in milliliters per hour (decimal number).
+2. **Pump alarm update** sent out: patient identifier (text) and pump status (text, either occluded or infusing).
+3. **Start infusion command** sent out: patient identifier (text), ordered dose rate in milliliters per hour (decimal number), and clinician PIN (text).
+4. **Stop pump command** sent out: patient identifier (text).
 
-## Safety Control Logic (`InfusionPump`)
-1. **Flow Sensor Tick (`OnFlowSensorTick`, server event):**
-   - Preconditions: `patient_id` non-empty and `pressure_kpa` non-empty.
-   - Call `OcclusionDetector.CheckLine(patient_id, pressure_kpa)` and save as `line`.
-   - If `line.occluded` is `true`, call `MotorValve.HaltInfusion(patient_id)`, call `NurseCall.RaiseAlarm(patient_id, "occlusion")`, emit `PumpAlarm` over `PumpEgress` with `PatientId = patient_id` and `Status = PumpStatus:Occluded`, then exit immediately.
-   - Otherwise, emit `PumpAlarm` over `PumpEgress` with `PatientId = patient_id` and `Status = PumpStatus:Infusing`.
+Incoming flow readings trigger the automatic blockage check, while alarms and commands go back out on the same serial link.
 
-2. **Start Infusion (`ConfirmInfusionStart`, client event):**
-   - Preconditions: `patient_id`, `dose_ml_hr`, and `clinician_pin` must all be non-empty.
-   - Call `DrugLibrary.VerifyLimits(dose_ml_hr)`, then `MotorValve.StartRate(patient_id, dose_ml_hr)`, then send `StartInfusionCmd` over `PumpEgress` with `PatientId = patient_id`, `DoseMlHr = dose_ml_hr`, and `ClinicianPin = clinician_pin`.
+## Safety and Operating Rules
+1. **Whenever a flow sensor reading arrives:**
+   - Ensure the patient identifier and pressure reading are present and not blank.
+   - Ask the blockage detector to inspect the line for that patient using the current pressure.
+   - If the line is blocked, immediately stop the pump motor for that patient, trigger the nurse-call alarm citing an occlusion, send an occluded-status pump alarm message, and stop further processing.
+   - Otherwise, send a normal infusing-status pump alarm message for that patient.
 
-3. **Emergency Stop (`EmergencyStopPump`, client event):**
-   - Precondition: `patient_id` must be non-empty.
-   - Call `MotorValve.HaltInfusion(patient_id)` and send `StopPumpCmd` over `PumpEgress` with `PatientId = patient_id`.
+2. **When a clinician starts an infusion:**
+   - Require a non-blank patient identifier, a non-blank dose rate in milliliters per hour, and a non-blank clinician PIN.
+   - Check the ordered dose rate against the hospital drug library limits, start the pump motor at that rate for the patient, and send a start-infusion command containing the patient identifier, dose rate, and clinician PIN.
 
-## Bedside Interface (`InfusionBedside`)
-Create surface `InfusionBedside` with comfortable density, top-to-bottom reading flow, and document-order tabbing.
-- Root region `PumpShell` (vertical stretched stack):
-  1. `PumpHeader` (centered cluster): brand icon (`brand`, size 2) and heading (`heading`, emphasis 2) "Smart Infusion Pump".
-  2. `OrderForm` (vertical stretched stack):
-     - Input `patient_id` bound to `InfusionPump.patient_id`, label "Patient ID".
-     - Input `dose_ml_hr` bound to `InfusionPump.dose_ml_hr`, label "Dose Rate (mL/hr)".
-     - Masked password input `clinician_pin` bound to `InfusionPump.clinician_pin`, label "Clinician PIN".
-     - Primary button `start` triggering `ConfirmInfusionStart`, label "Verify & Start Infusion".
-     - Destructive button `stop` triggering `EmergencyStopPump`, label "Emergency Stop".
-  3. `PumpStatusPanel` (vertical stack) guarded by `pump_status`:
-     - If `pump_status == PumpStatus:Occluded`: danger alert `occ` reading "Line occlusion — infusion halted".
-     - If `pump_status == PumpStatus:Infusing`: success alert `inf` reading "Infusing within drug-library limits".
+3. **When anyone hits the emergency stop:**
+   - Require a non-blank patient identifier.
+   - Immediately halt the pump motor for that patient and send a stop-pump command for that patient.
 
-## Presentation Tokens
-Density presets: `compact` (spacing unit 4, type scale 0.9) and `comfortable` (spacing unit 8, type scale 1.0). Roles: `PrimaryAction` (`$accent`, emphasis 2), `DestructiveAction` (`$danger`, emphasis 2), `Field` (border `$surface-border`, padding `$spacing-2`). Surface `InfusionBedside` uses `$surface-primary` background and `65%` max width.
+## Bedside Touchscreen
+Present one comfortable-spacing screen organized top to bottom with straightforward tabbing. At the top is a centered header with the brand icon and the title "Smart Infusion Pump".
+
+Below the header, provide two stacked sections:
+1. **Infusion Order Section:**
+   - A text box labeled "Patient ID".
+   - A text box labeled "Dose Rate (mL/hr)".
+   - A masked password box labeled "Clinician PIN" so entered digits stay hidden.
+   - A primary button labeled "Verify & Start Infusion" that runs the drug-library check and starts delivery.
+   - A red button labeled "Emergency Stop" that halts delivery immediately.
+2. **Status Alerts Section:**
+   - When the line is blocked, show a red alert reading "Line occlusion - infusion halted".
+   - When running normally, show a green alert reading "Infusing within drug-library limits".
+
+## Visual Appearance
+Provide compact spacing (4-pixel unit, 90% text scale) and comfortable spacing (8-pixel unit, 100% text scale). Primary buttons use the accent color at heading emphasis, emergency stop buttons use the danger color at heading emphasis, and input boxes use a clean border with standard padding. The bedside screen uses the primary background color and expands up to 65% of the viewport width.

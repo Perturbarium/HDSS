@@ -1,53 +1,53 @@
-# Raw Natural-Language Specification: Arena Audio & DMX Concert Rig Controller
+# Arena Live Audio and Stage Lighting Rig Specification
 
-## Overview
-Design the live audio protection and DMX stage lighting control logic, show-network protocol, front-of-house (FOH) operator surface, presentation tokens, and required external service bindings under the domain `ConcertRig`.
+## Purpose
+Describe the safety protection and show-control software for a live arena concert rig combining amplified audio racks and stage lighting. It monitors amplifier peak levels in real time, engages a brickwall limiter immediately if an amplifier starts clipping, lets the front-of-house operator fire timed lighting cues, and provides an emergency button to turn all house lights to full brightness.
 
-## External Service Bindings
-Declare two required external service bindings:
-1. `DspLimiter` (provider kind `dante_dsp_matrix`): evaluates amplifier peak headroom and engages brickwall limiting when clipping is detected.
-2. `DmxConsole` (provider kind `sacn_artnet_node`): recalls timed lighting cues and forces full emergency house lights on demand.
+## External Subsystems
+Two show-control subsystems connect to this controller:
+- A digital signal processing audio matrix over Dante that measures amplifier headroom and engages brickwall peak limiting.
+- A lighting console node speaking sACN and Art-Net that recalls timed DMX lighting cues and overrides all fixtures to full house lights.
 
-## Show Network Protocol (`RigNetwork`)
-Messages travel over a `network` channel using OSC encoding on an isolated VLAN (`vlan_isolated`). Define four frames:
-- Frame `amp_peak` with schema `AmpPeakTelemetry`: `rack_id` (string), `db_peak` (float), `temp_c` (float).
-- Frame `rig_status` with schema `RigStatus`: `rack_id` (string), `status` (string).
-- Frame `dmx_cue` with schema `DmxCueCmd`: `cue_number` (string), `fade_ms` (32-bit integer).
-- Frame `house_lights` with schema `HouseLightsCmd`: `rack_id` (string).
+## Show Network
+All control traffic travels over an isolated show network VLAN using Open Sound Control messages.
 
-Routing on `ShowNet`:
-- Inbound: `amp_peak` dispatches to server event `OnAmpPeakTelemetry`.
-- Outbound: `RigStatus` maps to `rig_status`, `DmxCueCmd` maps to `dmx_cue`, and `HouseLightsCmd` maps to `house_lights`.
+Four messages travel on the network:
+1. **Amplifier peak telemetry** arriving from racks: rack identifier (text), peak level in decibels (decimal number), and amplifier temperature in degrees Celsius (decimal number).
+2. **Rig status update** sent out: rack identifier (text) and status (text, either limiter tripped or show ready).
+3. **Lighting cue command** sent out: cue number (text) and fade duration in milliseconds (whole number).
+4. **House lights command** sent out: rack identifier (text).
 
-## Control Logic (`ConcertRig`)
-1. **Amplifier Peak Telemetry (`OnAmpPeakTelemetry`, server event):**
-   - Preconditions: `rack_id` non-empty and `db_peak` non-empty.
-   - Call `DspLimiter.CheckHeadroom(rack_id, db_peak)` and store as `amp`.
-   - If `amp.clipping` is `true`, call `DspLimiter.EngageBrickwall(rack_id)`, emit `RigStatus` via `RigEgress` OSC with `RackId = rack_id` and `Status = RigState:LimiterTripped`, and exit.
-   - Otherwise, emit `RigStatus` via `RigEgress` OSC with `RackId = rack_id` and `Status = RigState:ShowReady`.
+Incoming amplifier telemetry drives the automatic limiter protection, while status updates and operator commands go back out on the show network.
 
-2. **Fire Lighting Cue (`FireLightingCue`, client event):**
-   - Preconditions: `cue_number` non-empty and `fade_ms` non-empty.
-   - Call `DmxConsole.RecallCue(cue_number, fade_ms)` and emit `DmxCueCmd` via `RigEgress` OSC with `CueNumber = cue_number` and `FadeMs = fade_ms`.
+## Protection and Show Control Rules
+1. **When amplifier peak telemetry arrives:**
+   - Ensure both the rack identifier and peak decibel reading are present and not blank.
+   - Ask the audio limiter to check headroom for that rack using the peak reading.
+   - If the amplifier is clipping, engage the brickwall limiter for that rack, send a rig status message saying the limiter tripped, and stop processing.
+   - Otherwise, send a rig status message saying the rack is show ready.
 
-3. **Emergency House Lights (`TriggerHouseLights`, client event):**
-   - Precondition: `rack_id` non-empty.
-   - Call `DmxConsole.ForceAllHouseFull()` and emit `HouseLightsCmd` via `RigEgress` OSC with `RackId = rack_id`.
+2. **When the operator fires a lighting cue:**
+   - Require both a non-blank cue number and a non-blank fade time in milliseconds.
+   - Ask the lighting console to recall that cue with the requested fade duration, and send a lighting cue command on the show network.
 
-## FOH Show Console (`FohShowConsole`)
-Create surface `FohShowConsole` with compact density, top-to-bottom reading flow, and document-order tabbing.
-- Root region `FohShell` (vertical stretched stack):
-  1. `FohHeader` (centered cluster): brand icon (`brand`, size 2) and heading (`heading`, emphasis 2) "FOH Audio & Lighting Rig".
-  2. `CuePanel` (vertical stretched stack):
-     - Input `cue_number` bound to `ConcertRig.cue_number`, label "DMX Cue Number".
-     - Input `fade_ms` bound to `ConcertRig.fade_ms`, label "Fade Time (ms)".
-     - Primary button `fire` triggering `FireLightingCue`, label "Fire Lighting Cue".
-  3. `SafetyPanel` (vertical stretched stack):
-     - Input `rack_id` bound to `ConcertRig.rack_id`, label "Amp Rack ID".
-     - Destructive button `house` triggering `TriggerHouseLights`, label "Emergency House Lights Full".
-  4. `RigStatusPanel` (vertical stack) guarded by `rig_state`:
-     - If `rig_state == RigState:LimiterTripped`: danger alert `lim` "DSP brickwall limiter engaged".
-     - If `rig_state == RigState:ShowReady`: success alert `ok` "Racks nominal — show ready".
+3. **When the operator triggers emergency house lights:**
+   - Require a non-blank rack identifier.
+   - Tell the lighting console to force all house lights to full brightness, and send a house lights command on the show network.
 
-## Presentation Tokens
-Density presets: `compact` (spacing unit 4, type scale 0.9) and `comfortable` (spacing unit 8, type scale 1.0). Roles: `PrimaryAction` (`$accent`, emphasis 2), `DestructiveAction` (`$danger`, emphasis 2), `Field` (border `$surface-border`, padding `$spacing-2`). Surface `FohShowConsole` uses `$surface-primary` background and `70%` max width.
+## Front-of-House Control Screen
+Create a compact operator screen laid out from top to bottom in reading and tab order. At the top is a centered header with the brand icon and the title "FOH Audio & Lighting Rig".
+
+Below the header, show three stacked sections:
+1. **Lighting Cue Section:**
+   - A text box labeled "DMX Cue Number".
+   - A text box labeled "Fade Time (ms)".
+   - A primary button labeled "Fire Lighting Cue" to recall the cue.
+2. **Emergency Safety Section:**
+   - A text box labeled "Amp Rack ID".
+   - A red button labeled "Emergency House Lights Full" to force house lights on.
+3. **Status Alerts:**
+   - When a limiter trips, show a red alert reading "DSP brickwall limiter engaged".
+   - When all racks are healthy, show a green alert reading "Racks nominal - show ready".
+
+## Visual Appearance
+Include compact spacing (4-pixel unit, 90% text scale) and comfortable spacing (8-pixel unit, 100% text scale). Primary buttons use the main accent color at heading emphasis, emergency danger buttons use the danger color at heading emphasis, and input boxes use a standard border and padding. The console sits on the primary background color up to 70% of the viewport width.

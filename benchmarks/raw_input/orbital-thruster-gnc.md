@@ -1,53 +1,53 @@
-# Raw Natural-Language Specification: Spacecraft Orbital Thruster GNC
+# Spacecraft Orbital Thruster Guidance, Navigation, and Control Specification
 
-## Overview
-Design the attitude guidance, navigation, and control (GNC) logic, radio link protocol, mission-control console, presentation tokens, and required subsystem service bindings for a spacecraft under the domain `OrbitalGnc`.
+## Purpose
+Describe the onboard pointing and thruster control logic, radio link, ground mission-control console, and hardware interfaces for a spacecraft. It continuously checks whether the star tracker still has a reliable pointing lock, automatically puts the spacecraft into a sun-pointing safe spin if lock is lost, and lets ground operators fire timed cold-gas thruster burns or manually trigger safe mode.
 
-## External Service Bindings
-Declare three required external bindings:
-1. `AttitudeEstimator` (provider kind `star_tracker_kalman`): verifies star-tracker pointing lock from attitude error telemetry.
-2. `ReactionWheels` (provider kind `brushless_momentum_wheel`): commands sun-pointing safe spin during attitude loss or emergency abort.
-3. `ThrusterValve` (provider kind `cold_gas_solenoid`): fires timed cold-gas thruster pulses along a chosen body axis.
+## External Subsystems
+Three spacecraft subsystems connect to this controller:
+- An attitude estimator powered by a star tracker and Kalman filter that reports whether pointing lock is valid.
+- Brushless momentum reaction wheels capable of spinning the spacecraft into a stable sun-pointing safe orientation.
+- Cold-gas solenoid thruster valves that fire timed pulses along a requested spacecraft body axis.
 
-## Radio Link Protocol (`GncLink`)
-Communication travels over a `signal` channel using CCSDS framing encrypted with AES-256-GCM (`aes256_gcm`). Define four frames:
-- Frame `star_frame` with schema `StarTrackerFrame`: `craft_id` (string), `attitude_err_deg` (float), `sun_angle_deg` (float).
-- Frame `att_telemetry` with schema `AttitudeTelemetry`: `craft_id` (string), `status` (string).
-- Frame `deltav_burn` with schema `DeltaVBurnCmd`: `craft_id` (string), `axis` (string), `burn_ms` (32-bit integer).
-- Frame `safe_mode` with schema `SafeModeCmd`: `craft_id` (string).
+## Radio Link
+Ground and spacecraft exchange messages over a radio signal link using CCSDS space-packet framing encrypted with AES-256-GCM.
 
-Routing:
-- Inbound (`RadioDownlink`): `star_frame` dispatches to server event `OnStarTrackerFrame`.
-- Outbound (`RadioUplink`): payload `AttitudeTelemetry` maps to `att_telemetry`, payload `DeltaVBurnCmd` maps to `deltav_burn`, and payload `SafeModeCmd` maps to `safe_mode`.
+Four messages travel over the radio link:
+1. **Star tracker frame** coming down from the spacecraft: spacecraft identifier (text), pointing error in degrees (decimal number), and angle to the sun in degrees (decimal number).
+2. **Attitude status** sent down from the spacecraft: spacecraft identifier (text) and current status (text, either safe mode or locked).
+3. **Delta-V burn command** sent up from the ground: spacecraft identifier (text), thrust axis (text), and burn duration in milliseconds (whole number).
+4. **Safe mode command** sent up from the ground: spacecraft identifier (text).
 
-## Control Logic (`OrbitalGnc`)
-1. **Star Tracker Frame (`OnStarTrackerFrame`, server event):**
-   - Preconditions: `craft_id` non-empty and `attitude_err_deg` non-empty.
-   - Call `AttitudeEstimator.CheckLock(craft_id, attitude_err_deg)` and store as `lock`.
-   - If `lock.lost` is `true`, call `ReactionWheels.EnterSafeSpin(craft_id)`, downlink `AttitudeTelemetry` with `CraftId = craft_id` and `Status = GncStatus:SafeMode`, and exit.
-   - Otherwise, downlink `AttitudeTelemetry` with `CraftId = craft_id` and `Status = GncStatus:Locked`.
+Downlink star tracker frames drive the automatic pointing monitor, while attitude updates and ground commands flow over the corresponding uplink and downlink paths.
 
-2. **Execute Delta-V Burn (`ExecuteDeltaVBurn`, client event):**
-   - Preconditions: `craft_id`, `burn_ms`, and `axis` must all be non-empty.
-   - Call `ThrusterValve.FirePulse(craft_id, axis, burn_ms)` and uplink `DeltaVBurnCmd` with `CraftId = craft_id`, `Axis = axis`, and `BurnMs = burn_ms`.
+## Flight Control Rules
+1. **Whenever a star tracker frame arrives:**
+   - Check that both the spacecraft identifier and the pointing error are present and not blank.
+   - Ask the attitude estimator whether the spacecraft still has a valid pointing lock.
+   - If lock has been lost, command the reaction wheels into a sun-pointing safe spin, send an attitude status message indicating safe mode, and stop processing.
+   - Otherwise, send an attitude status message confirming the star tracker is locked.
 
-3. **Command Safe Mode (`TriggerSafeMode`, client event):**
-   - Precondition: `craft_id` must be non-empty.
-   - Call `ReactionWheels.EnterSafeSpin(craft_id)` and uplink `SafeModeCmd` with `CraftId = craft_id`.
+2. **When ground control requests a delta-V thruster burn:**
+   - Require a non-blank spacecraft identifier, thrust axis, and burn duration in milliseconds.
+   - Command the cold-gas thruster valve to fire for the requested duration along that axis, and send the delta-V burn command up over the radio link.
 
-## Mission Control Surface (`GncMissionControl`)
-Create surface `GncMissionControl` with compact density, top-to-bottom reading flow, and document-order tabbing.
-- Root region `GncShell` (vertical stretched stack):
-  1. `GncHeader` (centered cluster): brand icon (`brand`, size 2) and heading (`heading`, emphasis 2) "Orbital Thruster GNC".
-  2. `BurnForm` (vertical stretched stack):
-     - Input `craft_id` bound to `OrbitalGnc.craft_id`, label "Spacecraft ID".
-     - Input `axis` bound to `OrbitalGnc.axis`, label "Thrust Axis (+X/-X/+Y/-Y/+Z/-Z)".
-     - Input `burn_ms` bound to `OrbitalGnc.burn_ms`, label "Burn Duration (ms)".
-     - Primary button `fire` triggering `ExecuteDeltaVBurn`, label "Execute Delta-V Burn".
-     - Destructive button `safe` triggering `TriggerSafeMode`, label "Command Safe Mode".
-  3. `GncStatusPanel` (vertical stack) guarded by `gnc_status`:
-     - If `gnc_status == GncStatus:SafeMode`: danger alert `sm` "Safe mode — sun-pointing spin".
-     - If `gnc_status == GncStatus:Locked`: success alert `lk` "Star tracker locked".
+3. **When ground control commands safe mode:**
+   - Require a non-blank spacecraft identifier.
+   - Command the reaction wheels into a sun-pointing safe spin and send a safe mode command up over the radio link.
 
-## Presentation Tokens
-Density presets: `compact` (spacing unit 4, type scale 0.9) and `comfortable` (spacing unit 8, type scale 1.0). Roles: `PrimaryAction` (`$accent`, emphasis 2), `DestructiveAction` (`$danger`, emphasis 2), `Field` (border `$surface-border`, padding `$spacing-2`). Surface `GncMissionControl` uses `$surface-primary` background and `70%` max width.
+## Ground Mission Control Screen
+Create a compact mission-control screen arranged top to bottom with document-order keyboard navigation. Start with a centered header showing the brand icon and the title "Orbital Thruster GNC".
+
+Below the header, place two stacked sections:
+1. **Burn and Abort Form:**
+   - A text box labeled "Spacecraft ID".
+   - A text box labeled "Thrust Axis (+X/-X/+Y/-Y/+Z/-Z)".
+   - A text box labeled "Burn Duration (ms)".
+   - A primary button labeled "Execute Delta-V Burn" to trigger the burn command.
+   - A red button labeled "Command Safe Mode" to trigger immediate safe mode.
+2. **Status Alerts:**
+   - In safe mode, show a red alert reading "Safe mode - sun-pointing spin".
+   - When locked on stars, show a green alert reading "Star tracker locked".
+
+## Visual Appearance
+Define compact spacing (4-pixel unit, 90% text scale) and comfortable spacing (8-pixel unit, 100% text scale). Primary buttons use the accent color at heading emphasis, safe-mode danger buttons use the danger color at heading emphasis, and input boxes use a standard border and padding. The console sits on the primary background color up to 70% of the viewport width.
