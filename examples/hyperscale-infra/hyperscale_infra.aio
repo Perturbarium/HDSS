@@ -2,13 +2,13 @@
 path: @manifest
 subset: manifest
 encoding: source
-digest: sha256:d5a3b494f92526698431b5d434631820473da2c393b3ed6f82c9cb8245a46302
+digest: sha256:3650fc3ba0dc0563ca828677a1dfe497b409596c0f01882eba28090249b2c3e8
 <<<HDSS/BODY>>>
 aio_version: 1
 hdss_spec_version: 0.5.0
 package_id: urn:hdss:example:hyperscale-infra@0.5.0
-created_at: 2026-12-26T19:17:37Z
-root_digest: sha256:edb2054ba37fbc667ea7c5fdb9143af5d3cbc1a978b06291900746c6a1348618
+created_at: 2026-12-27T05:47:19Z
+root_digest: sha256:2de05c9054b96b8cdd83ee8195365489f956c8b5523a5bdc2cbec0bc75f081c8
 
 member: logic/cache_queue.ulm
 member: logic/cluster_scheduler.ulm
@@ -134,8 +134,8 @@ digest: interface/scheduler_console.uim sha256:c4f6fe47c7795f8e4c9da56ba14f7970e
 digest: interface/secrets_kms_console.uim sha256:af30f6980c03c9dff057980ea502e7f317336864e57b43b4f3d91b57f3ba68b4
 digest: interface/service_mesh_console.uim sha256:54139406d77962ab24093ea672d935305866588a128538f21e7bdcc301389705
 digest: interface/storage_console.uim sha256:4b84d0ee9bfaab748710276828fe706fdf0242d4a8d96f4594829ffa1b480564
-digest: presentation.yaml sha256:196a8e96ddfa376e3e0b2f0d2364d114d46a8fb6b965eef038217098b761a8d8
-digest: environment.schema.yaml sha256:c5abb470523b236d5c3551133e6cb25f89533e503e6f465f8c0207996cab3b2b
+digest: presentation.yaml sha256:72d729fa058a1544a1c686cdd766223566f604c129cf4545189734191ceeee73
+digest: environment.schema.yaml sha256:e80908339f56258dd9eea33ca2c6647ea1da69ed09df5c4821832ae2705030c8
 
 <<<HDSS/END>>>
 <<<HDSS/RECORD>>>
@@ -1357,7 +1357,7 @@ subset: manifest
 grammar: manifest/1
 kind: presentation
 encoding: source
-digest: sha256:196a8e96ddfa376e3e0b2f0d2364d114d46a8fb6b965eef038217098b761a8d8
+digest: sha256:72d729fa058a1544a1c686cdd766223566f604c129cf4545189734191ceeee73
 <<<HDSS/BODY>>>
 presentation_tokens:
   density:
@@ -1374,19 +1374,23 @@ presentation_tokens:
     DestructiveAction: { fill: $danger, emphasis: 2 }
     Field:             { border: $surface-border, padding: $spacing-2 }
 
+  surface_defaults:
+    background: $surface-primary
+    max_width: "85%"
+
   surfaces:
-    FleetOverview:        { background: $surface-primary, max_width: "85%" }
-    SchedulerConsole:     { background: $surface-primary, max_width: "85%" }
-    StorageConsole:       { background: $surface-primary, max_width: "85%" }
-    EdgeWafConsole:       { background: $surface-primary, max_width: "85%" }
-    NetworkBackbone:      { background: $surface-primary, max_width: "85%" }
-    ServiceMeshConsole:   { background: $surface-primary, max_width: "85%" }
-    IdentityIamConsole:   { background: $surface-primary, max_width: "85%" }
-    SecretsKmsConsole:    { background: $surface-primary, max_width: "85%" }
-    CacheQueueConsole:    { background: $surface-primary, max_width: "85%" }
-    CiCdReleaseConsole:   { background: $surface-primary, max_width: "85%" }
-    ObservabilityConsole: { background: $surface-primary, max_width: "85%" }
-    IncidentCommand:      { background: $surface-primary, max_width: "85%" }
+    FleetOverview: {}
+    SchedulerConsole: {}
+    StorageConsole: {}
+    EdgeWafConsole: {}
+    NetworkBackbone: {}
+    ServiceMeshConsole: {}
+    IdentityIamConsole: {}
+    SecretsKmsConsole: {}
+    CacheQueueConsole: {}
+    CiCdReleaseConsole: {}
+    ObservabilityConsole: {}
+    IncidentCommand: {}
 <<<HDSS/END>>>
 <<<HDSS/RECORD>>>
 path: environment.schema.yaml
@@ -1394,74 +1398,30 @@ subset: manifest
 grammar: manifest/1
 kind: environment_schema
 encoding: source
-digest: sha256:c5abb470523b236d5c3551133e6cb25f89533e503e6f465f8c0207996cab3b2b
+digest: sha256:e80908339f56258dd9eea33ca2c6647ea1da69ed09df5c4821832ae2705030c8
 <<<HDSS/BODY>>>
-# Hyperscale Infrastructure — agnostic service bindings (no secrets)
+# Hyperscale Infrastructure — agnostic service bindings (no secrets; required defaults to true)
 infrastructure_bindings:
-  - ontology: "<Service:DDoSScrubber>"
-    provider_kind: anycast_scrubbing
-    required: true
-  - ontology: "<Service:GslbRouter>"
-    provider_kind: bgp_anycast_gslb
-    required: true
-  - ontology: "<Service:LoadShedder>"
-    provider_kind: adaptive_token_bucket
-    required: true
-  - ontology: "<Service:MeshProxy>"
-    provider_kind: envoy_mtls_mesh
-    required: true
-  - ontology: "<Service:CellState>"
-    provider_kind: borg_cell_master
-    required: true
-  - ontology: "<Service:Preemptor>"
-    provider_kind: priority_eviction
-    required: true
-  - ontology: "<Service:QuorumLedger>"
-    provider_kind: paxos_raft_log
-    required: true
-  - ontology: "<Service:TrueTime>"
-    provider_kind: gps_atomic_clock
-    required: true
-  - ontology: "<Service:PlacementController>"
-    provider_kind: shard_allocator
-    required: true
-  - ontology: "<Service:SloEngine>"
-    provider_kind: burn_rate_evaluator
-    required: true
-  - ontology: "<Service:Pager>"
-    provider_kind: oncall_router
-    required: true
-  - ontology: "<Service:TsdbStore>"
-    provider_kind: monarch_tsdb
-    required: true
-  - ontology: "<Service:RolloutOrchestrator>"
-    provider_kind: staged_wave_deployer
-    required: true
-  - ontology: "<Service:WafEngine>"
-    provider_kind: cloud_armor_waf
-    required: true
-  - ontology: "<Service:CertAuthority>"
-    provider_kind: acme_internal_ca
-    required: true
-  - ontology: "<Service:SdnController>"
-    provider_kind: b4_sdn_te
-    required: true
-  - ontology: "<Service:XdsControlPlane>"
-    provider_kind: envoy_xds_cp
-    required: true
-  - ontology: "<Service:IamPolicyEngine>"
-    provider_kind: zanzibar_iam
-    required: true
-  - ontology: "<Service:KmsHsm>"
-    provider_kind: fips_140_3_hsm
-    required: true
-  - ontology: "<Service:QueueBroker>"
-    provider_kind: global_pubsub
-    required: true
-  - ontology: "<Service:EdgeCache>"
-    provider_kind: anycast_cdn
-    required: true
-  - ontology: "<Service:IncidentTracker>"
-    provider_kind: sev_war_room
-    required: true
+  - { ontology: "<Service:DDoSScrubber>", provider_kind: anycast_scrubbing }
+  - { ontology: "<Service:GslbRouter>", provider_kind: bgp_anycast_gslb }
+  - { ontology: "<Service:LoadShedder>", provider_kind: adaptive_token_bucket }
+  - { ontology: "<Service:MeshProxy>", provider_kind: envoy_mtls_mesh }
+  - { ontology: "<Service:CellState>", provider_kind: borg_cell_master }
+  - { ontology: "<Service:Preemptor>", provider_kind: priority_eviction }
+  - { ontology: "<Service:QuorumLedger>", provider_kind: paxos_raft_log }
+  - { ontology: "<Service:TrueTime>", provider_kind: gps_atomic_clock }
+  - { ontology: "<Service:PlacementController>", provider_kind: shard_allocator }
+  - { ontology: "<Service:SloEngine>", provider_kind: burn_rate_evaluator }
+  - { ontology: "<Service:Pager>", provider_kind: oncall_router }
+  - { ontology: "<Service:TsdbStore>", provider_kind: monarch_tsdb }
+  - { ontology: "<Service:RolloutOrchestrator>", provider_kind: staged_wave_deployer }
+  - { ontology: "<Service:WafEngine>", provider_kind: cloud_armor_waf }
+  - { ontology: "<Service:CertAuthority>", provider_kind: acme_internal_ca }
+  - { ontology: "<Service:SdnController>", provider_kind: b4_sdn_te }
+  - { ontology: "<Service:XdsControlPlane>", provider_kind: envoy_xds_cp }
+  - { ontology: "<Service:IamPolicyEngine>", provider_kind: zanzibar_iam }
+  - { ontology: "<Service:KmsHsm>", provider_kind: fips_140_3_hsm }
+  - { ontology: "<Service:QueueBroker>", provider_kind: global_pubsub }
+  - { ontology: "<Service:EdgeCache>", provider_kind: anycast_cdn }
+  - { ontology: "<Service:IncidentTracker>", provider_kind: sev_war_room }
 <<<HDSS/END>>>

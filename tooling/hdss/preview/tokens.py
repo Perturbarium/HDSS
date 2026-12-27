@@ -31,11 +31,18 @@ def presentation_to_css_vars(
                 if isinstance(value, str) and value.startswith("$"):
                     vars_map[value[1:]] = vars_map.get(value[1:], "#666")
     surfaces = tokens.get("surfaces", {})
+    surface_defaults = tokens.get("surface_defaults", {})
     surface_props: dict[str, Any] = {}
+    if isinstance(surface_defaults, dict):
+        surface_props.update(surface_defaults)
     if surface_name and surface_name in surfaces:
-        surface_props = surfaces[surface_name] or {}
+        override = surfaces[surface_name]
+        if isinstance(override, dict):
+            surface_props.update(override)
     elif surfaces:
-        surface_props = next(iter(surfaces.values()), {})
+        first = next(iter(surfaces.values()), {})
+        if isinstance(first, dict):
+            surface_props.update(first)
     if isinstance(surface_props, dict):
         bg = surface_props.get("background")
         if isinstance(bg, str) and bg.startswith("$"):

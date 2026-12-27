@@ -190,3 +190,106 @@ def encode_text_with_dictionary(dictionary: list[str], text: str) -> str:
             dictionary.append(token)
         indexes.append(idx)
     return encode_indexes(indexes)
+
+
+# Compact BC2 codec: built-in HDSS grammar dict + LEB128 varints + zlib + base64url.
+BC2_PREFIX = "HDSS/BC2:"
+BUILTIN_TOKENS: tuple[str, ...] = (
+    NEWLINE, TAB, " ", "->", "=>", "::", "==", "!=", "<=", ">=",
+    "<", ">", "(", ")", "{", "}", "[", "]", ",", ":", ".", '"',
+    "?", "!", "&", "%", "|", "~", "@", "$", "/", "-", "=", "_",
+    "exit", "true", "false", "string", "int32", "int64", "float",
+    "bool", "boolean", "Domain", "IO", "Surface", "Region", "Stack",
+    "Cluster", "Scroll", "Field", "PrimaryAction", "DestructiveAction",
+    "Link", "Alert", "Text", "Icon", "Badge", "Body", "ClientEvent",
+    "ServerEvent", "Event", "Payload", "Service", "Ingress", "Egress",
+    "Channel", "Transport", "Charset", "WebSocket", "network", "pcb",
+    "bus", "serial", "signal", "mTLS", "TLS", "JSON", "Proto", "CAN",
+    "Modbus", "HL7", "CCSDS", "CBOR", "OSC", "density", "compact",
+    "comfortable", "flow", "breakpoint", "narrow", "bind", "label",
+    "mask", "on", "target", "danger", "warning", "success", "info",
+    "heading", "brand", "center", "stretch", "V", "H",
+)
+
+
+def _encode_varint(n: int) -> bytes:
+    if n < 0:
+        raise ValueError("varint must be non-negative")
+    out = bytearray()
+    while True:
+        byte = n & 0x7F
+        n >>= 7
+        if n:
+            out.append(byte | 0x80)
+        else:
+            out.append(byte)
+            return bytes(out)
+
+
+def _decode_varint(buf: bytes, pos: int) -> tuple[int, int]:
+    shift = 0
+    val = 0
+    while True:
+        if pos >= len(buf):
+            raise ValueError("Truncated varint in BC2 stream")
+        b = buf[pos]
+        pos += 1
+        val |= (b & 0x7F) << shift
+        if not (b & 0x80):
+            return val, pos
+        shift += 7
+
+
+def serialize_bc2(dictionary: list[str], payloads: list[list[int]]) -> str:
+    """Serialize bytecode using built-in grammar dict + LEB128 varints + zlib + base64url."""
+    import base64
+    import zlib
+
+    builtin_index = {tok: i for i, tok in enumerate(BUILTIN_TOKENS)}
+    extras: list[str] = []
+    remap: dict[int, int] = {}
+    for old_idx, tok in enumerate(dictionary):
+        if tok in builtin_index:
+            remap[old_idx] = builtin_index[tok]
+        else:
+            remap[old_idx] = len(BUILTIN_TOKENS) + len(extras)
+            extras.append(tok)
+
+    raw = bytearray()
+    extras_bytes = json.dumps(extras, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    raw.extend(_encode_varint(len(extras_bytes)))
+    raw.extend(extras_bytes)
+    raw.extend(_encode_varint(len(payloads)))
+    for entry in payloads:
+        raw.extend(_encode_varint(len(entry)))
+        for idx in entry:
+            raw.extend(_encode_varint(remap[idx]))
+
+    compressed = zlib.compress(bytes(raw), level=9)
+    return BC2_PREFIX + base64.urlsafe_b64encode(compressed).decode("ascii") + "\n"
+
+
+def parse_bc2(text: str) -> tuple[list[str], list[list[int]]]:
+    """Decode a BC2-encoded bytecode string back into (dictionary, payloads)."""
+    import base64
+    import zlib
+
+    stripped = text.strip()
+    if not stripped.startswith(BC2_PREFIX):
+        raise ValueError("Missing HDSS/BC2 prefix")
+    raw = zlib.decompress(base64.urlsafe_b64decode(stripped[len(BC2_PREFIX) :].encode("ascii")))
+    pos = 0
+    extras_len, pos = _decode_varint(raw, pos)
+    extras = json.loads(raw[pos : pos + extras_len].decode("utf-8"))
+    pos += extras_len
+    dictionary = list(BUILTIN_TOKENS) + extras
+    payload_count, pos = _decode_varint(raw, pos)
+    payloads: list[list[int]] = []
+    for _ in range(payload_count):
+        item_count, pos = _decode_varint(raw, pos)
+        items: list[int] = []
+        for _ in range(item_count):
+            idx, pos = _decode_varint(raw, pos)
+            items.append(idx)
+        payloads.append(items)
+    return dictionary, payloads

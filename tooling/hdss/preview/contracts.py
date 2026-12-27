@@ -11,6 +11,7 @@ HANDLER_HEADER_RE = re.compile(
     r"(\[(?:ClientEvent|ServerEvent|Event):[A-Za-z_][A-Za-z0-9_]*\])\s*->\s*\{",
 )
 GUARD_NEQ_EMPTY_RE = re.compile(r'\?\s*\.([A-Za-z_][A-Za-z0-9_]*)\s*!=\s*""')
+GUARD_BARE_TRUTHY_RE = re.compile(r'^\s*\?\s*\.([A-Za-z_][A-Za-z0-9_]*)\s*$', re.MULTILINE)
 GUARD_EQ_STR_RE = re.compile(r'\?\s*\.([A-Za-z_][A-Za-z0-9_]*)\s*==\s*"([^"]*)"')
 SERVICE_CALL_RE = re.compile(r"!\s*(<Service:[A-Za-z_][A-Za-z0-9_]*>\.[A-Za-z_][A-Za-z0-9_]*\([^)]*\))")
 PAYLOAD_REF_RE = re.compile(r"\[Payload:([A-Za-z_][A-Za-z0-9_]*)\b")
@@ -60,8 +61,10 @@ def extract_event_contracts(package: Package) -> dict[str, dict[str, Any]]:
                     body_block, _ = _extract_balanced_block(text, brace_idx)
 
             guards: list[dict[str, str]] = []
+            seen_guard_fields: set[str] = set()
             for gm in GUARD_NEQ_EMPTY_RE.finditer(guard_block):
                 field = gm.group(1)
+                seen_guard_fields.add(field)
                 guards.append(
                     {
                         "field": field,
@@ -70,6 +73,18 @@ def extract_event_contracts(package: Package) -> dict[str, dict[str, Any]]:
                         "raw": f'? .{field} != ""',
                     }
                 )
+            for gm in GUARD_BARE_TRUTHY_RE.finditer(guard_block):
+                field = gm.group(1)
+                if field not in seen_guard_fields:
+                    seen_guard_fields.add(field)
+                    guards.append(
+                        {
+                            "field": field,
+                            "op": "!=",
+                            "value": "",
+                            "raw": f"? .{field}",
+                        }
+                    )
             for gm in GUARD_EQ_STR_RE.finditer(guard_block):
                 field, val = gm.group(1), gm.group(2)
                 guards.append(

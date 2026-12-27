@@ -13,16 +13,20 @@ presentation_tokens:
     DestructiveAction: { fill: $danger, emphasis: 2 }
     Field:             { border: $surface-border, padding: $spacing-2 }
 
+  surface_defaults:
+    background: $surface-primary
+    max_width: "85%"
+
   surfaces:
-    FleetOverview:        { background: $surface-primary, max_width: "85%" }
-    SchedulerConsole:     { background: $surface-primary, max_width: "85%" }
-    StorageConsole:       { background: $surface-primary, max_width: "85%" }
-    EdgeWafConsole:       { background: $surface-primary, max_width: "85%" }
-    NetworkBackbone:      { background: $surface-primary, max_width: "85%" }
-    ServiceMeshConsole:   { background: $surface-primary, max_width: "85%" }
-    IdentityIamConsole:   { background: $surface-primary, max_width: "85%" }
-    SecretsKmsConsole:    { background: $surface-primary, max_width: "85%" }
-    CacheQueueConsole:    { background: $surface-primary, max_width: "85%" }
-    CiCdReleaseConsole:   { background: $surface-primary, max_width: "85%" }
-    ObservabilityConsole: { background: $surface-primary, max_width: "85%" }
-    IncidentCommand:      { background: $surface-primary, max_width: "85%" }
+    FleetOverview: {}
+    SchedulerConsole: {}
+    StorageConsole: {}
+    EdgeWafConsole: {}
+    NetworkBackbone: {}
+    ServiceMeshConsole: {}
+    IdentityIamConsole: {}
+    SecretsKmsConsole: {}
+    CacheQueueConsole: {}
+    CiCdReleaseConsole: {}
+    ObservabilityConsole: {}
+    IncidentCommand: {}
