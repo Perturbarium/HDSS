@@ -58,7 +58,7 @@ tooling/.venv/bin/python benchmarks/raw_input_benchmark.py
    - No emdashes and no self-narration or commit history remarks in prose.
    - Avoid `\_` inside LaTeX `\text{...}` (breaks GitHub MathJax).
    - Always put a blank line before ordered lists (e.g., after `**Proof:**`).
-6. **Never fabricate metrics.** Every reported number must come from `benchmarks/run_validation.py`, `benchmarks/raw_input_benchmark.py`, or a live `pytest` run. Keep `hdss emit` labeled as unimplemented until it exists.
+6. **Never fabricate metrics.** Every reported number must come from `benchmarks/run_validation.py`, `benchmarks/raw_input_benchmark.py`, or a live `pytest` run. Keep `hdss emit` labeled as planned (contract-only: `.uio` schemas, `.ulm` typed stubs, optional `.uim` manifests; AI writes bodies) and not yet implemented.
 7. **Keep raw-input benchmarks jargon-free.** Specs under `benchmarks/raw_input/*.md` must describe requirements in plain English with zero HDSS syntax or terminology.
 8. **Licensing:** Code, tooling, benchmarks, scripts, and examples are `Apache-2.0` (`LICENSE`); paper and specification prose are `CC BY 4.0` (`LICENSE-DOCS`).
 9. **Verify before committing.** Run `.venv/bin/pytest -q` in `tooling/`, and run `./scripts/genpaper.sh` whenever `paper/` or `benchmarks/results/` changes.

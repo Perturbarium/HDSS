@@ -210,7 +210,7 @@ To rebuild the paper yourself:
 
 ## Current Limits
 
-- **No code generator yet:** `hdss emit` is planned, not built. Today HDSS checks, packs, shrinks, verifies, and previews specs.
+- **Contract-only emitter planned (not yet built):** `hdss emit` is roadmapped to generate exact wire/protocol schemas (`.uio` -> `.proto`, C headers, TS/Python/Go structs, opcode tables), typed handler stubs (`.ulm`, no body codegen), and optional route/slot manifests (`.uim`). AI agents write the real idiomatic implementation inside those compiler-checked boundaries. Today HDSS checks, packs, shrinks, verifies, and previews specs.
 - **Unminifying changes formatting:** comments and extra spacing are removed when shrinking, so `unminify` gives you back clean, valid markup with new checksums rather than the exact original bytes.
 - **Map file size:** see above. Keep `.map` out-of-band if you want smaller transfers.
 

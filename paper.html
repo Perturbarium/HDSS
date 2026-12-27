@@ -100,9 +100,11 @@ increases size by <strong>+21.68% to +58.49%</strong> over
 <code>.map</code> must be held out-of-band for net wire savings at these
 scales. In addition, <code>unminify</code> is semantically reversible
 rather than byte-for-byte identical (<strong>0/8</strong> byte-exact due
-to comment/whitespace stripping), and code emission
-(<code>hdss emit</code>) is <strong>not yet implemented</strong> in
-v0.5.</p>
+to comment/whitespace stripping), and <code>hdss emit</code> is
+<strong>not yet implemented</strong> in v0.5 (roadmapped as
+contract-only: <code>.uio</code> schemas, <code>.ulm</code> typed stubs
+without body codegen, and optional <code>.uim</code> manifests, leaving
+implementation bodies to AI agents).</p>
 <p>This document specifies the architecture, measured properties, honest
 limitations, and reference implementation of HDSS v0.5 for static
 specification, validation, packaging, and interactive workbench
@@ -427,10 +429,11 @@ firing, and emergency house lights.</li>
 </ul>
 <p><em>Note on deployment scope:</em> All eight packages are validated
 specifications with interactive workbench previews; physical hardware
-drivers and production code emission (<code>hdss emit</code>) are
-<strong>not</strong> executed by HDSS v0.5 (<strong>hypothetical
-deployment</strong> beyond specification and lint/pack
-verification).</p>
+drivers and contract-only emission (<code>hdss emit</code>, planned for
+<code>.uio</code> schemas, <code>.ulm</code> typed stubs, and optional
+<code>.uim</code> manifests) are <strong>not</strong> executed by HDSS
+v0.5 (<strong>hypothetical deployment</strong> beyond specification and
+lint/pack verification).</p>
 <h2 id="empirical-validation">5. Empirical Validation</h2>
 <p><strong>Provenance.</strong> Every measurement in this section was
 produced end-to-end by
@@ -1016,10 +1019,14 @@ where receivers do not cache <code>.map</code> files, plain
 is strictly smaller.</p>
 <h4 id="implementation-challenges">7.1.2 Implementation Challenges</h4>
 <ul>
-<li><strong><code>hdss emit</code> is unimplemented:</strong> HDSS v0.5
-covers linting, packing, minifying, verifying, unpacking, and
-interactive preview, not code generation into
-Go/Rust/Python/Terraform/C.</li>
+<li><strong><code>hdss emit</code> is planned (contract-only), not yet
+implemented:</strong> HDSS v0.5 covers linting, packing, minifying,
+verifying, unpacking, and interactive preview. Because AI agents are
+better suited to writing idiomatic application code than rigid
+full-program templates, <code>hdss emit</code> is scoped to
+deterministic contracts only: <code>.uio</code> wire/protocol schemas,
+<code>.ulm</code> typed handler stubs (no body codegen), and optional
+<code>.uim</code> route/slot manifests.</li>
 <li><strong>ULM parser breadth:</strong> ULM uses regex symbol
 extraction plus a targeted AST for circuit linting rather than a full
 general-purpose CFG/SSA compiler; deeply nested expressions outside the
@@ -1106,16 +1113,21 @@ examples by <strong>-40.0% to -59.0%</strong>
 <code>.min.aio</code>).</li>
 </ol>
 <p>Taken together with the limitations in Section 7 (most notably that
-<code>hdss emit</code> is not yet implemented), HDSS v0.5 is a verified
-foundation for specification, cross-layer linting, digest-pinned
-packaging, and interactive workbench preview.</p>
+contract-only <code>hdss emit</code> is planned but not yet
+implemented), HDSS v0.5 is a verified foundation for specification,
+cross-layer linting, digest-pinned packaging, and interactive workbench
+preview.</p>
 <h2 id="moving-forward">9. Moving Forward</h2>
 <h3 id="future-research-directions">9.1 Future Research Directions</h3>
 <ul>
-<li><strong>Deterministic Emitters (<code>hdss emit</code>):</strong>
-Implement target-overlay-driven emitters producing concrete
-Go/Rust/Python handlers, Protobuf/CAN/Modbus IDL files, and web UI
-scaffolds while enforcing anchor parity.</li>
+<li><strong>Contract-Only Emitters (<code>hdss emit</code>):</strong>
+Implement deterministic emitters restricted to drift-prone boundaries
+rather than full-program templates: <code>.uio</code> wire/protocol
+schemas (<code>.proto</code>, C headers for CAN/Modbus frames,
+TS/Python/Go structs, opcode tables), <code>.ulm</code> typed
+event/handler stubs (no body codegen), and optional <code>.uim</code>
+route/slot ID manifests. AI agents then implement idiomatic business
+logic inside those compiler-checked contracts.</li>
 <li><strong>Strict Field Matching Mode:</strong> Add a
 <code>--strict-fields</code> flag disabling the substring fallback in
 <code>_field_satisfies_schema()</code> so only exact normalized equality
@@ -1284,8 +1296,8 @@ equality/substring checks.</li>
 (multi-request HTTP server) and derives guard validation and execution
 tracing strictly from <code>logic/*.ulm</code> and
 <code>io/*.uio</code>.</li>
-<li><code>hdss emit</code> is <strong>not implemented</strong> in
-v0.5.</li>
+<li><code>hdss emit</code> is <strong>planned (contract-only)</strong>
+and <strong>not implemented</strong> in v0.5.</li>
 </ul>
 <h2 id="references">12. References</h2>
 <ol type="1">

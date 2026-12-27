@@ -132,7 +132,7 @@ Per-record `digest` = `sha256:` over raw body bytes.
 hdss emit game_auth.aio --map game_auth.map --target target.yaml --env environment.sealed.yaml
 ```
 
-(`hdss emit` not yet implemented.)
+(`hdss emit` is not yet implemented. It is roadmapped as contract-only: `.uio` wire/protocol schemas, `.ulm` typed handler stubs without body codegen, and optional `.uim` route/slot manifests. AI agents implement the real logic inside those compiler-checked boundaries.)
 
 ---
 

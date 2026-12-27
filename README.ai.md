@@ -432,7 +432,7 @@ hdss preview <manifest>/ --open  # render UIM surfaces with presentation tokens
 
 `pack -o` takes a **basename prefix** (not a directory): `-o web_chat` writes `web_chat.aio`, `web_chat.min.aio`, and `web_chat.map`.
 
-`hdss emit` is specified in [AIO.md](AIO.md) but **not yet implemented**. Until emit lands, synthesis output is validated markup + preview HTML:
+`hdss emit` is specified in [AIO.md](AIO.md) as **planned, contract-only, and not yet implemented**: it will emit `.uio` wire/protocol schemas (`.proto`, C headers, TS/Python/Go structs, opcode tables), `.ulm` typed event/handler stubs (no body codegen), and optional `.uim` route/slot manifests, leaving idiomatic implementation bodies to AI agents. Until emit lands, synthesis output is validated markup + preview HTML:
 
 ```bash
 hdss emit <manifest>/ --target target.yaml --env environment.sealed.yaml

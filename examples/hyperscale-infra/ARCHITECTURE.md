@@ -2,7 +2,7 @@
 
 **Package:** `urn:hdss:example:hyperscale-infra@2.0.0`  
 **Status:** Complete HDSS manifest package (linted `--strict`, packed, verified, previewable)  
-**Scope note:** This document specifies a Google-scale multi-region infrastructure **control plane** in HDSS (ULM, UIO, UIM, `environment.schema.yaml`, `presentation.yaml`). Concrete runtime provisioning, Terraform/Kubernetes emission (`hdss emit`), and production traffic benchmarks are **out of scope** for the current HDSS v0.5 tooling.
+**Scope note:** This document specifies a Google-scale multi-region infrastructure **control plane** in HDSS (ULM, UIO, UIM, `environment.schema.yaml`, `presentation.yaml`). Concrete runtime provisioning, contract-only emission (`hdss emit`: planned for wire schemas, typed stubs, and optional manifests, with AI agents writing implementation bodies), and production traffic benchmarks are **out of scope** for the current HDSS v0.5 tooling.
 
 ---
 

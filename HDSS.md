@@ -164,7 +164,7 @@ Python CLI at [tooling/](tooling/) implements steps 1–4 plus UIM preview:
 | `hdss verify` | Recompute digests; fail closed on mismatch (`--map` for minified) |
 | `hdss unpack` | Extract members to a directory (`--map` required for minified) |
 | `hdss preview` | Render UIM topology with `presentation.yaml` tokens |
-| `hdss emit` | *(specified, not yet implemented)* |
+| `hdss emit` | *(planned, contract-only: wire schemas, typed stubs, route/slot manifests; AI agents write bodies)* |
 
 Install and usage: [tooling/README.md](tooling/README.md). AI synthesis reference: [README.ai.md](README.ai.md).
 

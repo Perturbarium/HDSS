@@ -40,7 +40,7 @@ hdss unminify ../examples/web-chat/web_chat.min.aio --map ../examples/web-chat/w
 hdss preview ../examples/web-chat/ --open
 ```
 
-`hdss emit` is specified but not yet implemented:
+`hdss emit` is planned as contract-only (wire schemas, typed handler stubs, optional route/slot manifests; AI agents write implementation bodies) and is not yet implemented:
 
 ```bash
 hdss emit . --target target.overlay.yaml.example --env environment.sealed.yaml.example
