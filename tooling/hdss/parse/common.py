@@ -17,6 +17,7 @@ class ParseError(Exception):
     path: str | None = None
     line: int | None = None
     col: int | None = None
+    hint: str | None = None
 
     def __str__(self) -> str:
         loc = ""

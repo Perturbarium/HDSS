@@ -68,17 +68,19 @@ Input (ULM + UIO + UIM + YAML)
 ### Structural Rules
 
 1. **Every file opens with a root domain:** `<Domain:MySystem>`
-2. **Events are scoped:** `[Event:Name]` (library/domain default), or `[ClientEvent:Name]` / `[ServerEvent:Name]` **only on wire packages**
-3. **Conditions use `?`:** Query blocks with `{}`; early exit with `exit`
-4. **Service calls use ontology refs:** `!<Service:Name>.Method(...)`
-5. **Payloads must exist in UIO:** `[Payload:Type(...)]` must match `$Type` schema in `.uio`
+2. **Optional `const` and `enum` declarations:** Declare numeric/policy thresholds in `const { MAX_TEMP_C = 8.0 }` and domain enum registries in `enum CircuitState { Closed, Open, HalfOpen }` so `hdss lint` validates `<CircuitState:...>` variants (`ULM005`) and numeric bounds.
+3. **Events are scoped:** `[Event:Name]` (library/domain default), or `[ClientEvent:Name]` / `[ServerEvent:Name]` **only on wire packages**
+4. **Conditions use `?` and numeric comparisons:** One predicate per `?` line (no `&&`/`||`, rejected with `ULM004`); branch heads support `==`, `!=`, `<`, `<=`, `>`, `>=` on `.field` and `$binding.field`; early exit with `exit`; `~ { ... }` attaches to a branch or event handler body.
+5. **Service calls use ontology refs:** `!<Service:Name>.Method(...)`
+6. **Payloads must exist in UIO:** `[Payload:Type(...)]` must match `$Type` schema in `.uio`
 
 ### Lint Rules
 
 - Every `!` mutation targets a declared ontology or service binding.
 - Every `[Payload:...]` must be satisfiable by matching UIO `$` schema.
-- Every `~` fallback pairs with preceding conditional or match arm.
-- No spatial, typographic, or frame-ID vocabulary.
+- Every `~` fallback pairs with a preceding conditional branch or event handler body.
+- No spatial, typographic, or frame-ID vocabulary (`ULM003`, ignoring comments and string literals).
+- Declared `enum` kinds reject unknown `<Kind:Variant>` references (`ULM005`).
 
 ### Example Snippet
 

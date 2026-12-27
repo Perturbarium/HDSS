@@ -80,7 +80,7 @@ def lint_package(path, *, check_anchors: bool = True, strict: bool = False) -> l
         diagnostics.extend(diags)
         if uio:
             parsed_uio = uio
-            diagnostics.extend(lint_uio(uio))
+            diagnostics.extend(lint_uio(uio, strict=strict))
 
     for member in package.uim_files:
         uim, diags = parse_uim_file(member.text, member.rel_path)

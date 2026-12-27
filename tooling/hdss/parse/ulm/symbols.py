@@ -17,6 +17,8 @@ class UlmSymbols:
     payload_fields: dict[str, set[str]] = field(default_factory=dict)
     services: set[str] = field(default_factory=set)
     entities: set[str] = field(default_factory=set)
+    constants: dict[str, str] = field(default_factory=dict)
+    enums: dict[str, set[str]] = field(default_factory=dict)
 
 
 def extract_ulm_symbols(ulm: UlmFile) -> UlmSymbols:
@@ -25,6 +27,8 @@ def extract_ulm_symbols(ulm: UlmFile) -> UlmSymbols:
     symbols.payload_fields = {k: set(v) for k, v in ulm.payload_fields.items()}
     symbols.services = set(ulm.services)
     symbols.entities = set(ulm.entities)
+    symbols.constants = dict(ulm.constants)
+    symbols.enums = {k: set(v) for k, v in ulm.enums.items()}
     for event in ulm.events:
         if event.kind == "ClientEvent":
             symbols.client_events.add(event.name)

@@ -26,6 +26,9 @@ def merge_ulm_symbols(package: Package) -> UlmSymbols | None:
             merged.payload_fields.setdefault(name, set()).update(fields)
         merged.services |= sym.services
         merged.entities |= sym.entities
+        merged.constants.update(sym.constants)
+        for enum_name, variants in sym.enums.items():
+            merged.enums.setdefault(enum_name, set()).update(variants)
         if "Runtime" in sym.domain or merged.domain == "":
             merged.domain = sym.domain
     return merged

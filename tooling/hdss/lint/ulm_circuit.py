@@ -23,6 +23,7 @@ def lint_ulm_circuit(package: Package, *, strict: bool = False) -> list[Diagnost
                     path=member.rel_path,
                     line=exc.line,
                     col=exc.col,
+                    hint=exc.hint,
                 )
             )
 
